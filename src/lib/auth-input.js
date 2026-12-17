@@ -14,6 +14,7 @@ export const profileSchema = z.strictObject({
   bloodGroup: z.enum(bloodGroups),
   district: locationId,
   upazila: locationId,
+  donorSearchVisible: z.boolean().optional(),
   image: z.string().max(512).refine((value) => isAvatarUrl(value)).optional(),
 });
 

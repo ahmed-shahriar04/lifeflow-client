@@ -7,6 +7,7 @@ import { bloodGroups } from "@/lib/auth-input";
 import Button from "@/components/ui/Button";
 import PasswordField from "./PasswordField";
 import LocationFields from "./LocationFields";
+import DonorVisibilityField from "./DonorVisibilityField";
 
 const imageTypes = ["image/jpeg", "image/png", "image/webp"];
 
@@ -64,7 +65,10 @@ export default function ProfileForm({ register = false, hasAvatar = false, next 
 
     try {
       const image = await uploadAvatar(form.get("avatar"));
-      const profile = { bloodGroup, district, upazila, ...(image ? { image } : {}) };
+      const profile = {
+        bloodGroup, district, upazila, donorSearchVisible: form.get("donorSearchVisible") === "on",
+        ...(image ? { image } : {}),
+      };
       const result = register
         ? await authClient.signUp.email({
           ...profile, name, email: form.get("email"), password, confirmPassword, callbackURL: next,
@@ -119,6 +123,7 @@ export default function ProfileForm({ register = false, hasAvatar = false, next 
           </div>
         </div>
         <LocationFields />
+        <DonorVisibilityField />
         {register && (
           <div className="grid gap-4 sm:grid-cols-2">
             <PasswordField register />

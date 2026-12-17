@@ -8,6 +8,7 @@ import LoadingSpinner from "@/components/ui/LoadingSpinner";
 import Button from "@/components/ui/Button";
 import UserAvatar from "./UserAvatar";
 import LocationFields from "./LocationFields";
+import DonorVisibilityField from "./DonorVisibilityField";
 
 const imageTypes = ["image/jpeg", "image/png", "image/webp"];
 
@@ -77,7 +78,8 @@ export default function ProfileSummary() {
   async function save(event) {
     event.preventDefault();
     if (saving.current) return;
-    const { avatar, name, bloodGroup, district, upazila } = Object.fromEntries(new FormData(event.currentTarget));
+    const form = new FormData(event.currentTarget);
+    const { avatar, name, bloodGroup, district, upazila } = Object.fromEntries(form);
     if (!district || !upazila) {
       setError("Select a district and its upazila.");
       return;
@@ -87,7 +89,10 @@ export default function ProfileSummary() {
     setError("");
     try {
       const image = avatar?.size ? await encodeAvatar(avatar) : undefined;
-      const updated = await updateCurrentProfile({ name, bloodGroup, district, upazila, ...(image ? { avatar: image } : {}) });
+      const updated = await updateCurrentProfile({
+        name, bloodGroup, district, upazila, ...(image ? { avatar: image } : {}),
+        ...(profile.role === "donor" ? { donorSearchVisible: form.get("donorSearchVisible") === "on" } : {}),
+      });
       setResult({ profile: updated });
       setNotice("Profile saved.");
       finishEditing();
@@ -136,6 +141,7 @@ export default function ProfileSummary() {
             </div>
           </div>
           <LocationFields initialDistrict={profile.district} initialUpazila={profile.upazila} />
+          {profile.role === "donor" && <DonorVisibilityField initial={profile.donorSearchVisible} />}
         </> : (
           <div className="grid gap-4 sm:grid-cols-3">
             <Input name="bloodGroup" label="Blood group" value={profile.bloodGroup} />
@@ -143,6 +149,10 @@ export default function ProfileSummary() {
             <Input name="upazila" label="Upazila" value={profile.upazilaName} />
           </div>
         )}
+        {!editing && profile.role === "donor" && <p className="text-sm text-secondary">
+          Public donor search: {profile.donorSearchVisible ? "Visible" : "Hidden"}. Visible profiles include your name,
+          avatar, blood group, district, and upazila.
+        </p>}
       </fieldset>
       {error && <p role="alert" className="auth-error mt-4">{error}</p>}
       {notice && <p role="status" className="mt-4 font-semibold">{notice}</p>}

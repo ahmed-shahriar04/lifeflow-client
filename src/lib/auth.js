@@ -106,6 +106,7 @@ export function getAuth() {
         bloodGroup: { type: "string", required: false },
         district: { type: "string", required: false },
         upazila: { type: "string", required: false },
+        donorSearchVisible: { type: "boolean", required: false, defaultValue: false },
         role: { type: "string", required: false, input: false, defaultValue: "donor" },
         status: { type: "string", required: false, input: false, defaultValue: "active" },
       },
@@ -130,10 +131,11 @@ export function getAuth() {
             throw new APIError("BAD_REQUEST", { message: confirmation ? "Passwords must match." : "Check the registration fields." });
           }
           await verifyLocation(parsed.data, config.NEXT_PUBLIC_API_URL);
-          const { name, email, password, image, bloodGroup, district, upazila, callbackURL, rememberMe } = parsed.data;
+          const { name, email, password, image, bloodGroup, district, upazila, callbackURL, rememberMe, donorSearchVisible } = parsed.data;
           return { context: { body: {
             name, email, password, image, bloodGroup, district, upazila,
             callbackURL: safeReturnTo(callbackURL), rememberMe,
+            donorSearchVisible: donorSearchVisible === true,
           } } };
         }
 
@@ -153,7 +155,10 @@ export function getAuth() {
             throw new APIError("BAD_REQUEST", { message: "Select a blood group, location, and avatar." });
           }
           await verifyLocation(profile.data, config.NEXT_PUBLIC_API_URL);
-          return { context: { body: profile.data } };
+          const { donorSearchVisible, ...fields } = profile.data;
+          return { context: { body: {
+            ...fields, donorSearchVisible: session.user.role === "donor" && donorSearchVisible === true,
+          } } };
         }
       }),
     },

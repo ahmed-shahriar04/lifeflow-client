@@ -8,6 +8,13 @@ const registration = {
   password: "Example#123", confirmPassword: "Example#123",
 };
 
+test("public donor visibility requires an explicit boolean choice", () => {
+  assert.equal(registrationSchema.parse(registration).donorSearchVisible, undefined);
+  assert.equal(registrationSchema.parse({ ...registration, donorSearchVisible: true }).donorSearchVisible, true);
+  assert.equal(profileSchema.parse({ ...profile, donorSearchVisible: false }).donorSearchVisible, false);
+  assert.equal(registrationSchema.safeParse({ ...registration, donorSearchVisible: "true" }).success, false);
+});
+
 test("registration requires matching passwords and rejects role and status overrides", () => {
   assert.equal(registrationSchema.parse(registration).email, "donor@example.test");
   for (const input of [
