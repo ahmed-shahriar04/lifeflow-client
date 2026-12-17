@@ -1,3 +1,4 @@
+import Link from "next/link";
 import Logo from "@/components/brand/Logo";
 import Container from "@/components/ui/Container";
 import SectionHeading from "@/components/ui/SectionHeading";
@@ -17,7 +18,10 @@ export default function Home() {
       <header className="border-b border-base-300 bg-base-200">
         <Container className="flex min-h-18 items-center justify-between gap-4">
           <Logo />
-          <ThemeToggle />
+          <div className="flex items-center gap-2 sm:gap-4">
+            <Link href="/login" className="link text-sm font-semibold">Sign in</Link>
+            <ThemeToggle />
+          </div>
         </Container>
       </header>
       <main>

@@ -140,6 +140,21 @@
 .status-info { background: var(--badge-info-bg); color: var(--badge-info-text); }
 .status-error { background: var(--badge-error-bg); color: var(--badge-error-text); }
 
+.auth-label {
+  @apply mb-1.5 block text-sm font-semibold;
+}
+
+.auth-control {
+  @apply w-full min-w-0 bg-base-100;
+  border-color: var(--muted-text);
+}
+
+.auth-error {
+  @apply rounded-field px-3 py-2 text-sm;
+  color: var(--badge-error-text);
+  background: var(--badge-error-bg);
+}
+
 @media (prefers-reduced-motion: no-preference) {
   [data-aos="lifeflow-rise"].aos-init { transform: translateY(8px); }
   [data-aos="lifeflow-rise"].aos-animate { transform: translateY(0); }
