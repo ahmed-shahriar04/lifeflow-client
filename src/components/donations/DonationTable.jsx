@@ -4,12 +4,12 @@ import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import useDonationData from "@/hooks/useDonationData";
-import { formatDonationDate, statusOptions } from "@/lib/donation-display";
+import { statusOptions } from "@/lib/donation-display";
 import LoadingSpinner from "@/components/ui/LoadingSpinner";
 import EmptyState from "@/components/ui/EmptyState";
 import Button from "@/components/ui/Button";
-import StatusBadge from "@/components/ui/StatusBadge";
-import DonationActions from "./DonationActions";
+
+import DonationRows from "./DonationRows";
 
 export default function DonationTable({ mode }) {
   const [status, setStatus] = useState("");
@@ -49,29 +49,7 @@ export default function DonationTable({ mode }) {
           {data.requests.length === 0 ? (
             <EmptyState title="No matching requests" description="Requests that match this filter will appear here." />
           ) : (
-            <div className="max-w-full overflow-x-auto rounded-box border border-base-300 bg-base-200" tabIndex={0}
-              role="region" aria-label="Scrollable donation request table">
-              <table className="table min-w-[55rem]">
-                <caption className="sr-only">Donation requests</caption>
-                <thead><tr>
-                  {["Recipient", "District and upazila", "Date and Dhaka time", "Blood group", "Status", "Donor", "Actions"]
-                    .map((column) => <th scope="col" key={column}>{column}</th>)}
-                </tr></thead>
-                <tbody>
-                  {data.requests.map((row) => (
-                    <tr key={row.id}>
-                      <th scope="row" className="break-words whitespace-normal">{row.recipientName}</th>
-                      <td>{row.district}, {row.upazila}</td>
-                      <td>{formatDonationDate(row.donationDate)} · {row.donationTime}</td>
-                      <td>{row.bloodGroup}</td>
-                      <td><StatusBadge status={row.status} /></td>
-                      <td>{row.donor ? <><b>{row.donor.name}</b><br /><span className="break-all">{row.donor.email}</span></> : "—"}</td>
-                      <td><DonationActions row={row} onChange={onChange} /></td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+            <DonationRows requests={data.requests} onChange={onChange} />
           )}
           {(page > 1 || data.pagination.totalPages > 1) && (
             <nav className="flex flex-wrap items-center gap-3" aria-label="Management pagination">

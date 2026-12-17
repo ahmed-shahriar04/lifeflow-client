@@ -5,7 +5,7 @@ import { useRef, useState } from "react";
 import { authClient } from "@/lib/auth-client";
 import Button from "@/components/ui/Button";
 
-export default function LogoutButton() {
+export default function LogoutButton({ onSuccess }) {
   const router = useRouter();
   const busy = useRef(false);
   const [loading, setLoading] = useState(false);
@@ -19,6 +19,7 @@ export default function LogoutButton() {
     try {
       const { error } = await authClient.signOut();
       if (error) throw new Error();
+      onSuccess?.();
       router.replace("/login");
       router.refresh();
     } catch {
