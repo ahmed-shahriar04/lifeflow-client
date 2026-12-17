@@ -1,0 +1,146 @@
+.donor-search-hero {
+  padding-top: clamp(7rem, 11.5vw, 12.5rem);
+  padding-bottom: clamp(3.5rem, 5vw, 6rem);
+}
+.donor-search-hero .landing-hero-copy p { margin-top: 1.2rem; }
+.donor-search-hero .landing-actions, .donor-request-cta .landing-actions { margin-top: 1.6rem; }
+.donor-search-breadcrumb {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .6rem;
+  margin-bottom: 1.25rem;
+  color: var(--landing-muted);
+  font-size: .875rem;
+}
+.donor-search-breadcrumb a { text-decoration: underline; text-underline-offset: .2em; }
+.donor-search-hero-photo { width: min(100%, 32rem); justify-self: end; aspect-ratio: 1.14; }
+
+.donor-search-impact {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-block: clamp(1.8rem, 3.25vw, 3.5rem);
+}
+.donor-search-impact p { margin-top: .65rem; color: #fff1ee; }
+.donor-search-impact > svg { flex-shrink: 0; font-size: clamp(2rem, 4.4vw, 4rem); }
+
+.donor-search-section { scroll-margin-top: 1rem; }
+.donor-search-intro { margin-bottom: clamp(1.5rem, 3vw, 2.75rem); text-align: center; }
+.donor-search-kicker {
+  margin-bottom: .65rem;
+  color: var(--landing-green);
+  font-size: .75rem;
+  font-weight: 750;
+  letter-spacing: .115em;
+  text-transform: uppercase;
+}
+
+.donor-search-form {
+  display: grid;
+  gap: clamp(1rem, 2vw, 1.7rem);
+  padding: clamp(1rem, 3vw, 2.6rem);
+  border-radius: 1.875rem 1.875rem 1.875rem 0;
+  background: var(--landing-mint);
+}
+.donor-search-form fieldset { min-width: 0; }
+.donor-search-form .select { background: var(--landing-paper); color: var(--landing-ink); }
+.donor-search-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: .7rem; align-items: center; }
+.donor-search-actions button:disabled { opacity: .65; cursor: wait; }
+.donor-blood-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(.35rem, 1vw, .8rem); }
+.donor-blood-option {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: .25rem;
+  min-height: clamp(3.2rem, 6vw, 5rem);
+  padding: .2rem;
+  border: 1px solid var(--landing-line);
+  border-radius: 1.15rem 1.15rem 1.15rem 0;
+  background: var(--landing-paper);
+  color: var(--landing-ink);
+  font-weight: 750;
+  cursor: pointer;
+}
+.donor-blood-option svg { color: var(--badge-error-text); }
+.donor-blood-option:hover { border-color: var(--landing-red); }
+.donor-blood-option:has(input:checked) { border-color: var(--landing-red); background: var(--landing-red); color: #fff; }
+.donor-blood-option:has(input:checked) svg { color: inherit; }
+.donor-blood-option:has(input:focus-visible) { outline: 2px solid var(--focus-ring); outline-offset: 3px; }
+@media (prefers-reduced-motion: no-preference) {
+  .donor-blood-option { transition: background-color 180ms, border-color 180ms, color 180ms; }
+}
+
+.donor-results { display: grid; gap: 1rem; margin-top: clamp(1.75rem, 3vw, 3rem); }
+.donor-results h3 { font-family: var(--font-landing-serif), Georgia, serif; font-size: clamp(1.18rem, 2.1vw, 1.65rem); }
+.donor-results-heading { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 1rem; align-items: center; }
+.donor-results-heading p, .donor-search-state p { color: var(--landing-muted); }
+.donor-search-state { display: grid; justify-items: center; gap: .75rem; padding: clamp(1.8rem, 5vw, 4rem) .75rem; text-align: center; }
+.donor-search-emblem {
+  position: relative;
+  display: grid;
+  width: 3.85rem;
+  aspect-ratio: 1;
+  place-items: center;
+  border-radius: 50% 50% 50% 0;
+  background: var(--landing-mint);
+  color: var(--landing-green);
+  font-size: 2rem;
+}
+.donor-search-emblem > svg:last-child { position: absolute; top: 37%; left: 38%; color: var(--badge-error-text); width: .36em; }
+
+.donor-results-grid { display: grid; gap: clamp(.9rem, 2vw, 1.5rem); }
+.donor-result-card {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 11rem;
+  padding: clamp(1rem, 2vw, 1.5rem);
+  border: 1px solid var(--landing-line);
+  border-radius: 1.75rem 1.75rem 1.75rem 0;
+  background: var(--landing-paper);
+}
+.donor-result-card:hover { border-color: var(--landing-green); }
+.donor-result-card h3 { overflow-wrap: anywhere; margin-block: .7rem .3rem; }
+.donor-card-blood {
+  display: grid;
+  width: 2.75rem;
+  aspect-ratio: 1;
+  place-items: center;
+  border-radius: 55% 55% 55% 0;
+  background: var(--badge-error-bg);
+  color: var(--badge-error-text);
+  font-weight: 750;
+}
+.donor-card-location { color: var(--landing-muted); font-size: .9rem; overflow-wrap: anywhere; }
+.donor-card-location svg { color: var(--landing-green); margin-inline-end: .25rem; }
+.donor-skeleton { gap: .75rem; }
+.donor-skeleton span { width: min(80%, 12rem); height: .75rem; border-radius: 1rem; background: var(--landing-mint); }
+.donor-skeleton span:first-child { width: 3rem; height: 3rem; border-radius: 50%; }
+.donor-results-pages { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .75rem; }
+.donor-results-pages .btn { border-radius: 999px; }
+
+.donor-request-cta { align-items: center; }
+.donor-request-photo { width: min(92%, 27rem); justify-self: center; aspect-ratio: 1.15; }
+.donor-request-photo img { object-position: center 67%; }
+.donor-final h2 { max-width: none; }
+
+@media (min-width: 640px) {
+  .donor-results-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (min-width: 1024px) {
+  .donor-blood-grid { grid-template-columns: repeat(8, minmax(0, 1fr)); }
+}
+@media (min-width: 1150px) {
+  .donor-results-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (max-width: 899px) {
+  .donor-search-hero-photo { justify-self: center; }
+}
+
+@media print {
+  .donor-search-page, .donor-search-page .landing-container { background: white; color: black; width: 100%; }
+  #donor-search-print { padding: .5cm; }
+}

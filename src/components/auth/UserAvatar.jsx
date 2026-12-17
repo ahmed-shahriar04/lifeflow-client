@@ -6,7 +6,7 @@ import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faUser } from "@fortawesome/free-solid-svg-icons";
 import { isAvatarUrl } from "@/lib/auth-input";
 
-export default function UserAvatar({ image, size = 36 }) {
+export default function UserAvatar({ image, size = 36, name }) {
   const [failedImage, setFailedImage] = useState(null);
   const style = { width: size, height: size };
   if (failedImage !== image && isAvatarUrl(image, true)) {
@@ -14,7 +14,8 @@ export default function UserAvatar({ image, size = 36 }) {
       onError={() => setFailedImage(image)} className="shrink-0 rounded-full object-cover" />;
   }
 
-  return <span aria-hidden="true" style={style} className="grid shrink-0 place-items-center rounded-full bg-base-300">
-    <FontAwesomeIcon icon={faUser} />
+  const initials = name?.trim().split(/\s+/).slice(0, 2).map((part) => Array.from(part)[0]).join("").toUpperCase();
+  return <span aria-hidden="true" style={style} className="grid shrink-0 place-items-center rounded-full bg-base-300 font-bold">
+    {initials || <FontAwesomeIcon icon={faUser} />}
   </span>;
 }

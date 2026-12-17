@@ -3,15 +3,28 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faLocationDot, faMagnifyingGlass, faPrint } from "@fortawesome/free-solid-svg-icons";
+import { faDroplet, faFileArrowDown, faMagnifyingGlass, faRotateLeft } from "@fortawesome/free-solid-svg-icons";
 import { bloodGroups } from "@/lib/auth-input";
 import LocationFields from "@/components/auth/LocationFields";
-import UserAvatar from "@/components/auth/UserAvatar";
+import DonorCard from "./DonorCard";
 import Button from "@/components/ui/Button";
-import EmptyState from "@/components/ui/EmptyState";
-import LoadingSpinner from "@/components/ui/LoadingSpinner";
 
 const pageSize = 9;
+const sampleDonorCount = 45;
+const sampleLocations = [["Dhaka", "Dhanmondi"], ["Chattogram", "Pahartali"], ["Sylhet", "Sylhet Sadar"]];
+
+function samplePage(page = 1) {
+  const start = (page - 1) * pageSize;
+  const donors = Array.from({ length: Math.min(pageSize, sampleDonorCount - start) }, (_, offset) => {
+    const index = start + offset;
+    const [district, upazila] = sampleLocations[index % sampleLocations.length];
+    return { name: "Sample donor " + (index + 1), bloodGroup: bloodGroups[index % bloodGroups.length], district, upazila };
+  });
+  return {
+    sample: true, page,
+    result: { donors, pagination: { total: sampleDonorCount, totalPages: Math.ceil(sampleDonorCount / pageSize) } },
+  };
+}
 
 export default function DonorSearch() {
   const controller = useRef(null);
@@ -75,95 +88,123 @@ export default function DonorSearch() {
     setFormVersion((value) => value + 1);
   }
 
+  function viewSamplePage(page) {
+    controller.current?.abort();
+    controller.current = null;
+    setFormError("");
+    setSearch(samplePage(page));
+  }
+
   const result = search?.result;
   const page = search?.page ?? 1;
+  const sample = search?.sample === true;
+  const goToPage = (next) => sample ? viewSamplePage(next) : run(search.filters, next);
 
   return (
     <>
       <div className="donor-search-screen">
-        <form key={formVersion} onSubmit={submit} className="mt-6 rounded-box border border-base-300 bg-base-200 p-4 sm:p-6">
-          <fieldset className="grid min-w-0 gap-4 md:grid-cols-[1fr_2fr]">
-            <div>
-              <label htmlFor="search-blood-group" className="auth-label">Blood group</label>
-              <select id="search-blood-group" name="bloodGroup" required defaultValue="" className="select auth-control">
-                <option value="">Select blood group</option>
-                {bloodGroups.map((group) => <option key={group}>{group}</option>)}
-              </select>
+        <form key={formVersion} onSubmit={submit} className="donor-search-form" data-aos="landing-rise">
+          <fieldset>
+            <legend className="auth-label">Blood group</legend>
+            <div className="donor-blood-grid">
+              {bloodGroups.map((group) => (
+                <label className="donor-blood-option" key={group}>
+                  <input type="radio" name="bloodGroup" value={group} required className="sr-only" />
+                  <FontAwesomeIcon icon={faDroplet} aria-hidden="true" />
+                  <span>{group}</span>
+                </label>
+              ))}
             </div>
-            <LocationFields />
           </fieldset>
-          {formError && <p className="auth-error mt-3" role="alert">{formError}</p>}
-          <div className="mt-5 flex flex-wrap gap-2">
-            <Button type="submit" loading={Boolean(search?.loading)}><FontAwesomeIcon icon={faMagnifyingGlass} /> Search Donors</Button>
-            <Button variant="outline" onClick={reset}>Reset Filters</Button>
+          <LocationFields />
+          {formError && <p className="auth-error" role="alert">{formError}</p>}
+          <div className="donor-search-actions">
+            <button type="button" className="btn btn-ghost rounded-full" onClick={reset}>
+              <FontAwesomeIcon icon={faRotateLeft} aria-hidden="true" /> Reset
+            </button>
+            <button type="submit" className="landing-link" disabled={Boolean(search?.loading)}>
+              Search Donors <span aria-hidden="true"><FontAwesomeIcon icon={faMagnifyingGlass} /></span>
+            </button>
+            {process.env.NODE_ENV === "development" && (
+              <Button variant="outline" onClick={() => viewSamplePage(1)}>Show sample donors</Button>
+            )}
           </div>
         </form>
 
-        <section className="mt-8 space-y-4" aria-labelledby="search-results">
-          <div className="flex flex-wrap items-start justify-between gap-3">
-            <div>
-              <h2 id="search-results" className="text-xl font-extrabold">Search results</h2>
-              {search && <p className="mt-1 break-words text-sm text-secondary">
-                {search.filters.bloodGroup} · {search.filters.district} · {search.filters.upazila}
-              </p>}
+        <section className="donor-results" aria-label="Donor search results">
+          {!search && (
+            <div className="donor-search-state">
+              <span className="donor-search-emblem" aria-hidden="true">
+                <FontAwesomeIcon icon={faMagnifyingGlass} />
+                <FontAwesomeIcon icon={faDroplet} />
+              </span>
+              <h3>Your search starts here.</h3>
+              <p>Choose a blood group and location to discover matching donors.</p>
             </div>
-            <Button variant="outline" disabled={!result?.donors.length} onClick={() => window.print()}>
-              <FontAwesomeIcon icon={faPrint} /> Save as PDF
-            </Button>
-          </div>
-          {result?.donors.length > 0 && <p className="text-sm text-secondary">
-            Choose Save as PDF in the print dialog to save this results page.
-          </p>}
-          {!search && <EmptyState title="Choose filters to find donors" description="Select a blood group, district, and upazila, then select Search Donors." />}
-          {search?.loading && <LoadingSpinner label="Searching for donors" />}
-          {search?.error && <div className="space-y-2">
-            <p role="alert" className="auth-error">{search.error}</p>
-            <Button variant="outline" onClick={() => run(search.filters, page)}>Retry</Button>
-          </div>}
+          )}
+          {search?.loading && (
+            <>
+              <p role="status" className="sr-only">Searching for donors</p>
+              <div className="donor-results-grid" aria-hidden="true">
+                {Array.from({ length: 3 }, (_, index) => <div className="donor-result-card donor-skeleton" key={index}><span /><span /><span /></div>)}
+              </div>
+            </>
+          )}
+          {search?.error && (
+            <div className="donor-search-state">
+              <p role="alert" className="auth-error">{search.error}</p>
+              <Button variant="outline" onClick={() => run(search.filters, page)}>Retry</Button>
+            </div>
+          )}
           {result && <>
-            <p role="status" className="text-sm font-semibold">
-              {result.pagination.total} matching {result.pagination.total === 1 ? "donor" : "donors"}
-            </p>
+            <div className="donor-results-heading">
+              <div>
+                <h3>Search results</h3>
+                <p role="status">
+                  {result.pagination.total} {sample ? "sample donors" : result.pagination.total === 1 ? "matching donor" : "matching donors"}
+                </p>
+                {sample ? <p>Sample data for local testing</p> : (
+                  <p>{search.filters.bloodGroup} · {search.filters.district} · {search.filters.upazila}</p>
+                )}
+              </div>
+              {result.donors.length > 0 && (
+                <button type="button" className="landing-link" onClick={() => window.print()}>
+                  Save as PDF <span aria-hidden="true"><FontAwesomeIcon icon={faFileArrowDown} /></span>
+                </button>
+              )}
+            </div>
+
             {result.donors.length ? (
-              <ul className="grid auto-rows-fr gap-3 sm:grid-cols-2 xl:grid-cols-3">
-                {result.donors.map((donor, index) => (
-                  <li key={index} className="flex min-w-0 items-start gap-3 rounded-box border border-base-300 bg-base-200 p-4">
-                    <UserAvatar image={donor.image} size={46} />
-                    <div className="min-w-0 flex-1">
-                      <div className="flex flex-wrap items-start justify-between gap-2">
-                        <h3 className="min-w-0 break-words font-extrabold">{donor.name}</h3>
-                        <span className="badge status-badge status-error">{donor.bloodGroup}</span>
-                      </div>
-                      <p className="mt-2 break-words text-sm text-secondary">
-                        <FontAwesomeIcon icon={faLocationDot} /> {donor.district}, {donor.upazila}
-                      </p>
-                      <p className="mt-1 text-xs text-secondary">Registered donor</p>
-                    </div>
-                  </li>
-                ))}
+              <ul className="donor-results-grid">
+                {result.donors.map((donor, index) => <DonorCard key={index} donor={donor} sample={sample} delay={(index % 3) * 50} />)}
               </ul>
-            ) : <EmptyState title="No matching donors on this page" description="Try a different location or blood group." />}
+            ) : (
+              <div className="donor-search-state">
+                <h3>No matching donors found.</h3>
+                <p>Try a different location or <Link href="/blood-donation-requests" className="link">explore blood donation requests</Link>.</p>
+              </div>
+            )}
             {(result.pagination.totalPages > 1 || page > 1) && (
-              <nav aria-label="Donor results pages" className="flex flex-wrap items-center gap-3">
-                <Button variant="outline" disabled={page <= 1} onClick={() => run(search.filters, page - 1)}>Previous</Button>
+              <nav aria-label="Donor results pages" className="donor-results-pages">
+                <Button variant="outline" disabled={page <= 1} onClick={() => goToPage(page - 1)}>Previous</Button>
                 <span>Page {page} of {Math.max(page, result.pagination.totalPages)}</span>
                 <Button variant="outline" disabled={page >= Math.min(10000, result.pagination.totalPages)}
-                  onClick={() => run(search.filters, page + 1)}>Next</Button>
+                  onClick={() => goToPage(page + 1)}>Next</Button>
               </nav>
             )}
+            {!sample && result.donors.length > 0 &&
+              <p className="text-sm text-secondary">Registered donors may be unavailable. A donation center determines eligibility.</p>}
           </>}
-          <p className="text-sm text-secondary">Registered donors may be unavailable. A donation center determines eligibility.</p>
-          <Link href="/dashboard/create-donation-request" className="link font-semibold">Create a blood donation request</Link>
         </section>
       </div>
 
       {result?.donors.length > 0 && (
         <article id="donor-search-print" className="hidden">
           <p className="text-lg font-bold">LifeFlow</p>
-          <h1 className="mt-2 text-2xl font-extrabold">Donor Search Results</h1>
-          <p className="mt-3">{search.filters.bloodGroup} · {search.filters.district} · {search.filters.upazila}</p>
-          <p>Searched on {new Intl.DateTimeFormat("en-GB", { dateStyle: "long" }).format(search.searchedAt)}</p>
-          <p>{result.pagination.total} matching donors · Exported page {page} of {Math.max(page, result.pagination.totalPages)} ({result.donors.length} on this page)</p>
+          <h1 className="mt-2 text-2xl font-extrabold">{sample ? "Sample Donor List" : "Donor Search Results"}</h1>
+          {!sample && <p className="mt-3">{search.filters.bloodGroup} · {search.filters.district} · {search.filters.upazila}</p>}
+          {!sample && <p>Searched on {new Intl.DateTimeFormat("en-GB", { dateStyle: "long" }).format(search.searchedAt)}</p>}
+          <p>{result.pagination.total} {sample ? "sample donors" : "matching donors"} · Exported page {page} of {Math.max(page, result.pagination.totalPages)} ({result.donors.length} on this page)</p>
           <table className="mt-5 w-full text-left">
             <thead><tr><th scope="col">Name</th><th scope="col">Blood group</th><th scope="col">District</th><th scope="col">Upazila</th></tr></thead>
             <tbody>{result.donors.map((donor, index) => (
