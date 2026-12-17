@@ -2,11 +2,13 @@ import "server-only";
 import { cache } from "react";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
+import { connection } from "next/server";
 import { getAuth } from "./auth";
 import { hasProfile, safeReturnTo } from "./auth-input";
 
 export const getSession = cache(async () => {
-  // Wait for a request before initializing Better Auth during a prerender.
+  // Better Auth reads the clock while handling a session.
+  await connection();
   const requestHeaders = await headers();
   return getAuth().api.getSession({ headers: requestHeaders });
 });
