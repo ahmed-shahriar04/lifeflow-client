@@ -1,29 +1,25 @@
-import Link from "next/link";
-import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faArrowRight } from "@fortawesome/free-solid-svg-icons";
 import { connection } from "next/server";
 import EmptyState from "@/components/ui/EmptyState";
 import LoadingSpinner from "@/components/ui/LoadingSpinner";
 import SectionHeading from "@/components/ui/SectionHeading";
 import RequestCard from "@/components/donations/RequestCard";
 import { getPendingDonations } from "@/lib/public-donations";
+import LandingLink from "./LandingLink";
 
 export function UrgentRequestsContent({ requests, loading = false }) {
   return (
-    <section className="border-y border-base-300 bg-base-200">
-      <div className="public-container public-section">
+    <section className="landing-band">
+      <div className="landing-container landing-section">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
-            <SectionHeading className="public-heading">Urgent blood requests</SectionHeading>
+            <SectionHeading>Urgent blood requests</SectionHeading>
             <p className="mt-3 text-secondary">Find pending requests and see where someone needs a donor.</p>
           </div>
-          <Link className="btn btn-outline public-action" href="/blood-donation-requests">
-            View All Requests <FontAwesomeIcon icon={faArrowRight} />
-          </Link>
+          <LandingLink href="/blood-donation-requests">View All Requests</LandingLink>
         </div>
         <div className="mt-7">
           {loading ? <LoadingSpinner label="Loading urgent blood requests" /> : requests?.length ? (
-            <div className="grid gap-4 md:grid-cols-3">
+            <div className="landing-request-list">
               {requests.map((request) => <RequestCard key={request.id} request={request} />)}
             </div>
           ) : requests

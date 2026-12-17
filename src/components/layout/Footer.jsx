@@ -12,7 +12,7 @@ export default async function Footer() {
   cacheLife("days");
 
   return (
-    <footer className="border-t border-base-300 bg-base-200">
+    <footer className="public-footer border-t border-base-300 bg-base-200">
       <div className="public-container">
         <div className="grid gap-8 py-10 sm:grid-cols-2 lg:grid-cols-[1.35fr_1fr_1fr_1fr]">
           <div>

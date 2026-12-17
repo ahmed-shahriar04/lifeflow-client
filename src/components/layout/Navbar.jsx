@@ -6,7 +6,7 @@ import Navigation from "./Navigation";
 
 export function NavFrame({ children }) {
   return (
-    <header className="relative z-20 border-b border-base-300 bg-base-200">
+    <header className="public-navbar relative z-20 border-b border-base-300 bg-base-200">
       <div className="public-container flex min-h-19 items-center justify-between gap-3">
         <Link href="/" aria-label="LifeFlow home" className="shrink-0"><Logo /></Link>
         {children}

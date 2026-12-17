@@ -1,17 +1,22 @@
 import { Suspense } from "react";
-import Link from "next/link";
+import Image from "next/image";
+import { Lora } from "next/font/google";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import {
-  faArrowRight, faUserPlus, faMagnifyingGlass, faHandHoldingHeart,
-  faDroplet, faPeopleGroup, faHospital, faPhone, faPlus,
+  faUserPlus, faMagnifyingGlass, faHandHoldingHeart,
+  faDroplet, faPeopleGroup, faHospital, faPhone, faPlus, faCommentDots,
 } from "@fortawesome/free-solid-svg-icons";
 import RevealSection from "@/components/ui/RevealSection";
 import Hero from "@/components/home/Hero";
 import ImpactStatistics, { ImpactStrip } from "@/components/home/ImpactStatistics";
 import UrgentRequests, { UrgentRequestsContent } from "@/components/home/UrgentRequests";
 import ContactForm from "@/components/home/ContactForm";
+import LandingChatButton from "@/components/home/LandingChatButton";
+import LandingLink from "@/components/home/LandingLink";
 import { bloodGroups } from "@/lib/auth-input";
+import "./landing.css";
 
+const lora = Lora({ subsets: ["latin"], variable: "--font-landing-serif" });
 const description = "LifeFlow connects blood donors with people who need blood across Bangladesh. Join as a donor or explore blood donation requests.";
 export const metadata = {
   metadataBase: new URL(process.env.BETTER_AUTH_URL || "http://localhost:3000"),
@@ -22,7 +27,7 @@ export const metadata = {
     siteName: "LifeFlow",
     title: "LifeFlow | Every Drop, A New Hope.",
     description,
-    images: [{ url: "/images/lifeflow-donor.webp", alt: "A donor and a healthcare volunteer at a donation clinic" }],
+    images: [{ url: "/images/landing-donor.webp", alt: "A donor gives a thumbs up while donating blood" }],
   },
 };
 
@@ -51,78 +56,83 @@ export default function Home() {
   const contactPhone = /^\+?[\d ()-]+$/.test(configuredPhone) && /^\+?\d{7,15}$/.test(configuredPhone.replace(/[ ()-]/g, ""))
     ? configuredPhone : null;
   return (
-    <>
+    <div className={`landing ${lora.variable}`}>
       <Hero />
       <Suspense fallback={<ImpactStrip loading />}><ImpactStatistics /></Suspense>
-      <RevealSection id="how-it-works" className="public-container public-section">
-        <h2 className="public-heading">How LifeFlow works</h2>
-        <div className="mt-7 grid gap-4 md:grid-cols-3">
-          {steps.map(([icon, title, detail], index) => (
-            <article key={title} className="rounded-box border border-base-300 bg-base-200 p-5 sm:p-6">
-              <div className="flex items-center justify-between">
-                <span className="public-icon"><FontAwesomeIcon icon={icon} /></span>
-                <span className="text-sm font-semibold text-secondary">Step {index + 1}</span>
-              </div>
-              <h3 className="mt-5 font-heading text-lg font-extrabold">{title}</h3>
-              <p className="mt-2 text-sm leading-relaxed text-secondary">{detail}</p>
-            </article>
+      <RevealSection id="how-it-works" className="landing-container landing-section landing-split">
+        <div><h2>How LifeFlow works</h2></div>
+        <ol className="landing-rows">
+          {steps.map(([icon, title, detail]) => (
+            <li key={title}>
+              <span className="landing-section-icon"><FontAwesomeIcon icon={icon} /></span>
+              <div><h3>{title}</h3><p>{detail}</p></div>
+            </li>
           ))}
-        </div>
+        </ol>
       </RevealSection>
       <Suspense fallback={<UrgentRequestsContent loading />}><UrgentRequests /></Suspense>
-      <RevealSection id="blood-groups" className="public-container public-section grid gap-7 lg:grid-cols-[1fr_1.1fr] lg:items-center">
+      <RevealSection className="landing-container landing-section landing-split landing-why">
+        <figure className="landing-clinic">
+          <Image src="/images/landing-clinic.webp" alt="Sunlight falling across red chairs in a blood donation clinic"
+            fill sizes="(min-width: 1024px) 35vw, 90vw" className="object-cover" />
+        </figure>
         <div>
-          <h2 className="public-heading">Know your blood group</h2>
-          <p className="mt-3 max-w-xl leading-relaxed text-secondary">
+          <h2>Why donate blood?</h2>
+          <p className="landing-lede">Blood donation is one way to support your community and help hospitals care for patients.</p>
+          <ul className="landing-rows mt-4">
+            {benefits.map(([icon, title, detail]) => (
+              <li key={title}>
+                <span className="landing-section-icon"><FontAwesomeIcon icon={icon} /></span>
+                <div><h3>{title}</h3><p>{detail}</p></div>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </RevealSection>
+      <RevealSection id="blood-groups" className="landing-container landing-blood-groups landing-split">
+        <div>
+          <h2>Know your blood group</h2>
+          <p className="landing-lede">
             LifeFlow supports all eight common ABO and Rh blood groups. A healthcare professional determines donation eligibility and transfusion suitability.
           </p>
         </div>
-        <ul aria-label="Supported blood groups" className="grid grid-cols-4 gap-2 sm:gap-3">
+        <ul aria-label="Supported blood groups" className="landing-groups">
           {bloodGroups.map((group) => (
-            <li key={group} className="group-tile grid min-h-18 place-items-center content-center gap-1 rounded-box border border-base-300 bg-base-200 text-lg font-extrabold sm:min-h-21 sm:text-xl">
-              <FontAwesomeIcon icon={faDroplet} className="public-accent text-[0.8rem]" />{group}
+            <li key={group}>
+              <FontAwesomeIcon icon={faDroplet} aria-hidden="true" />{group}
             </li>
           ))}
         </ul>
       </RevealSection>
-      <section className="border-y border-base-300 bg-base-200">
-        <div className="public-container public-section grid gap-6 lg:grid-cols-[0.8fr_1.2fr]">
-          <div>
-            <h2 className="public-heading">Why donate blood?</h2>
-            <p className="mt-3 max-w-sm leading-relaxed text-secondary">Blood donation is one way to support your community and help hospitals care for patients.</p>
-          </div>
-          <div className="grid gap-4 sm:grid-cols-2">
-            {benefits.map(([icon, title, detail]) => (
-              <article key={title} className="rounded-box border border-base-300 bg-base-100 p-5">
-                <span className="public-icon"><FontAwesomeIcon icon={icon} /></span>
-                <h3 className="mt-3 text-lg font-extrabold">{title}</h3>
-                <p className="mt-2 text-sm leading-relaxed text-secondary">{detail}</p>
-              </article>
-            ))}
-          </div>
-        </div>
-      </section>
-      <section id="faq" className="public-container public-section grid gap-6 lg:grid-cols-[0.75fr_1.25fr]">
+      <section className="landing-container landing-section landing-ai">
+        <span className="landing-section-icon" aria-hidden="true"><FontAwesomeIcon icon={faCommentDots} /></span>
         <div>
-          <h2 className="public-heading">Frequently asked questions</h2>
+          <h2>LifeFlow AI</h2>
+          <p className="landing-lede">Ask about donor eligibility, preparing for an appointment, or what to expect after giving blood.</p>
+        </div>
+        <LandingChatButton />
+      </section>
+      <section id="faq" className="landing-container landing-section landing-split">
+        <div>
+          <h2>Frequently asked questions</h2>
           <a className="link mt-3 inline-block text-sm text-secondary"
             href="https://www.who.int/news-room/questions-and-answers/item/blood-products-why-should-i-donate-blood">WHO blood donation guidance</a>
         </div>
-        <div className="space-y-2">
+        <div className="landing-faq">
           {faqs.map(([question, answer]) => (
-            <details key={question} className="group rounded-box border border-base-300 bg-base-200">
-              <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 rounded-box px-4 py-3 font-semibold [&::-webkit-details-marker]:hidden">
+            <details key={question} className="group">
+              <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 py-3 font-semibold [&::-webkit-details-marker]:hidden">
                 {question}<FontAwesomeIcon icon={faPlus} className="public-accent shrink-0 group-open:rotate-45" />
               </summary>
-              <p className="px-4 pb-4 text-sm leading-relaxed text-secondary">{answer}</p>
+              <p className="pb-4 text-sm leading-relaxed text-secondary">{answer}</p>
             </details>
           ))}
         </div>
       </section>
-      <section id="contact" className="border-y border-base-300 bg-base-200">
-        <div className="public-container public-section grid gap-7 lg:grid-cols-[0.8fr_1.2fr]">
+      <section id="contact" className="landing-band">
+        <div className="landing-container landing-section landing-split">
           <div>
-            <h2 className="public-heading">Contact us</h2>
+            <h2>Contact us</h2>
             <p className="mt-3 max-w-sm leading-relaxed text-secondary">Send a question or share feedback about LifeFlow.</p>
             <div className="mt-6 flex items-center gap-3">
               <span className="public-icon"><FontAwesomeIcon icon={faPhone} /></span>
@@ -137,15 +147,12 @@ export default function Home() {
           <ContactForm />
         </div>
       </section>
-      <section className="public-container py-10 sm:py-14">
-        <div className="public-cta flex flex-wrap items-center justify-between gap-5 rounded-[1.5rem] px-5 py-8 sm:px-9">
-          <h2 className="max-w-lg text-2xl font-extrabold tracking-tight sm:text-4xl">Your next donation could make a difference.</h2>
-          <div className="flex flex-wrap gap-2">
-            <Link href="/register" className="btn public-cta-primary public-action">Join as a Donor</Link>
-            <Link href="/search" className="btn btn-outline public-action">Find Blood Donors</Link>
-          </div>
+      <section className="landing-container landing-section">
+        <div className="landing-final">
+          <h2>Your next donation could make a difference.</h2>
+          <LandingLink href="/register">Join as a Donor</LandingLink>
         </div>
       </section>
-    </>
+    </div>
   );
 }

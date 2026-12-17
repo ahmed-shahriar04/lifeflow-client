@@ -1,6 +1,7 @@
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faHandHoldingHeart, faLocationDot, faUsers, faDroplet } from "@fortawesome/free-solid-svg-icons";
 import { connection } from "next/server";
+import LandingLink from "./LandingLink";
 
 const number = new Intl.NumberFormat("en");
 
@@ -12,16 +13,23 @@ export function ImpactStrip({ statistics, loading = false }) {
     ["Supported districts", faLocationDot, statistics?.supportedDistricts, loading ? "Loading" : "Unavailable"],
   ];
   return (
-    <section aria-label="LifeFlow statistics" className="public-container pb-8">
-      <dl className="impact-strip grid grid-cols-2 gap-px overflow-hidden rounded-box lg:grid-cols-4">
+    <section className="landing-impact" aria-labelledby="landing-impact-title">
+      <div className="landing-impact-heading">
+        <div>
+          <h2 id="landing-impact-title">Every drop brings new hope.</h2>
+          <p>See how the LifeFlow community is connecting donors across Bangladesh.</p>
+        </div>
+        <LandingLink href="/register">Join as a Donor</LandingLink>
+      </div>
+      <dl className="landing-metrics">
         {metrics.map(([label, icon, value, fallback]) => (
-          <div key={label} className="impact-cell flex min-w-0 flex-col items-start gap-2 px-4 py-5 sm:flex-row sm:gap-4 sm:px-6">
-            <span className="impact-icon grid size-10 shrink-0 place-items-center rounded-field">
+          <div key={label}>
+            <span className="landing-metric-icon" aria-hidden="true">
               <FontAwesomeIcon icon={icon} />
             </span>
             <div className="min-w-0">
               <dt className="text-sm font-medium">{label}</dt>
-              <dd className="mt-1 font-heading text-lg font-extrabold">
+              <dd className="landing-metric-value">
                 {Number.isSafeInteger(value) && value >= 0 ? number.format(value) : fallback}
               </dd>
             </div>
