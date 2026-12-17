@@ -1,13 +1,20 @@
-import PublicShell from "@/components/layout/PublicShell";
+import { notFound } from "next/navigation";
 import { requireSession } from "@/lib/auth-session";
+import DonationDetails from "@/components/donations/DonationDetails";
 
 export const metadata = { title: "Donation Request Details" };
 export const instant = false;
 
-export default async function RequestDetailsPage({ params }) {
+export default async function RequestDetailsPage({ params, searchParams }) {
   const { id } = await params;
-  await requireSession("/blood-donation-requests/" + encodeURIComponent(id));
-  return <PublicShell title="Donation Request Details" href="/blood-donation-requests" label="See all requests">
-    Individual requests will appear here when the request directory is available.
-  </PublicShell>;
+  const user = await requireSession("/blood-donation-requests/" + encodeURIComponent(id));
+  if (!/^[a-f\d]{24}$/i.test(id)) notFound();
+  const { saved } = await searchParams;
+
+  return (
+    <section className="public-container public-section">
+      <DonationDetails id={id} user={{ name: user.name, email: user.email }}
+        saved={saved === "created" || saved === "updated" ? saved : undefined} />
+    </section>
+  );
 }
