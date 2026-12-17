@@ -8,7 +8,7 @@ import {
 import RevealSection from "@/components/ui/RevealSection";
 import Hero from "@/components/home/Hero";
 import ImpactStatistics, { ImpactStrip } from "@/components/home/ImpactStatistics";
-import UrgentRequests from "@/components/home/UrgentRequests";
+import UrgentRequests, { UrgentRequestsContent } from "@/components/home/UrgentRequests";
 import ContactForm from "@/components/home/ContactForm";
 import { bloodGroups } from "@/lib/auth-input";
 
@@ -42,7 +42,7 @@ const faqs = [
   ["How can I register as a donor?", "Choose Join as a Donor and fill in your contact, blood group and location details."],
   ["How do I find a blood donation request?", "Visit Blood Donation Requests. Pending requests will appear there once the public directory opens."],
   ["What should I do before donating blood?", "Follow the donation centre’s preparation instructions. Tell the screening staff about medicines you take and any recent illness."],
-  ["How do I create a blood donation request?", "Sign in and open your dashboard. The request form is in development."],
+  ["How do I create a blood donation request?", "Sign in as a donor and choose Create Donation Request from your dashboard. Enter the recipient’s name, location and donation details."],
   ["Is LifeFlow a medical service?", "LifeFlow connects donors with people who need blood. For urgent medical help, contact your local emergency service or healthcare provider."],
 ];
 
@@ -69,7 +69,7 @@ export default function Home() {
           ))}
         </div>
       </RevealSection>
-      <UrgentRequests />
+      <Suspense fallback={<UrgentRequestsContent loading />}><UrgentRequests /></Suspense>
       <RevealSection id="blood-groups" className="public-container public-section grid gap-7 lg:grid-cols-[1fr_1.1fr] lg:items-center">
         <div>
           <h2 className="public-heading">Know your blood group</h2>

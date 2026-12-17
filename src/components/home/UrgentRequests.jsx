@@ -1,12 +1,14 @@
 import Link from "next/link";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faArrowRight } from "@fortawesome/free-solid-svg-icons";
+import { connection } from "next/server";
 import EmptyState from "@/components/ui/EmptyState";
+import LoadingSpinner from "@/components/ui/LoadingSpinner";
 import SectionHeading from "@/components/ui/SectionHeading";
-import StatusBadge from "@/components/ui/StatusBadge";
+import RequestCard from "@/components/donations/RequestCard";
+import { getPendingDonations } from "@/lib/public-donations";
 
-export default function UrgentRequests({ requests = [] }) {
-  const pending = requests.filter(({ status }) => status === "pending");
+export function UrgentRequestsContent({ requests, loading = false }) {
   return (
     <section className="border-y border-base-300 bg-base-200">
       <div className="public-container public-section">
@@ -20,25 +22,26 @@ export default function UrgentRequests({ requests = [] }) {
           </Link>
         </div>
         <div className="mt-7">
-          {pending.length ? (
+          {loading ? <LoadingSpinner label="Loading urgent blood requests" /> : requests?.length ? (
             <div className="grid gap-4 md:grid-cols-3">
-              {pending.map((request) => (
-                <article key={request.id} className="rounded-box border border-base-300 p-5">
-                  <StatusBadge status={request.status} />
-                  <h3 className="mt-3 text-xl font-bold">{request.recipientName}</h3>
-                  <p className="mt-2 text-sm text-secondary">
-                    {request.bloodGroup} · {request.district}, {request.upazila}
-                  </p>
-                  <p className="mt-1 text-sm text-secondary">{request.donationDate} · {request.donationTime}</p>
-                  <Link className="btn btn-outline public-action mt-4"
-                    href={"/blood-donation-requests/" + encodeURIComponent(request.id)}>View Details</Link>
-                </article>
-              ))}
+              {requests.map((request) => <RequestCard key={request.id} request={request} />)}
             </div>
-          ) : <EmptyState title="No requests are published here yet"
-            description="Pending requests will appear when the public request directory opens." />}
+          ) : requests
+            ? <EmptyState title="No pending blood requests" description="New requests will appear here as they are posted." />
+            : <p role="alert" className="auth-error">Requests could not be loaded. Please reload this page.</p>}
         </div>
       </div>
     </section>
   );
+}
+
+export default async function UrgentRequests() {
+  await connection();
+  let requests;
+  try {
+    ({ requests } = await getPendingDonations({ limit: 3 }));
+  } catch {
+    // An unavailable directory should not block the rest of the homepage.
+  }
+  return <UrgentRequestsContent requests={requests} />;
 }

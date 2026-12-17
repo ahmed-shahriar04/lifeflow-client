@@ -7,8 +7,8 @@ const number = new Intl.NumberFormat("en");
 export function ImpactStrip({ statistics, loading = false }) {
   const metrics = [
     ["Registered donors", faUsers, statistics?.registeredDonors, loading ? "Loading" : "Unavailable"],
-    ["Pending blood requests", faDroplet, null, "Coming soon"],
-    ["Completed donations", faHandHoldingHeart, null, "Coming soon"],
+    ["Pending blood requests", faDroplet, statistics?.pendingRequests, loading ? "Loading" : "Unavailable"],
+    ["Completed donations", faHandHoldingHeart, statistics?.completedDonations, loading ? "Loading" : "Unavailable"],
     ["Supported districts", faLocationDot, statistics?.supportedDistricts, loading ? "Loading" : "Unavailable"],
   ];
   return (
@@ -37,7 +37,7 @@ export default async function ImpactStatistics() {
   let statistics;
   try {
     const response = await fetch(process.env.NEXT_PUBLIC_API_URL + "/api/public/statistics", {
-      next: { revalidate: 60 }, signal: AbortSignal.timeout(2500),
+      cache: "no-store", signal: AbortSignal.timeout(4500),
     });
     if (response.ok) statistics = await response.json();
   } catch {
