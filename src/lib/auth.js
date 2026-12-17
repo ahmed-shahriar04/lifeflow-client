@@ -82,7 +82,10 @@ export function getAuth() {
       defaultCookieAttributes: { sameSite: "lax", httpOnly: true },
     },
     account: { encryptOAuthTokens: true, accountLinking: { enabled: false } },
-    disabledPaths: ["/change-email", "/delete-user", "/link-social"],
+    disabledPaths: [
+      "/change-email", "/delete-user", "/link-social", "/unlink-account",
+      "/get-access-token", "/refresh-token", "/account-info", "/list-sessions",
+    ],
     onAPIError: { errorURL: config.BETTER_AUTH_URL + "/login?reason=oauth" },
     logger: { disabled: true },
     socialProviders: googleEnabled() ? {
