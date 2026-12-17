@@ -3,6 +3,7 @@ import { requireSession } from "@/lib/auth-session";
 import ProfileSummary from "@/components/auth/ProfileSummary";
 import DonationForm from "@/components/donations/DonationForm";
 import DonationTable from "@/components/donations/DonationTable";
+import AdminUsers from "@/components/dashboard/AdminUsers";
 
 const sections = {
   profile: { title: "Profile", roles: [] },
@@ -24,7 +25,7 @@ export default async function DashboardSection({ params }) {
     "my-donation-requests": <DonationTable mode="mine" />,
     "create-donation-request": <DonationForm requester={{ name: user.name, email: user.email }} />,
     "all-blood-donation-request": <DonationTable mode="manage" />,
-    "all-users": <p className="text-secondary">This section is in development.</p>,
+    "all-users": <AdminUsers />,
   };
 
   return (

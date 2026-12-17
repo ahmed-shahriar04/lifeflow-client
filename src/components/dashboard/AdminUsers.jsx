@@ -1,0 +1,108 @@
+"use client";
+
+import { useState } from "react";
+import { useRouter } from "next/navigation";
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import { faEllipsis } from "@fortawesome/free-solid-svg-icons";
+import { authenticatedRequest } from "@/lib/auth-client";
+import { availableUserActions } from "@/lib/user-actions";
+import useDonationData from "@/hooks/useDonationData";
+import Button from "@/components/ui/Button";
+import StatusBadge from "@/components/ui/StatusBadge";
+import LoadingSpinner from "@/components/ui/LoadingSpinner";
+import EmptyState from "@/components/ui/EmptyState";
+import DonationDialog from "@/components/donations/DonationDialog";
+import UserAvatar from "@/components/auth/UserAvatar";
+
+function UserActions({ user, onChange }) {
+  const actions = availableUserActions(user);
+  if (!actions.length) return <span className="text-secondary">—</span>;
+
+  return (
+    <details onKeyDown={(event) => {
+      if (event.key === "Escape" && !event.target.closest("dialog")) {
+        event.currentTarget.open = false;
+        event.currentTarget.querySelector("summary").focus();
+      }
+    }}>
+      <summary aria-label={"Actions for " + user.name}
+        className="btn btn-square btn-ghost cursor-pointer list-none [&::-webkit-details-marker]:hidden">
+        <FontAwesomeIcon icon={faEllipsis} />
+      </summary>
+      <div className="mt-2 grid gap-2">
+        {actions.map(([label, field, value]) => (
+          <DonationDialog key={label} trigger={label} title={label + "?"} confirm={label}
+            onConfirm={async () => {
+              await authenticatedRequest("/users/" + user.id + "/" + field, {
+                method: "PATCH", body: { [field]: value },
+              });
+              onChange(field, value);
+            }}>
+            <p>{user.name} ({user.email}) will have {field} <strong>{value}</strong>.</p>
+          </DonationDialog>
+        ))}
+      </div>
+    </details>
+  );
+}
+
+export default function AdminUsers() {
+  const router = useRouter();
+  const [status, setStatus] = useState("");
+  const [page, setPage] = useState(1);
+  const [notice, setNotice] = useState("");
+  const query = new URLSearchParams({ page: String(page), limit: "10" });
+  if (status) query.set("status", status);
+  const { data, loading, error, refresh } = useDonationData("/users?" + query, authenticatedRequest);
+
+  function changed(field, value) {
+    setNotice(field === "role" ? "User role updated." : "User status updated.");
+    if (field === "status" && status && status !== value && page > 1 && data.users.length === 1) setPage(page - 1);
+    refresh();
+    router.refresh();
+  }
+
+  return (
+    <div className="min-w-0 space-y-4">
+      <div>
+        <label htmlFor="users-status" className="auth-label">Filter by status</label>
+        <select className="select" id="users-status" value={status}
+          onChange={(event) => { setStatus(event.target.value); setPage(1); setNotice(""); }}>
+          <option value="">All users</option><option value="active">Active</option><option value="blocked">Blocked</option>
+        </select>
+      </div>
+      {notice && <p role="status" className="rounded-box border border-base-300 bg-base-200 p-3">{notice}</p>}
+      {loading && <LoadingSpinner label="Loading users" />}
+      {error && <div className="space-y-2"><p role="alert" className="auth-error">{error}</p>
+        <Button variant="outline" onClick={refresh}>Retry</Button></div>}
+      {data && <>
+        {data.users.length ? (
+          <div className="max-w-full overflow-x-auto rounded-box border border-base-300 bg-base-200"
+            role="region" aria-label="Scrollable users table" tabIndex={0}>
+            <table className="table min-w-[42rem]">
+              <caption className="sr-only">LifeFlow users</caption>
+              <thead><tr>{["User", "Email", "Role", "Status", "Actions"].map((label) => <th scope="col" key={label}>{label}</th>)}</tr></thead>
+              <tbody>{data.users.map((user) => (
+                <tr key={user.id}>
+                  <th scope="row"><div className="flex items-center gap-2"><UserAvatar image={user.image} />{user.name}</div></th>
+                  <td className="break-all">{user.email}</td>
+                  <td className="capitalize">{user.role}</td>
+                  <td><StatusBadge status={user.status} /></td>
+                  <td><UserActions user={user} onChange={changed} /></td>
+                </tr>
+              ))}</tbody>
+            </table>
+          </div>
+        ) : <EmptyState title="No matching users" description="Choose another account status or clear the filter." />}
+        {(page > 1 || data.pagination.totalPages > 1) && (
+          <nav className="flex flex-wrap items-center gap-3" aria-label="User pages">
+            <Button variant="outline" disabled={page === 1} onClick={() => setPage(page - 1)}>Previous</Button>
+            <span>Page {page} of {Math.max(1, data.pagination.totalPages)}</span>
+            <Button variant="outline" disabled={page >= Math.min(10000, data.pagination.totalPages)}
+              onClick={() => setPage(page + 1)}>Next</Button>
+          </nav>
+        )}
+      </>}
+    </div>
+  );
+}
