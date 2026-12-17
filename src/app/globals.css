@@ -1,26 +1,154 @@
 @import "tailwindcss";
+@plugin "daisyui" {
+  themes: false;
+}
+@plugin "daisyui/theme" {
+  name: "light";
+  default: true;
+  color-scheme: light;
+  --color-base-100: #F8FAFC;
+  --color-base-200: #FFFFFF;
+  --color-base-300: #E2E8F0;
+  --color-base-content: #0F172A;
+  --color-primary: #DC2626;
+  --color-primary-content: #FFFFFF;
+  --color-secondary: #475569;
+  --color-secondary-content: #F8FAFC;
+  --color-accent: #F43F5E;
+  --color-accent-content: #0F172A;
+  --color-neutral: #475569;
+  --color-neutral-content: #F8FAFC;
+  --color-success: #16A34A;
+  --color-success-content: #0B1120;
+  --color-warning: #D97706;
+  --color-warning-content: #0B1120;
+  --color-info: #2563EB;
+  --color-info-content: #FFFFFF;
+  --color-error: var(--color-primary);
+  --color-error-content: var(--color-primary-content);
+  --radius-selector: 0.5rem;
+  --radius-field: 0.55rem;
+  --radius-box: 0.85rem;
+  --size-selector: 0.25rem;
+  --size-field: 0.25rem;
+  --border: 1px;
+  --depth: 0;
+  --noise: 0;
+  --muted-text: #64748B;
+  --focus-ring: #2563EB;
+  --badge-success-text: #166534;
+  --badge-success-bg: #DCFCE7;
+  --badge-warning-text: #92400E;
+  --badge-warning-bg: #FEF3C7;
+  --badge-info-text: #1E40AF;
+  --badge-info-bg: #DBEAFE;
+  --badge-error-text: #991B1B;
+  --badge-error-bg: #FEE2E2;
+}
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+@plugin "daisyui/theme" {
+  name: "dark";
+  default: false;
+  color-scheme: dark;
+  --color-base-100: #0B1120;
+  --color-base-200: #151E2E;
+  --color-base-300: #293548;
+  --color-base-content: #F1F5F9;
+  --color-primary: #DC2626;
+  --color-primary-content: #FFFFFF;
+  --color-secondary: #CBD5E1;
+  --color-secondary-content: #0B1120;
+  --color-accent: #F43F5E;
+  --color-accent-content: #0F172A;
+  --color-neutral: #CBD5E1;
+  --color-neutral-content: #0B1120;
+  --color-success: #16A34A;
+  --color-success-content: #0B1120;
+  --color-warning: #D97706;
+  --color-warning-content: #0B1120;
+  --color-info: #2563EB;
+  --color-info-content: #FFFFFF;
+  --color-error: var(--color-primary);
+  --color-error-content: var(--color-primary-content);
+  --radius-selector: 0.5rem;
+  --radius-field: 0.55rem;
+  --radius-box: 0.85rem;
+  --size-selector: 0.25rem;
+  --size-field: 0.25rem;
+  --border: 1px;
+  --depth: 0;
+  --noise: 0;
+  --muted-text: #94A3B8;
+  --focus-ring: #93C5FD;
+  --badge-success-text: #BBF7D0;
+  --badge-success-bg: #14532D;
+  --badge-warning-text: #FDE68A;
+  --badge-warning-bg: #78350F;
+  --badge-info-text: #DBEAFE;
+  --badge-info-bg: #1E3A8A;
+  --badge-error-text: #FECACA;
+  --badge-error-bg: #7F1D1D;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-sans: var(--font-inter), system-ui, sans-serif;
+  --font-heading: var(--font-jakarta), system-ui, sans-serif;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+@layer base {
+  body {
+    @apply min-h-screen bg-base-100 font-sans text-base-content;
+  }
+
+  h1, h2, h3, h4, h5, h6, button {
+    font-family: var(--font-heading);
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+:where(button, a, input, select, textarea, [tabindex]):focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 3px;
+}
+
+.btn:focus-visible {
+  outline-color: var(--focus-ring);
+}
+
+.btn-primary:hover:not(:disabled) {
+  --btn-bg: #B91C1C;
+}
+
+.theme-toggle {
+  min-width: 44px;
+  min-height: 44px;
+  color: var(--color-base-content);
+  border-color: var(--muted-text);
+}
+
+.theme-sun,
+[data-theme="dark"] .theme-moon { display: none; }
+[data-theme="dark"] .theme-sun { display: inline; }
+
+.status-badge {
+  border: 0;
+  font-weight: 600;
+}
+
+.status-neutral { background: var(--color-base-300); color: var(--color-base-content); }
+.status-success { background: var(--badge-success-bg); color: var(--badge-success-text); }
+.status-warning { background: var(--badge-warning-bg); color: var(--badge-warning-text); }
+.status-info { background: var(--badge-info-bg); color: var(--badge-info-text); }
+.status-error { background: var(--badge-error-bg); color: var(--badge-error-text); }
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-aos="lifeflow-rise"].aos-init { transform: translateY(8px); }
+  [data-aos="lifeflow-rise"].aos-animate { transform: translateY(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-aos], .btn, .loading {
+    animation: none !important;
+    transition: none !important;
+    transform: none !important;
+  }
 }
