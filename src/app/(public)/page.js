@@ -1,6 +1,5 @@
 import { Suspense } from "react";
 import Image from "next/image";
-import { Lora } from "next/font/google";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import {
   faUserPlus, faMagnifyingGlass, faHandHoldingHeart,
@@ -12,10 +11,10 @@ import UrgentRequests, { UrgentRequestsContent } from "@/components/home/UrgentR
 import ContactForm from "@/components/home/ContactForm";
 import LandingChatButton from "@/components/home/LandingChatButton";
 import LandingLink from "@/components/home/LandingLink";
+import { landingFont } from "@/components/home/landing-font";
 import { bloodGroups } from "@/lib/auth-input";
 import "./landing.css";
 
-const lora = Lora({ subsets: ["latin"], variable: "--font-landing-serif" });
 const description = "LifeFlow connects blood donors with people who need blood across Bangladesh. Join as a donor or explore blood donation requests.";
 export const metadata = {
   metadataBase: new URL(process.env.BETTER_AUTH_URL || "http://localhost:3000"),
@@ -55,7 +54,7 @@ export default function Home() {
   const contactPhone = /^\+?[\d ()-]+$/.test(configuredPhone) && /^\+?\d{7,15}$/.test(configuredPhone.replace(/[ ()-]/g, ""))
     ? configuredPhone : null;
   return (
-    <div className={`landing ${lora.variable}`}>
+    <div className={`landing ${landingFont.variable}`}>
       <Hero />
       <Suspense fallback={<ImpactStrip loading />}><ImpactStatistics /></Suspense>
       <section id="how-it-works" className="landing-container landing-section landing-split">

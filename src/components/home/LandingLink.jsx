@@ -1,13 +1,15 @@
 import Link from "next/link";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faArrowRight } from "@fortawesome/free-solid-svg-icons";
+import { faArrowDown, faArrowLeft, faArrowRight } from "@fortawesome/free-solid-svg-icons";
 
-export default function LandingLink({ href, children, revealDelay = 0 }) {
+const arrows = { down: faArrowDown, left: faArrowLeft, right: faArrowRight };
+
+export default function LandingLink({ href, children, revealDelay = 0, direction = "right", label }) {
   return (
     <span className="inline-flex" data-aos="landing-rise" data-aos-delay={revealDelay}>
-      <Link href={href} className="landing-link">
+      <Link href={href} className="landing-link" aria-label={label}>
         {children}
-        <span aria-hidden="true"><FontAwesomeIcon icon={faArrowRight} /></span>
+        <span aria-hidden="true"><FontAwesomeIcon icon={arrows[direction]} /></span>
       </Link>
     </span>
   );
