@@ -1,19 +1,18 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { authClient } from "@/lib/auth-client";
-import { bloodGroups } from "@/lib/auth-input";
-import Button from "@/components/ui/Button";
+import BloodGroupRadio from "@/components/ui/BloodGroupRadio";
+import AvatarField, { avatarSizeLimit, avatarTypes } from "./AvatarField";
 import PasswordField from "./PasswordField";
 import LocationFields from "./LocationFields";
 import DonorVisibilityField from "./DonorVisibilityField";
-
-const imageTypes = ["image/jpeg", "image/png", "image/webp"];
+import { AuthPrimary, AuthPrivacy, beginGoogleSignIn, GoogleOption } from "./AuthActions";
 
 async function uploadAvatar(file) {
   if (!file?.size) return undefined;
-  if (file.size > 2 * 1024 * 1024 || !imageTypes.includes(file.type)) {
+  if (file.size > avatarSizeLimit || !avatarTypes.includes(file.type)) {
     throw new Error("Choose a JPEG, PNG, or WebP image up to 2 MB.");
   }
   const result = await fetch(process.env.NEXT_PUBLIC_API_URL + "/api/uploads/avatar", {
@@ -29,11 +28,39 @@ async function uploadAvatar(file) {
   return (await result.json()).image;
 }
 
-export default function ProfileForm({ register = false, hasAvatar = false, next = "/dashboard" }) {
+export default function ProfileForm({ register = false, google = false, profile, next = "/dashboard" }) {
   const router = useRouter();
   const busy = useRef(false);
-  const [pending, setPending] = useState(false);
+  const [pending, setPending] = useState("");
   const [error, setError] = useState("");
+  const [passwordError, setPasswordError] = useState("");
+  const [completed, setCompleted] = useState(false);
+  const showConsent = register || profile?.role === "donor";
+
+  useEffect(() => {
+    function restore(event) {
+      if (!event.persisted) return;
+      busy.current = false;
+      setPending("");
+      setCompleted(false);
+    }
+    window.addEventListener("pageshow", restore);
+    return () => window.removeEventListener("pageshow", restore);
+  }, []);
+
+  async function useGoogle() {
+    if (busy.current) return;
+    busy.current = true;
+    setPending("google");
+    setError("");
+    try {
+      await beginGoogleSignIn(next);
+    } catch (failure) {
+      busy.current = false;
+      setPending("");
+      setError(failure instanceof TypeError ? "Unable to connect. Try again." : failure.message);
+    }
+  }
 
   async function submit(event) {
     event.preventDefault();
@@ -46,14 +73,17 @@ export default function ProfileForm({ register = false, hasAvatar = false, next 
     const bloodGroup = form.get("bloodGroup");
     const district = form.get("district");
     const upazila = form.get("upazila");
+    const file = form.get("avatar");
 
     setError("");
+    setPasswordError("");
     if (register && name.trim().length < 2) {
       setError("Enter your full name.");
       return;
     }
     if (register && password !== confirmPassword) {
-      setError("Passwords must match.");
+      setPasswordError("Passwords must match.");
+      event.currentTarget.elements.confirmPassword.focus();
       return;
     }
     if (!bloodGroup || !district || !upazila) {
@@ -61,79 +91,85 @@ export default function ProfileForm({ register = false, hasAvatar = false, next 
       return;
     }
     busy.current = true;
-    setPending(true);
-
+    setPending(file?.size ? "upload" : "submit");
+    let navigating = false;
     try {
-      const image = await uploadAvatar(form.get("avatar"));
-      const profile = {
-        bloodGroup, district, upazila, donorSearchVisible: form.get("donorSearchVisible") === "on",
+      const image = await uploadAvatar(file);
+      setPending("submit");
+      const fields = {
+        bloodGroup, district, upazila,
+        ...(showConsent ? { donorSearchVisible: form.get("donorSearchVisible") === "on" } : {}),
         ...(image ? { image } : {}),
       };
       const result = register
         ? await authClient.signUp.email({
-          ...profile, name, email: form.get("email"), password, confirmPassword, callbackURL: next,
+          ...fields, name, email: form.get("email"), password, confirmPassword, callbackURL: next,
         })
-        : await authClient.updateUser(profile);
+        : await authClient.updateUser(fields);
 
       if (result.error) {
         const message = result.error.status === 429 ? "Too many attempts. Try again later."
-          : register ? "Registration could not be completed. Check your details or try signing in."
+          : register ? "Registration could not be completed. Check your details or try logging in."
             : "Your profile could not be saved. Check your details and try again.";
         throw new Error(message);
       }
 
+      navigating = true;
+      setCompleted(true);
       router.replace(next);
       router.refresh();
-    } catch (error) {
-      setError(error instanceof TypeError ? "Unable to connect. Try again." : error.message);
+    } catch (failure) {
+      setError(failure instanceof TypeError ? "Unable to connect. Try again." : failure.message);
     } finally {
-      busy.current = false;
-      setPending(false);
+      if (!navigating) {
+        busy.current = false;
+        setPending("");
+      }
     }
   }
 
   return (
-    <form onSubmit={submit} className="space-y-5">
-      <fieldset disabled={pending} className="min-w-0 space-y-4">
-        {register && (
-          <div className="grid gap-4 sm:grid-cols-2">
-            <div>
-              <label htmlFor="name" className="auth-label">Full name</label>
-              <input className="input auth-control" id="name" name="name" minLength={2} maxLength={80} autoComplete="name" required />
+    <>
+      <GoogleOption enabled={register && google} loading={pending === "google"} disabled={Boolean(pending)} onClick={useGoogle} />
+      <form onSubmit={submit} className="space-y-5">
+        <fieldset disabled={Boolean(pending)} className="min-w-0 space-y-4">
+          <AvatarField avatar={profile?.avatar} name={profile?.name} email={profile?.email} />
+          {register && (
+            <div className="grid gap-4 sm:grid-cols-2" data-auth-field>
+              <div>
+                <label htmlFor="name" className="auth-label">Full name</label>
+                <input className="input auth-control" id="name" name="name" minLength={2} maxLength={80} autoComplete="name" required />
+              </div>
+              <div>
+                <label htmlFor="email" className="auth-label">Email address</label>
+                <input className="input auth-control" id="email" name="email" type="email" maxLength={254} autoComplete="email" required />
+              </div>
             </div>
-            <div>
-              <label htmlFor="email" className="auth-label">Email</label>
-              <input className="input auth-control" id="email" name="email" type="email" maxLength={254} autoComplete="email" required />
+          )}
+          <div data-auth-field>
+            <BloodGroupRadio className="auth-blood" initial={profile?.bloodGroup} showCheck />
+          </div>
+          <div data-auth-field>
+            <LocationFields initialDistrict={profile?.district} initialUpazila={profile?.upazila} />
+          </div>
+          {register && (
+            <div className="grid gap-4 sm:grid-cols-2">
+              <PasswordField register onChange={() => setPasswordError("")} />
+              <PasswordField name="confirmPassword" label="Confirm password" register
+                error={passwordError} onChange={() => setPasswordError("")} />
+              <p className="-mt-2 text-xs text-secondary sm:col-span-2">Use at least 8 characters.</p>
             </div>
-          </div>
-        )}
-        <div className="grid gap-4 sm:grid-cols-2">
-          <div>
-            <label htmlFor="bloodGroup" className="auth-label">Blood group</label>
-            <select className="select auth-control" id="bloodGroup" name="bloodGroup" defaultValue="" required>
-              <option value="">Select blood group</option>
-              {bloodGroups.map((group) => <option key={group}>{group}</option>)}
-            </select>
-          </div>
-          <div className="min-w-0">
-            <label htmlFor="avatar" className="auth-label">Avatar {hasAvatar && "(optional)"}</label>
-            <input className="file-input auth-control" id="avatar" name="avatar" type="file"
-              accept="image/jpeg,image/png,image/webp" aria-describedby="avatar-help" required={!hasAvatar} />
-            <p id="avatar-help" className="mt-1 text-xs text-secondary">JPEG, PNG, or WebP. Up to 2 MB.</p>
-          </div>
-        </div>
-        <LocationFields />
-        <DonorVisibilityField />
-        {register && (
-          <div className="grid gap-4 sm:grid-cols-2">
-            <PasswordField register />
-            <PasswordField name="confirmPassword" label="Confirm password" register />
-            <p className="-mt-2 text-xs text-secondary sm:col-span-2">Use at least 8 characters.</p>
-          </div>
-        )}
-      </fieldset>
-      {error && <p role="alert" className="auth-error">{error}</p>}
-      <Button type="submit" loading={pending}>{register ? "Create account" : "Save profile"}</Button>
-    </form>
+          )}
+          {showConsent && <DonorVisibilityField editorial initial={profile?.donorSearchVisible === true} />}
+        </fieldset>
+        {error && <p role="alert" className="auth-error">{error}</p>}
+        {completed && <p role="status" className="auth-privacy">{register ? "Account created." : "Profile completed."}</p>}
+        <AuthPrimary loading={pending === "upload" || pending === "submit"} disabled={Boolean(pending)}
+          pendingLabel={pending === "upload" ? "Uploading photo…" : register ? "Creating account…" : "Saving profile…"}>
+          {register ? "Create Account" : "Complete Profile"}
+        </AuthPrimary>
+        <AuthPrivacy />
+      </form>
+    </>
   );
 }

@@ -21,8 +21,8 @@ export default async function LoginPage({ searchParams }) {
   if (session && !blocked) redirect(next);
 
   return (
-    <AuthShell title="Sign in" description="Access your LifeFlow account."
-      footer={<Link className="link font-semibold" href="/register">Create an account</Link>}>
+    <AuthShell mode="login" next={next} title="Welcome back." description="Log in to continue your journey."
+      footer={blocked ? undefined : <>New to LifeFlow? <Link className="link font-semibold" href={"/register?next=" + encodeURIComponent(next)}>Join as a Donor.</Link></>}>
       {blocked ? (
         <div className="space-y-4">
           <p role="alert" className="auth-error">This account cannot access LifeFlow.</p>

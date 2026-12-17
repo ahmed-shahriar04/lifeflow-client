@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faDroplet, faFileArrowDown, faMagnifyingGlass, faRotateLeft } from "@fortawesome/free-solid-svg-icons";
-import { bloodGroups } from "@/lib/auth-input";
+import BloodGroupRadio from "@/components/ui/BloodGroupRadio";
 import LocationFields from "@/components/auth/LocationFields";
 import DonorCard from "./DonorCard";
 import Button from "@/components/ui/Button";
@@ -104,18 +104,7 @@ export default function DonorSearch() {
     <>
       <div className="donor-search-screen">
         <form key={formVersion} onSubmit={submit} className="donor-search-form" data-aos="landing-rise">
-          <fieldset>
-            <legend className="auth-label">Blood group</legend>
-            <div className="donor-blood-grid">
-              {bloodGroups.map((group) => (
-                <label className="donor-blood-option" key={group}>
-                  <input type="radio" name="bloodGroup" value={group} required className="sr-only" />
-                  <FontAwesomeIcon icon={faDroplet} aria-hidden="true" />
-                  <span>{group}</span>
-                </label>
-              ))}
-            </div>
-          </fieldset>
+          <BloodGroupRadio />
           <LocationFields />
           {formError && <p className="auth-error" role="alert">{formError}</p>}
           <div className="donor-search-actions">

@@ -13,13 +13,15 @@ export default async function CompleteProfilePage({ searchParams }) {
   const next = safeReturnTo((await searchParams).next);
   const session = await getSession();
   if (!session) redirect("/login?next=" + encodeURIComponent(next));
-  if (session.user.status !== "active") redirect("/login?reason=blocked");
+  const { name, email, image, bloodGroup, district, upazila, donorSearchVisible, role, status } = session.user;
+  if (status !== "active") redirect("/login?reason=blocked");
   if (hasProfile(session.user)) redirect(next);
+  const avatar = isAvatarUrl(image, true) ? image : undefined;
 
   return (
-    <AuthShell title="Complete your donor profile"
-      description="Provide your blood group and location to access donation features." footer={<LogoutButton />}>
-      <ProfileForm hasAvatar={isAvatarUrl(session.user.image, true)} next={next} />
+    <AuthShell mode="complete" title="Complete your profile."
+      description="Add the remaining information to finish setting up your account." footer={<LogoutButton />}>
+      <ProfileForm profile={{ name, email, avatar, bloodGroup, district, upazila, donorSearchVisible, role }} next={next} />
     </AuthShell>
   );
 }
