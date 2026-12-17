@@ -40,6 +40,8 @@ test("profile input limits writes and recognizes supported avatar sources", () =
 test("return destinations stay within protected local routes", () => {
   assert.equal(safeReturnTo("/dashboard/profile?tab=summary"), "/dashboard/profile?tab=summary");
   assert.equal(safeReturnTo("/funding"), "/funding");
+  assert.equal(safeReturnTo("/funding/success?session_id=cs_test_fixture"), "/funding/success?session_id=cs_test_fixture");
+  assert.equal(safeReturnTo("/funding/cancel"), "/funding/cancel");
   assert.equal(safeReturnTo("/blood-donation-requests/request-1"), "/blood-donation-requests/request-1");
   for (const destination of [null, "https://example.com", "//example.com", "/\\example.com",
     "/dashboard/../../login", "/dashboard-example", "/login?next=/dashboard"]) {

@@ -7,6 +7,7 @@ import { faUsers, faHandHoldingHeart, faDroplet } from "@fortawesome/free-solid-
 import useDonationData from "@/hooks/useDonationData";
 import { authenticatedRequest } from "@/lib/auth-client";
 import { statusOptions } from "@/lib/donation-display";
+import { formatFunding } from "@/lib/funding";
 import UserAvatar from "@/components/auth/UserAvatar";
 import Button from "@/components/ui/Button";
 import LoadingSpinner from "@/components/ui/LoadingSpinner";
@@ -19,7 +20,9 @@ export default function StaffOverview({ user }) {
   const { data, loading, error, refresh } = useDonationData("/dashboard/statistics?period=" + period, authenticatedRequest);
   const metrics = data && [
     ["Total Donors", data.totalDonors, faUsers],
-    ["Total Funding", "Payment integration pending", faHandHoldingHeart],
+    ["Total Funding", data.fundingAvailable
+      ? (data.fundingTotals.length ? data.fundingTotals.map(({ amountMinor, currency }) => formatFunding(amountMinor, currency)).join(" · ") : formatFunding(0))
+      : "Unavailable", faHandHoldingHeart],
     ["Total Blood Donation Requests", data.totalRequests, faDroplet],
   ];
   const max = data ? Math.max(1, ...data.trend.map(({ count }) => count)) : 1;
@@ -57,6 +60,7 @@ export default function StaffOverview({ user }) {
               <span className="public-icon mb-3"><FontAwesomeIcon icon={icon} /></span>
               <dt className="text-sm text-secondary">{label}</dt>
               <dd className={"mt-1 font-heading font-extrabold " + (typeof value === "number" ? "text-2xl" : "text-sm")}>{value}</dd>
+              {label === "Total Funding" && <p className="mt-1 text-xs text-secondary">Verified test payments, before refunds</p>}
             </div>
           ))}
         </dl>
