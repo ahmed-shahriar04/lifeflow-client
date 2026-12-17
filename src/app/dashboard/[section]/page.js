@@ -1,6 +1,8 @@
 import { notFound } from "next/navigation";
 import { requireSession } from "@/lib/auth-session";
 import ProfileSummary from "@/components/auth/ProfileSummary";
+import DonationForm from "@/components/donations/DonationForm";
+import DonationTable from "@/components/donations/DonationTable";
 
 const sections = {
   profile: { title: "Profile", roles: [] },
@@ -16,12 +18,19 @@ export default async function DashboardSection({ params }) {
   const { section } = await params;
   if (!Object.hasOwn(sections, section)) notFound();
   const { title, roles } = sections[section];
-  await requireSession("/dashboard/" + section, roles);
+  const user = await requireSession("/dashboard/" + section, roles);
+  const content = {
+    profile: <ProfileSummary />,
+    "my-donation-requests": <DonationTable mode="mine" />,
+    "create-donation-request": <DonationForm requester={{ name: user.name, email: user.email }} />,
+    "all-blood-donation-request": <DonationTable mode="manage" />,
+    "all-users": <p className="text-secondary">This section is in development.</p>,
+  };
 
   return (
     <div className="space-y-5">
       <h1 className="text-3xl font-extrabold">{title}</h1>
-      {section === "profile" ? <ProfileSummary /> : <p className="text-secondary">This section is in development.</p>}
+      {content[section]}
     </div>
   );
 }

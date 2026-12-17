@@ -10,10 +10,10 @@ async function locations(path, signal) {
   return response.json();
 }
 
-export default function LocationFields() {
+export default function LocationFields({ initialDistrict = "", initialUpazila = "", recipient = false }) {
   const [districts, setDistricts] = useState([]);
-  const [district, setDistrict] = useState("");
-  const [upazila, setUpazila] = useState("");
+  const [district, setDistrict] = useState(initialDistrict);
+  const [upazila, setUpazila] = useState(initialUpazila);
   const [upazilas, setUpazilas] = useState([]);
   const [error, setError] = useState("");
 
@@ -40,7 +40,7 @@ export default function LocationFields() {
     <>
       <div className="grid gap-4 sm:grid-cols-2">
         <div>
-          <label htmlFor="district" className="auth-label">District</label>
+          <label htmlFor="district" className="auth-label">{recipient ? "Recipient district" : "District"}</label>
           <select className="select auth-control" id="district" name="district" value={district} required
             onChange={(event) => {
               setUpazilas([]);
@@ -53,7 +53,7 @@ export default function LocationFields() {
           </select>
         </div>
         <div>
-          <label htmlFor="upazila" className="auth-label">Upazila</label>
+          <label htmlFor="upazila" className="auth-label">{recipient ? "Recipient upazila" : "Upazila"}</label>
           <select className="select auth-control" id="upazila" name="upazila" value={upazila} required
             disabled={!district || !upazilas.length} onChange={(event) => setUpazila(event.target.value)}>
             <option value="">{district && !upazilas.length && !error ? "Loading upazilas…" : "Select upazila"}</option>
