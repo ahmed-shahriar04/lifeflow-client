@@ -1,8 +1,8 @@
 import Link from "next/link";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faArrowDown, faArrowLeft, faArrowRight } from "@fortawesome/free-solid-svg-icons";
+import { faArrowDown, faArrowLeft, faArrowRight, faArrowUp } from "@fortawesome/free-solid-svg-icons";
 
-const arrows = { down: faArrowDown, left: faArrowLeft, right: faArrowRight };
+const arrows = { down: faArrowDown, left: faArrowLeft, right: faArrowRight, up: faArrowUp };
 
 export default function LandingLink({ href, children, revealDelay = 0, direction = "right", label }) {
   return (

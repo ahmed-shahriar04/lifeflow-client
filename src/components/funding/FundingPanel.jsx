@@ -1,114 +1,180 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useState } from "react";
+import Image from "next/image";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faLock } from "@fortawesome/free-solid-svg-icons";
+import { faDroplet, faHandHoldingHeart, faLink, faPlus, faUsers, faWallet } from "@fortawesome/free-solid-svg-icons";
 import { authenticatedRequest } from "@/lib/auth-client";
-import { amountInMinorUnits, formatFunding } from "@/lib/funding";
+import { formatFunding } from "@/lib/funding";
 import useDonationData from "@/hooks/useDonationData";
+import UserAvatar from "@/components/auth/UserAvatar";
 import Button from "@/components/ui/Button";
-import DonationDialog from "@/components/donations/DonationDialog";
-import EmptyState from "@/components/ui/EmptyState";
-import LoadingSpinner from "@/components/ui/LoadingSpinner";
+import ContributionForm from "./ContributionForm";
 
-const suggestions = ["5", "10", "25", "50"];
 const dateFormat = new Intl.DateTimeFormat("en-GB", { dateStyle: "medium", timeZone: "Asia/Dhaka" });
+const numberFormat = new Intl.NumberFormat("en-US");
 
-function GiveFund({ checkout }) {
-  const [amount, setAmount] = useState("10");
-  const attempt = useRef(null);
-  const minor = amountInMinorUnits(amount);
-  const unit = checkout.currency.toUpperCase();
-  const allowed = minor !== null && minor >= checkout.minMinor && minor <= checkout.maxMinor;
+const reasons = [
+  ["Stronger Community", "Support a platform that brings donors and recipients together.", faUsers],
+  ["Blood Awareness", "Support the importance of blood donation awareness.", faDroplet],
+  ["Better Accessibility", "Support efforts to make donor connections easier.", faLink],
+];
 
-  async function continueToCheckout() {
-    if (!allowed) throw new Error("Enter an amount within the displayed limits, using up to two decimal places.");
-    if (attempt.current?.minor !== minor) attempt.current = { minor, id: crypto.randomUUID() };
-
-    try {
-      const result = await authenticatedRequest("/fundings/checkout", {
-        method: "POST", body: { requestId: attempt.current.id, amount },
-      });
-      const destination = URL.parse(result.url ?? "");
-      if (destination?.origin !== "https://checkout.stripe.com" || destination.username || destination.password) {
-        throw new Error("Stripe checkout could not be verified.");
-      }
-      window.location.assign(destination.href);
-    } catch (error) {
-      if (error.cause === 409) attempt.current = null;
-      throw error;
-    }
-  }
+function FundingStatistics({ statistics, loading }) {
+  const metrics = [
+    ["Total Funds Raised", statistics && formatFunding(statistics.amountMinor, statistics.currency), faWallet],
+    ["Contributions", statistics && numberFormat.format(statistics.contributions), faHandHoldingHeart],
+    ["Contributors", statistics && numberFormat.format(statistics.contributors), faUsers],
+  ];
 
   return (
-    <DonationDialog trigger="Give Fund" title="Give Fund" confirm="Continue to Secure Checkout"
-      variant="primary" onConfirm={continueToCheckout}>
-      <p className="rounded-field bg-base-300 p-3 text-sm">
-        <FontAwesomeIcon icon={faLock} /> Stripe Test Mode. No real money will move.
-      </p>
-      <p className="text-sm text-secondary">
-        Your display name, contribution amount, and date will appear in the funding history for signed-in users after a verified payment.
-      </p>
-      <div className="flex flex-wrap gap-2" aria-label="Suggested amounts">
-        {suggestions.filter((value) => Number(value) * 100 >= checkout.minMinor && Number(value) * 100 <= checkout.maxMinor)
-          .map((value) => (
-            <button key={value} type="button" className={"btn btn-sm " + (minor === Number(value) * 100 ? "btn-primary" : "btn-outline")}
-              aria-pressed={minor === Number(value) * 100} onClick={() => setAmount(value)}>${value}</button>
-          ))}
+    <section className="landing-container landing-section" aria-labelledby="funding-stats-title">
+      <div data-aos="landing-rise">
+        <p className="funding-kicker">Our Community Impact</p>
+        <h2 id="funding-stats-title">Generosity in numbers.</h2>
+        <p className="landing-lede">Every contribution tells a story of kindness.</p>
       </div>
-      <div>
-        <label className="auth-label" htmlFor="funding-amount">Amount ({unit})</label>
-        <input id="funding-amount" className="input auth-control" type="text" inputMode="decimal" required
-          value={amount} onChange={(event) => setAmount(event.target.value)} maxLength={9} aria-describedby="funding-limits" />
-        <p id="funding-limits" className="mt-1 text-xs text-secondary">
-          Enter {formatFunding(checkout.minMinor, checkout.currency)} to {formatFunding(checkout.maxMinor, checkout.currency)}.
-        </p>
+      <dl className="funding-stats">
+        {metrics.map(([label, value, icon], index) => (
+          <div key={label} data-aos="landing-rise" data-aos-delay={index * 50}>
+            <span className="funding-icon"><FontAwesomeIcon icon={icon} aria-hidden="true" /></span>
+            <dt>{label}</dt>
+            <dd>{loading ? <span className="funding-skeleton" aria-label="Loading" /> : value ?? "Unavailable"}</dd>
+          </div>
+        ))}
+      </dl>
+      <p className="mt-4 text-sm funding-muted">Gross verified USD test contributions, before refunds.</p>
+    </section>
+  );
+}
+
+function FundingHistory({ data, loading, error, page, changePage, refresh }) {
+  const total = data?.pagination.total;
+  const lastPage = Math.min(10000, data?.pagination.totalPages ?? 0);
+
+  return (
+    <section className="funding-soft-section" aria-labelledby="funding-history-title">
+      <div className="landing-container landing-section">
+        <div data-aos="landing-rise">
+          <p className="funding-kicker">Transparency Matters</p>
+          <h2 id="funding-history-title">Every contribution counts.</h2>
+          <p className="landing-lede">A record of successfully verified community contributions.</p>
+        </div>
+        <div className="funding-history">
+          {loading ? (
+            <div role="status" className="space-y-3 p-5">
+              <span className="sr-only">Loading funding history</span>
+              {Array.from({ length: 3 }, (_, index) => <span className="funding-skeleton funding-skeleton-row" key={index} aria-hidden="true" />)}
+            </div>
+          ) : error ? (
+            <div className="space-y-3 p-5">
+              <p role="alert" className="auth-error">Funding history could not be loaded. Please try again.</p>
+              <Button variant="outline" onClick={refresh}>Retry</Button>
+            </div>
+          ) : data?.contributions.length ? (
+            <div role="region" tabIndex={0} aria-label="Scrollable funding history" className="overflow-x-auto">
+              <table className="table funding-table min-w-[29rem]">
+                <caption className="sr-only">Verified Stripe test contributions</caption>
+                <thead><tr><th scope="col">Contributor name</th><th scope="col">Contribution amount</th><th scope="col">Contribution date</th></tr></thead>
+                <tbody>{data.contributions.map((row, index) => (
+                  <tr key={index}>
+                    <th scope="row"><div className="flex items-center gap-2"><UserAvatar name={row.contributorName} /><span className="wrap-anywhere">{row.contributorName}</span></div></th>
+                    <td className="funding-history-money">{formatFunding(row.amountMinor, row.currency)}</td>
+                    <td><time dateTime={row.paidAt}>{dateFormat.format(new Date(row.paidAt))}</time></td>
+                  </tr>
+                ))}</tbody>
+              </table>
+            </div>
+          ) : (
+            <div className="funding-history-empty">
+              <h3>{total ? "No contributions on this page." : "Every contribution starts with kindness."}</h3>
+              <p>{total ? "Choose another page of funding history." : "No verified contributions have been recorded yet."}</p>
+            </div>
+          )}
+        </div>
+        {data && <div className="funding-history-footer">
+          <p className="funding-muted" role="status">{total} verified test {total === 1 ? "contribution" : "contributions"}</p>
+          {(page > 1 || lastPage > 1) && (
+            <nav aria-label="Funding history pages" className="flex flex-wrap items-center gap-2">
+              <Button variant="outline" disabled={page <= 1} onClick={() => changePage(page - 1)}>Previous</Button>
+              <span className="text-sm">Page {page} of {Math.max(page, lastPage)}</span>
+              <Button variant="outline" disabled={page >= lastPage} onClick={() => changePage(page + 1)}>Next</Button>
+            </nav>
+          )}
+        </div>}
       </div>
-      <p aria-live="polite" className="font-semibold">Contribution: {allowed ? formatFunding(minor, checkout.currency) : "—"}</p>
-    </DonationDialog>
+    </section>
+  );
+}
+
+function FundingFaq({ checkout }) {
+  const minimum = Number.isSafeInteger(checkout?.minMinor)
+    ? `The configured minimum contribution is ${formatFunding(checkout.minMinor, checkout.currency)}.`
+    : "The configured minimum is temporarily unavailable. Check the contribution form before continuing.";
+  const questions = [
+    ["Is my payment secure?", "Payments are processed through Stripe Checkout. LifeFlow does not store your card details."],
+    ["What is the minimum contribution?", minimum],
+    ["When will my contribution appear?", "It appears after the backend receives and verifies successful payment confirmation. A pending payment is still being verified."],
+    ["Can I donate blood instead?", "Yes. You can register as a donor and respond to blood donation requests, subject to applicable requirements."],
+    ["Will real money be charged?", "LifeFlow currently uses Stripe test mode. Test payments do not charge real money."],
+  ];
+  return (
+    <section className="landing-container landing-section landing-split" aria-labelledby="funding-faq-title">
+      <h2 id="funding-faq-title" data-aos="landing-rise">Funding FAQ</h2>
+      <div className="landing-faq">
+        {questions.map(([question, answer], index) => (
+          <details key={question} className="group" data-aos="landing-rise" data-aos-delay={(index % 3) * 50}>
+            <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 py-3 font-semibold [&::-webkit-details-marker]:hidden">
+              {question}<FontAwesomeIcon icon={faPlus} className="public-accent shrink-0 group-open:rotate-45" aria-hidden="true" />
+            </summary>
+            <p className="pb-4 text-sm leading-relaxed funding-muted">{answer}</p>
+          </details>
+        ))}
+      </div>
+    </section>
   );
 }
 
 export default function FundingPanel() {
   const [page, setPage] = useState(1);
   const { data, loading, error, refresh } = useDonationData("/fundings?page=" + page, authenticatedRequest);
+
   return (
-    <div className="mt-6 space-y-5">
-      {loading && <LoadingSpinner label="Loading funding history" />}
-      {error && <div className="space-y-2"><p role="alert" className="auth-error">{error}</p>
-        <Button variant="outline" onClick={refresh}>Retry</Button></div>}
-      {data && <>
-        {data.checkout.available ? <GiveFund checkout={data.checkout} /> : (
-          <div className="space-y-2">
-            <Button disabled>Give Fund</Button>
-            <p role="status" className="text-sm text-secondary">Stripe test checkout is currently unavailable.</p>
+    <>
+      <FundingStatistics statistics={data?.statistics} loading={loading} />
+
+      <section id="give-fund" className="funding-soft-section" aria-labelledby="give-fund-title">
+        <div className="landing-container landing-section landing-split funding-contribution">
+          <div>
+            <p className="funding-kicker" data-aos="landing-rise">Make a Contribution</p>
+            <h2 id="give-fund-title" data-aos="landing-rise">Small acts.<br />Big kindness.<br />Give with heart.</h2>
+            <p className="landing-lede" data-aos="landing-rise">Choose an amount that feels right for you. Every contribution matters.</p>
+            <figure className="landing-hero-photo funding-contribution-photo" data-aos="landing-rise">
+              <div><Image src="/images/landing-clinic.webp" alt="Sunlight falling across red chairs in a blood donation clinic"
+                fill sizes="(min-width: 900px) 30vw, 85vw" className="object-cover" /></div>
+            </figure>
           </div>
-        )}
-        <h2 className="text-xl font-extrabold">Funding history</h2>
-        <p className="text-sm text-secondary">Only verified test contributions appear here.</p>
-        {data.contributions.length ? (
-          <div className="max-w-full overflow-x-auto rounded-box border border-base-300 bg-base-200"
-            role="region" tabIndex={0} aria-label="Scrollable funding history">
-            <table className="table min-w-[30rem]">
-              <caption className="sr-only">Verified test contributions</caption>
-              <thead><tr><th scope="col">Contributor name</th><th scope="col">Funding amount</th><th scope="col">Funding date</th></tr></thead>
-              <tbody>{data.contributions.map((row, index) => (
-                <tr key={index}>
-                  <th scope="row" className="break-words">{row.contributorName}</th>
-                  <td>{formatFunding(row.amountMinor, row.currency)}</td>
-                  <td><time dateTime={row.paidAt}>{dateFormat.format(new Date(row.paidAt))}</time></td>
-                </tr>
-              ))}</tbody>
-            </table>
-          </div>
-        ) : <EmptyState title="No verified contributions on this page" description="Successful test contributions will appear here." />}
-        {(page > 1 || data.pagination.totalPages > 1) && <nav aria-label="Funding history pages" className="flex flex-wrap items-center gap-3">
-          <Button variant="outline" disabled={page === 1} onClick={() => setPage(page - 1)}>Previous</Button>
-          <span>Page {page} of {Math.max(page, data.pagination.totalPages)}</span>
-          <Button variant="outline" disabled={page >= Math.min(10000, data.pagination.totalPages)}
-            onClick={() => setPage(page + 1)}>Next</Button>
-        </nav>}
-      </>}
-    </div>
+          <ContributionForm checkout={data?.checkout} loading={loading} />
+        </div>
+      </section>
+
+      <section className="landing-container landing-section" aria-labelledby="funding-reasons-title">
+        <div data-aos="landing-rise">
+          <p className="funding-kicker">The Power of Giving</p>
+          <h2 id="funding-reasons-title">Why your support matters.</h2>
+        </div>
+        <ul className="funding-reasons">
+          {reasons.map(([title, description, icon], index) => (
+            <li key={title} data-aos="landing-rise" data-aos-delay={index * 50}>
+              <span className="funding-icon"><FontAwesomeIcon icon={icon} aria-hidden="true" /></span>
+              <h3>{title}</h3><p className="funding-muted">{description}</p>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <FundingHistory data={data} error={error} loading={loading} page={page} changePage={setPage} refresh={refresh} />
+      <FundingFaq checkout={data?.checkout} />
+    </>
   );
 }

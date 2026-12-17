@@ -1,0 +1,143 @@
+.funding-hero {
+  padding-top: clamp(7rem, 11.5vw, 12.5rem);
+  padding-bottom: clamp(3.5rem, 5vw, 6rem);
+}
+.funding-hero .landing-hero-copy p { margin-top: 1.2rem; }
+.funding-hero .landing-actions { margin-top: 1.55rem; }
+.funding-breadcrumb {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .6rem;
+  margin-bottom: 1.25rem;
+  color: var(--landing-muted);
+  font-size: .875rem;
+}
+.funding-breadcrumb a { text-decoration: underline; text-underline-offset: .2em; }
+.funding-hero-photo { width: min(100%, 33rem); justify-self: end; aspect-ratio: 1.08; }
+.funding-hero-photo img { object-position: left center; }
+
+.funding-stripe-note { display: flex; align-items: center; gap: .55rem; color: var(--landing-muted); font-size: .84rem; }
+.funding-hero .funding-stripe-note { margin-top: 1rem; }
+.funding-stripe-note svg { color: #554bc3; font-size: 1.25rem; flex-shrink: 0; }
+[data-theme="dark"] .funding-stripe-note svg { color: #b9b4ff; }
+.funding-impact {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-block: clamp(1.8rem, 3.35vw, 3.5rem);
+}
+.funding-impact p { margin-top: .65rem; color: #fff1ee; }
+.funding-impact > svg { flex-shrink: 0; font-size: clamp(2rem, 4.4vw, 4rem); }
+
+.funding-kicker {
+  margin-bottom: .65rem;
+  color: var(--landing-green);
+  font-size: .75rem;
+  font-weight: 750;
+  letter-spacing: .115em;
+  text-transform: uppercase;
+}
+.funding-muted { color: var(--landing-muted); line-height: 1.65; }
+.funding-stats, .funding-reasons { display: grid; gap: 1rem; margin-top: 1.7rem; }
+.funding-stats > div {
+  display: grid;
+  min-width: 0;
+  gap: .5rem;
+  border: 1px solid var(--landing-line);
+  border-radius: 1.75rem 1.75rem 1.75rem 0;
+  padding: clamp(.95rem, 2vw, 1.7rem);
+  background: var(--landing-mint);
+}
+.funding-stats dt { color: var(--landing-muted); font-size: .92rem; font-weight: 600; }
+.funding-stats dd {
+  overflow-wrap: anywhere;
+  font-family: var(--font-landing-serif), Georgia, serif;
+  font-size: clamp(1.35rem, 2.7vw, 2.5rem);
+  font-weight: 700;
+  min-height: 1.35em;
+}
+.funding-icon, .funding-form-icon {
+  display: grid;
+  width: 2.7rem;
+  aspect-ratio: 1;
+  place-items: center;
+  border-radius: 50% 50% 50% 0;
+  background: var(--landing-paper);
+  color: var(--landing-green);
+}
+.funding-soft-section {
+  background: var(--landing-mint);
+  border-radius: clamp(2.5rem, 6vw, 6rem) 0 clamp(2.5rem, 6vw, 6rem) 0;
+  scroll-margin-top: 1rem;
+}
+.funding-contribution { align-items: start; }
+.funding-contribution-photo {
+  width: min(88%, 22rem);
+  margin: 1.5rem 0 1rem .7rem;
+  aspect-ratio: 1.35;
+}
+.funding-contribution-photo img { object-position: center 68%; }
+.funding-form {
+  display: grid;
+  min-width: 0;
+  gap: .95rem;
+  border: 1px solid var(--landing-line);
+  border-radius: 2rem 2rem 2rem 0;
+  padding: clamp(1.1rem, 3vw, 2.5rem);
+  background: var(--landing-paper);
+}
+.funding-form-icon { border-radius: 50%; background: var(--badge-error-bg); color: var(--badge-error-text); }
+.funding-form h3, .funding-reasons h3, .funding-history-empty h3 {
+  font-family: var(--font-landing-serif), Georgia, serif;
+  font-size: clamp(1.3rem, 2.15vw, 1.9rem);
+  line-height: 1.2;
+}
+.funding-amounts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .55rem; }
+.funding-amount-option {
+  position: relative;
+  display: grid;
+  min-height: 2.7rem;
+  place-items: center;
+  border: 1px solid var(--landing-line);
+  border-radius: .8rem .8rem .8rem 0;
+  background: var(--landing-mint);
+  font-weight: 700;
+  text-align: center;
+  cursor: pointer;
+}
+.funding-amount-option:has(input:checked:not(:disabled)) { background: var(--landing-red); border-color: var(--landing-red); color: #fff; }
+.funding-amount-option:has(input:disabled) { opacity: .52; cursor: not-allowed; }
+.funding-amount-option:has(input:focus-visible) { outline: 2px solid var(--focus-ring); outline-offset: 3px; }
+.funding-custom-option { grid-column: 1 / -1; }
+.funding-summary { display: flex; justify-content: space-between; flex-wrap: wrap; gap: .5rem; font-weight: 600; }
+.funding-summary strong { color: var(--landing-green); }
+.funding-submit { width: 100%; border-radius: 999px; min-height: 3rem; }
+.funding-reasons > li { display: grid; gap: .7rem; align-content: start; border-top: 1px solid var(--landing-line); padding-top: 1.15rem; }
+.funding-reasons .funding-icon { background: var(--landing-mint); }
+
+.funding-history {
+  margin-top: 1.5rem;
+  overflow: hidden;
+  border: 1px solid var(--landing-line);
+  border-radius: 1.75rem 1.75rem 1.75rem 0;
+  background: var(--landing-paper);
+}
+.funding-table :is(th, td) { padding: .85rem 1rem; border-color: var(--landing-line); }
+.funding-table thead { background: color-mix(in srgb, var(--landing-mint) 50%, var(--landing-paper)); }
+.funding-history-money { color: var(--landing-green); font-weight: 700; white-space: nowrap; }
+.funding-history-empty { display: grid; justify-items: start; gap: .7rem; padding: clamp(1.3rem, 4vw, 3rem); }
+.funding-history-empty p { color: var(--landing-muted); }
+.funding-history-footer { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .8rem; margin-top: 1rem; font-size: .875rem; }
+.funding-history-footer .btn { border-radius: 999px; min-height: 2.25rem; }
+.funding-skeleton { display: block; width: min(68%, 9rem); height: 1.1em; border-radius: .55rem; background: var(--landing-line); }
+.funding-skeleton-row { width: 100%; height: 2.7rem; }
+@media (prefers-reduced-motion: no-preference) {
+  .funding-amount-option { transition: color 160ms, background-color 160ms, border-color 160ms; }
+}
+@media (min-width: 640px) {
+  .funding-stats, .funding-reasons { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (max-width: 899px) {
+  .funding-hero-photo { justify-self: center; }
+}
