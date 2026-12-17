@@ -6,7 +6,6 @@ import {
   faUserPlus, faMagnifyingGlass, faHandHoldingHeart,
   faDroplet, faPeopleGroup, faHospital, faPhone, faPlus, faCommentDots,
 } from "@fortawesome/free-solid-svg-icons";
-import RevealSection from "@/components/ui/RevealSection";
 import Hero from "@/components/home/Hero";
 import ImpactStatistics, { ImpactStrip } from "@/components/home/ImpactStatistics";
 import UrgentRequests, { UrgentRequestsContent } from "@/components/home/UrgentRequests";
@@ -59,68 +58,68 @@ export default function Home() {
     <div className={`landing ${lora.variable}`}>
       <Hero />
       <Suspense fallback={<ImpactStrip loading />}><ImpactStatistics /></Suspense>
-      <RevealSection id="how-it-works" className="landing-container landing-section landing-split">
-        <div><h2>How LifeFlow works</h2></div>
+      <section id="how-it-works" className="landing-container landing-section landing-split">
+        <div><h2 data-aos="landing-rise">How LifeFlow works</h2></div>
         <ol className="landing-rows">
-          {steps.map(([icon, title, detail]) => (
-            <li key={title}>
+          {steps.map(([icon, title, detail], index) => (
+            <li key={title} data-aos="landing-rise" data-aos-delay={index * 50}>
               <span className="landing-section-icon"><FontAwesomeIcon icon={icon} /></span>
               <div><h3>{title}</h3><p>{detail}</p></div>
             </li>
           ))}
         </ol>
-      </RevealSection>
+      </section>
       <Suspense fallback={<UrgentRequestsContent loading />}><UrgentRequests /></Suspense>
-      <RevealSection className="landing-container landing-section landing-split landing-why">
-        <figure className="landing-clinic">
+      <section className="landing-container landing-section landing-split landing-why">
+        <figure className="landing-clinic" data-aos="landing-rise">
           <Image src="/images/landing-clinic.webp" alt="Sunlight falling across red chairs in a blood donation clinic"
             fill sizes="(min-width: 1024px) 35vw, 90vw" className="object-cover" />
         </figure>
         <div>
-          <h2>Why donate blood?</h2>
-          <p className="landing-lede">Blood donation is one way to support your community and help hospitals care for patients.</p>
+          <h2 data-aos="landing-rise">Why donate blood?</h2>
+          <p className="landing-lede" data-aos="landing-rise" data-aos-delay="50">Blood donation is one way to support your community and help hospitals care for patients.</p>
           <ul className="landing-rows mt-4">
-            {benefits.map(([icon, title, detail]) => (
-              <li key={title}>
+            {benefits.map(([icon, title, detail], index) => (
+              <li key={title} data-aos="landing-rise" data-aos-delay={index * 50}>
                 <span className="landing-section-icon"><FontAwesomeIcon icon={icon} /></span>
                 <div><h3>{title}</h3><p>{detail}</p></div>
               </li>
             ))}
           </ul>
         </div>
-      </RevealSection>
-      <RevealSection id="blood-groups" className="landing-container landing-blood-groups landing-split">
+      </section>
+      <section id="blood-groups" className="landing-container landing-blood-groups landing-split">
         <div>
-          <h2>Know your blood group</h2>
-          <p className="landing-lede">
+          <h2 data-aos="landing-rise">Know your blood group</h2>
+          <p className="landing-lede" data-aos="landing-rise" data-aos-delay="50">
             LifeFlow supports all eight common ABO and Rh blood groups. A healthcare professional determines donation eligibility and transfusion suitability.
           </p>
         </div>
         <ul aria-label="Supported blood groups" className="landing-groups">
-          {bloodGroups.map((group) => (
-            <li key={group}>
+          {bloodGroups.map((group, index) => (
+            <li key={group} data-aos="landing-rise" data-aos-delay={(index % 4) * 50}>
               <FontAwesomeIcon icon={faDroplet} aria-hidden="true" />{group}
             </li>
           ))}
         </ul>
-      </RevealSection>
+      </section>
       <section className="landing-container landing-section landing-ai">
-        <span className="landing-section-icon" aria-hidden="true"><FontAwesomeIcon icon={faCommentDots} /></span>
-        <div>
+        <span className="landing-section-icon" data-aos="landing-rise" aria-hidden="true"><FontAwesomeIcon icon={faCommentDots} /></span>
+        <div data-aos="landing-rise" data-aos-delay="50">
           <h2>LifeFlow AI</h2>
           <p className="landing-lede">Ask about donor eligibility, preparing for an appointment, or what to expect after giving blood.</p>
         </div>
         <LandingChatButton />
       </section>
       <section id="faq" className="landing-container landing-section landing-split">
-        <div>
+        <div data-aos="landing-rise">
           <h2>Frequently asked questions</h2>
           <a className="link mt-3 inline-block text-sm text-secondary"
             href="https://www.who.int/news-room/questions-and-answers/item/blood-products-why-should-i-donate-blood">WHO blood donation guidance</a>
         </div>
         <div className="landing-faq">
-          {faqs.map(([question, answer]) => (
-            <details key={question} className="group">
+          {faqs.map(([question, answer], index) => (
+            <details key={question} className="group" data-aos="landing-rise" data-aos-delay={(index % 3) * 50}>
               <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 py-3 font-semibold [&::-webkit-details-marker]:hidden">
                 {question}<FontAwesomeIcon icon={faPlus} className="public-accent shrink-0 group-open:rotate-45" />
               </summary>
@@ -131,7 +130,7 @@ export default function Home() {
       </section>
       <section id="contact" className="landing-band">
         <div className="landing-container landing-section landing-split">
-          <div>
+          <div data-aos="landing-rise">
             <h2>Contact us</h2>
             <p className="mt-3 max-w-sm leading-relaxed text-secondary">Send a question or share feedback about LifeFlow.</p>
             <div className="mt-6 flex items-center gap-3">
@@ -144,12 +143,12 @@ export default function Home() {
               </div>
             </div>
           </div>
-          <ContactForm />
+          <div data-aos="landing-rise" data-aos-delay="50"><ContactForm /></div>
         </div>
       </section>
       <section className="landing-container landing-section">
         <div className="landing-final">
-          <h2>Your next donation could make a difference.</h2>
+          <h2 data-aos="landing-rise">Your next donation could make a difference.</h2>
           <LandingLink href="/register">Join as a Donor</LandingLink>
         </div>
       </section>

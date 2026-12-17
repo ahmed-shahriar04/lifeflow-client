@@ -16,14 +16,14 @@ export function ImpactStrip({ statistics, loading = false }) {
     <section className="landing-impact" aria-labelledby="landing-impact-title">
       <div className="landing-impact-heading">
         <div>
-          <h2 id="landing-impact-title">Every drop brings new hope.</h2>
-          <p>See how the LifeFlow community is connecting donors across Bangladesh.</p>
+          <h2 id="landing-impact-title" data-aos="landing-rise">Every drop brings new hope.</h2>
+          <p data-aos="landing-rise" data-aos-delay="50">See how the LifeFlow community is connecting donors across Bangladesh.</p>
         </div>
         <LandingLink href="/register">Join as a Donor</LandingLink>
       </div>
       <dl className="landing-metrics">
-        {metrics.map(([label, icon, value, fallback]) => (
-          <div key={label}>
+        {metrics.map(([label, icon, value, fallback], index) => (
+          <div key={label} data-aos="landing-rise" data-aos-delay={index * 50}>
             <span className="landing-metric-icon" aria-hidden="true">
               <FontAwesomeIcon icon={icon} />
             </span>

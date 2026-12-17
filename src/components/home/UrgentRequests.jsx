@@ -11,7 +11,7 @@ export function UrgentRequestsContent({ requests, loading = false }) {
     <section className="landing-band">
       <div className="landing-container landing-section">
         <div className="flex flex-wrap items-end justify-between gap-4">
-          <div>
+          <div data-aos="landing-rise">
             <SectionHeading>Urgent blood requests</SectionHeading>
             <p className="mt-3 text-secondary">Find pending requests and see where someone needs a donor.</p>
           </div>
@@ -20,11 +20,11 @@ export function UrgentRequestsContent({ requests, loading = false }) {
         <div className="mt-7">
           {loading ? <LoadingSpinner label="Loading urgent blood requests" /> : requests?.length ? (
             <div className="landing-request-list">
-              {requests.map((request) => <RequestCard key={request.id} request={request} />)}
+              {requests.map((request, index) => <RequestCard key={request.id} request={request} revealDelay={index * 50} />)}
             </div>
           ) : requests
-            ? <EmptyState title="No pending blood requests" description="New requests will appear here as they are posted." />
-            : <p role="alert" className="auth-error">Requests could not be loaded. Please reload this page.</p>}
+            ? <div data-aos="landing-rise"><EmptyState title="No pending blood requests" description="New requests will appear here as they are posted." /></div>
+            : <p data-aos="landing-rise" role="alert" className="auth-error">Requests could not be loaded. Please reload this page.</p>}
         </div>
       </div>
     </section>

@@ -90,6 +90,9 @@ body:has(.landing) .public-navbar nav { gap: clamp(.15rem, 1vw, 1rem); }
 }
 
 .landing-link {
+  position: relative;
+  z-index: 0;
+  overflow: hidden;
   display: inline-flex;
   align-items: center;
   justify-content: space-between;
@@ -104,6 +107,15 @@ body:has(.landing) .public-navbar nav { gap: clamp(.15rem, 1vw, 1rem); }
   font-size: .95rem;
   font-weight: 600;
 }
+.landing-link::before {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  content: "";
+  background: #087437;
+  transform: scaleX(0);
+  transform-origin: right;
+}
 .landing-link > span {
   display: grid;
   place-items: center;
@@ -114,7 +126,36 @@ body:has(.landing) .public-navbar nav { gap: clamp(.15rem, 1vw, 1rem); }
   color: #102619;
   background: var(--landing-arrow);
 }
-.landing-link:hover { border-color: var(--landing-green); }
+.landing-link:is(:focus-visible, :active) { color: #fff; border-color: #087437; }
+.landing-link:is(:focus-visible, :active)::before { transform: scaleX(1); }
+.landing-link:is(:focus-visible, :active) > span { color: #fff; background: transparent; }
+@media (hover: hover) {
+  .landing-link:hover { color: #fff; border-color: #087437; }
+  .landing-link:hover::before { transform: scaleX(1); }
+  .landing-link:hover > span { color: #fff; background: transparent; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html:has(.landing) { scroll-behavior: smooth; }
+  .landing-link { transition: color 120ms, border-color 250ms; }
+  .landing-link::before { transition: transform 320ms cubic-bezier(.2, .75, .25, 1); }
+  .landing-link > span { transition: background-color 220ms, color 220ms, transform 320ms; }
+  .landing-link:is(:focus-visible, :active) { transition-delay: 140ms, 0ms; }
+  .landing-link:is(:focus-visible, :active) > span { transform: translateX(2px); }
+  :is(.landing, body:has(.landing) .public-footer) [data-aos="landing-rise"].aos-init {
+    opacity: 0;
+    transform: translateY(18px);
+    transition-property: opacity, transform;
+  }
+  :is(.landing, body:has(.landing) .public-footer) [data-aos="landing-rise"].aos-init:is(.aos-animate, :focus-within) {
+    opacity: 1;
+    transform: none;
+  }
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .landing-link:hover { transition-delay: 140ms, 0ms; }
+  .landing-link:hover > span { transform: translateX(2px); }
+}
 
 .landing-hero-photo {
   --leaf: 51% 49% 50% 0 / 53% 48% 52% 0;

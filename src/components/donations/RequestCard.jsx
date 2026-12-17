@@ -2,9 +2,10 @@ import Link from "next/link";
 import StatusBadge from "@/components/ui/StatusBadge";
 import { formatDonationDate } from "@/lib/donation-display";
 
-export default function RequestCard({ request, heading: Heading = "h3" }) {
+export default function RequestCard({ request, heading: Heading = "h3", revealDelay }) {
   return (
-    <article className="flex min-w-0 flex-col items-start rounded-box border border-base-300 bg-base-200 p-5">
+    <article className="flex min-w-0 flex-col items-start rounded-box border border-base-300 bg-base-200 p-5"
+      data-aos={revealDelay === undefined ? undefined : "landing-rise"} data-aos-delay={revealDelay}>
       <div className="flex w-full flex-wrap items-center justify-between gap-2">
         <span className="public-icon font-heading font-bold">{request.bloodGroup}</span>
         <StatusBadge status={request.status} />
