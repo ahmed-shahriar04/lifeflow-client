@@ -5,7 +5,7 @@ import { jwt } from "better-auth/plugins";
 import { mongodbAdapter } from "@better-auth/mongo-adapter";
 import { MongoClient } from "mongodb";
 import { z } from "zod";
-import { isAvatarUrl, profileSchema, registrationSchema, safeReturnTo } from "./auth-input";
+import { hasProfile, isAvatarUrl, profileSchema, registrationSchema, safeReturnTo } from "./auth-input";
 
 const origin = z.string().refine((value) => {
   const url = URL.parse(value);
@@ -144,6 +144,9 @@ export function getAuth() {
             throw new APIError("FORBIDDEN", { message: "This account cannot access LifeFlow." });
           }
           if (context.path === "/token") return;
+          if (hasProfile(session.user)) {
+            throw new APIError("FORBIDDEN", { message: "Use the dashboard to update your profile." });
+          }
 
           const profile = profileSchema.safeParse(context.body);
           if (!profile.success || (!profile.data.image && !isAvatarUrl(session.user.image, true))) {

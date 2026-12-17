@@ -1,14 +1,13 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import Link from "next/link";
-import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faBars, faUser } from "@fortawesome/free-solid-svg-icons";
+import { faBars } from "@fortawesome/free-solid-svg-icons";
 import ThemeToggle from "@/components/ui/ThemeToggle";
 import LogoutButton from "@/components/auth/LogoutButton";
-import { isAvatarUrl } from "@/lib/auth-input";
+import UserAvatar from "@/components/auth/UserAvatar";
 
 const publicLinks = [
   ["/", "Home"], ["/blood-donation-requests", "Blood Donation Requests"], ["/search", "Search Donors"],
@@ -55,16 +54,6 @@ function Menu({ label, trigger, children, className = "" }) {
   );
 }
 
-function Avatar({ image }) {
-  const [failed, setFailed] = useState(false);
-  if (!failed && isAvatarUrl(image, true)) {
-    return <Image src={image} alt="" height={36} width={36} unoptimized onError={() => setFailed(true)}
-      className="size-9 rounded-full object-cover" />;
-  }
-
-  return <span className="grid size-9 place-items-center rounded-full bg-base-300"><FontAwesomeIcon icon={faUser} /></span>;
-}
-
 export default function Navigation({ user }) {
   const pathname = usePathname();
   const links = user ? [...publicLinks, ["/funding", "Funding"]] : publicLinks;
@@ -85,7 +74,7 @@ export default function Navigation({ user }) {
       <div className="flex items-center gap-1.5 sm:gap-2">
         <ThemeToggle />
         {user ? (
-          <Menu label="Account menu" trigger={<Avatar key={user.image} image={user.image} />}>
+          <Menu label="Account menu" trigger={<UserAvatar image={user.image} />}>
             <p className="break-words px-3 pb-2 pt-1 text-sm font-bold">{user.name}</p>
             <Link className="public-menu-link" href="/dashboard">Dashboard</Link>
             <Link className="public-menu-link" href="/dashboard/profile">My Profile</Link>
