@@ -2,7 +2,7 @@ import { notFound } from "next/navigation";
 import { requireSession } from "@/lib/auth-session";
 import DonationDetails from "@/components/donations/DonationDetails";
 
-export const metadata = { title: "Donation Request Details" };
+export const metadata = { title: "Donation Request Details", robots: { index: false, follow: false } };
 export const instant = false;
 
 export default async function RequestDetailsPage({ params, searchParams }) {

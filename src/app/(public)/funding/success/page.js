@@ -2,7 +2,7 @@ import Link from "next/link";
 import { requireSession } from "@/lib/auth-session";
 import PaymentResult from "@/components/funding/PaymentResult";
 
-export const metadata = { title: "Funding payment status" };
+export const metadata = { title: "Funding payment status", robots: { index: false, follow: false } };
 export const instant = false;
 
 export default async function FundingSuccessPage({ searchParams }) {

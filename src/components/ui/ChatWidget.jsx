@@ -25,6 +25,7 @@ function ChatConversation() {
   const dialog = useRef(null);
   const launcher = useRef(null);
   const composer = useRef(null);
+  const heading = useRef(null);
   const transcript = useRef(null);
   const request = useRef(null);
   const [messages, setMessages] = useState([]);
@@ -34,6 +35,24 @@ function ChatConversation() {
   const [error, setError] = useState(null);
 
   useEffect(() => () => request.current?.abort(), []);
+
+  useEffect(() => {
+    const panel = dialog.current;
+    const viewport = window.visualViewport;
+    if (!viewport) return;
+    function fitViewport() {
+      if (!panel.open) return;
+      panel.style.setProperty("--chat-viewport", viewport.height + "px");
+      panel.style.setProperty("--chat-inset", Math.max(0,
+        document.documentElement.clientHeight - viewport.height - viewport.offsetTop) + "px");
+    }
+    viewport.addEventListener("resize", fitViewport);
+    viewport.addEventListener("scroll", fitViewport);
+    return () => {
+      viewport.removeEventListener("resize", fitViewport);
+      viewport.removeEventListener("scroll", fitViewport);
+    };
+  }, []);
 
   useEffect(() => {
     const log = transcript.current;
@@ -96,9 +115,11 @@ function ChatConversation() {
   }
 
   function open() {
+    dialog.current.style.removeProperty("--chat-viewport");
+    dialog.current.style.removeProperty("--chat-inset");
     dialog.current.showModal();
     transcript.current.scrollTop = transcript.current.scrollHeight;
-    composer.current.focus();
+    heading.current.focus({ preventScroll: true });
   }
 
   function closeAndClear() {
@@ -110,35 +131,36 @@ function ChatConversation() {
     <>
       <button ref={launcher} type="button" onClick={open} aria-label="Open LifeFlow AI"
         aria-haspopup="dialog" aria-controls="lifeflow-chat"
-        className="btn btn-primary btn-circle fixed right-4 bottom-[max(1rem,env(safe-area-inset-bottom))] z-40 size-12 shadow-lg sm:right-6 sm:bottom-6">
+        className="btn btn-primary btn-circle chat-launcher fixed right-4 z-40 size-12 shadow-lg sm:right-6">
         <FontAwesomeIcon icon={faCommentDots} className="size-5" aria-hidden="true" />
       </button>
       <dialog ref={dialog} id="lifeflow-chat" aria-labelledby="chat-title" aria-describedby="chat-privacy chat-disclaimer"
         onClose={() => launcher.current?.focus()}
-        className="fixed inset-auto right-2 bottom-[max(0.5rem,env(safe-area-inset-bottom))] m-0 h-[min(36rem,calc(100dvh-1rem))] w-[min(25rem,calc(100%-1rem))] max-w-none overflow-y-auto rounded-box border border-base-300 bg-base-200 text-base-content shadow-2xl backdrop:bg-slate-950/25 sm:right-6 sm:bottom-6 sm:max-h-[calc(100dvh-3rem)]">
-        <div className="flex h-full min-h-88 flex-col">
-          <header className="flex shrink-0 items-start justify-between gap-2 border-b border-base-300 px-4 py-3">
+        className="chat-panel fixed inset-auto right-2 m-0 max-h-none w-[min(25rem,calc(100%-1rem))] max-w-none overflow-y-auto rounded-box border border-base-300 bg-base-200 text-base-content shadow-2xl backdrop:bg-slate-950/25 sm:right-6">
+        <div className="flex h-full min-h-0 flex-col">
+          <header className="flex shrink-0 items-start justify-between gap-2 border-b border-base-300 px-3 py-2">
             <div>
-              <h2 id="chat-title" className="font-heading text-lg font-bold">LifeFlow AI</h2>
+              <h2 ref={heading} tabIndex={-1} id="chat-title" className="font-heading text-lg font-bold">LifeFlow AI</h2>
               <p className="text-xs text-secondary">Your Blood Donation Assistant</p>
             </div>
             <div className="flex gap-1">
-              <button type="button" className="btn btn-ghost btn-sm btn-square" aria-label="Minimize chat"
+              <button type="button" className="btn btn-ghost btn-sm btn-square size-10" aria-label="Minimize chat"
                 onClick={() => dialog.current.close()}>
                 <FontAwesomeIcon icon={faMinus} aria-hidden="true" />
               </button>
-              <button type="button" className="btn btn-ghost btn-sm btn-square" aria-label="Close and clear chat"
+              <button type="button" className="btn btn-ghost btn-sm btn-square size-10" aria-label="Close and clear chat"
                 onClick={closeAndClear}>
                 <FontAwesomeIcon icon={faXmark} aria-hidden="true" />
               </button>
             </div>
           </header>
-          <aside className="shrink-0 space-y-1 border-b border-base-300 bg-base-100 px-4 py-2 text-xs">
+          <aside tabIndex={0} aria-label="Medical disclaimer and privacy"
+            className="max-h-[32%] shrink-0 space-y-1 overflow-y-auto overscroll-contain border-b border-base-300 bg-base-100 px-3 py-2 text-xs">
             <p id="chat-disclaimer"><strong>General education only.</strong> Consult a healthcare professional or donation center for personal advice. Seek urgent local help in an emergency.</p>
             <p id="chat-privacy">Google Gemini processes your messages. Avoid sharing passwords, API keys, personal identifiers, medical records, private contact details, or payment information.</p>
           </aside>
           <div ref={transcript} role="log" aria-label="Conversation" aria-live="polite" tabIndex={0}
-            className="min-h-0 flex-1 space-y-3 overflow-y-auto overscroll-contain p-4 text-sm">
+            className="chat-log min-h-10 flex-1 space-y-3 overflow-y-auto overscroll-contain p-3 text-sm">
             {messages.length === 0 && !pending && (
               <>
                 <p>Hi! Ask me about blood donation in English, বাংলা, or Banglish.</p>
@@ -168,7 +190,7 @@ function ChatConversation() {
               </div>
             )}
           </div>
-          <form onSubmit={submit} className="shrink-0 border-t border-base-300 p-3">
+          <form onSubmit={submit} className="chat-form shrink-0 border-t border-base-300 p-2">
             <label htmlFor="chat-message" className="sr-only">Blood donation question</label>
             <div className="flex items-end gap-2">
               <textarea ref={composer} id="chat-message" rows={2} maxLength={1000}

@@ -40,7 +40,7 @@ const benefits = [
 const faqs = [
   ["Who can donate blood?", "Eligibility depends on local rules and a health screening by the donation centre. Ask the centre about its current requirements."],
   ["How can I register as a donor?", "Choose Join as a Donor and fill in your contact, blood group and location details."],
-  ["How do I find a blood donation request?", "Visit Blood Donation Requests. Pending requests will appear there once the public directory opens."],
+  ["How do I find a blood donation request?", "Visit Blood Donation Requests to browse pending requests. Sign in to view the full details."],
   ["What should I do before donating blood?", "Follow the donation centre’s preparation instructions. Tell the screening staff about medicines you take and any recent illness."],
   ["How do I create a blood donation request?", "Sign in as a donor and choose Create Donation Request from your dashboard. Enter the recipient’s name, location and donation details."],
   ["Is LifeFlow a medical service?", "LifeFlow connects donors with people who need blood. For urgent medical help, contact your local emergency service or healthcare provider."],

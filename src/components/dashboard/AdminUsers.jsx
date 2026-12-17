@@ -79,13 +79,14 @@ export default function AdminUsers() {
         {data.users.length ? (
           <div className="max-w-full overflow-x-auto rounded-box border border-base-300 bg-base-200"
             role="region" aria-label="Scrollable users table" tabIndex={0}>
-            <table className="table min-w-[42rem]">
+            <table className="table min-w-[42rem] table-fixed">
+              <colgroup><col className="w-1/4" /><col className="w-[29%]" /><col className="w-[12%]" /><col className="w-[14%]" /><col className="w-1/5" /></colgroup>
               <caption className="sr-only">LifeFlow users</caption>
               <thead><tr>{["User", "Email", "Role", "Status", "Actions"].map((label) => <th scope="col" key={label}>{label}</th>)}</tr></thead>
               <tbody>{data.users.map((user) => (
                 <tr key={user.id}>
-                  <th scope="row"><div className="flex items-center gap-2"><UserAvatar image={user.image} />{user.name}</div></th>
-                  <td className="break-all">{user.email}</td>
+                  <th scope="row"><div className="flex items-center gap-2"><UserAvatar image={user.image} /><span className="min-w-0 wrap-anywhere">{user.name}</span></div></th>
+                  <td className="wrap-anywhere">{user.email}</td>
                   <td className="capitalize">{user.role}</td>
                   <td><StatusBadge status={user.status} /></td>
                   <td><UserActions user={user} onChange={changed} /></td>

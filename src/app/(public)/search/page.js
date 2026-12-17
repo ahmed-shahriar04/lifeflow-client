@@ -1,6 +1,9 @@
 import DonorSearch from "@/components/donors/DonorSearch";
 
-export const metadata = { title: "Find a Blood Donor" };
+export const metadata = {
+  title: "Find a Blood Donor",
+  description: "Search for LifeFlow donors in Bangladesh by blood group, district, and upazila.",
+};
 
 export default function SearchPage() {
   return (

@@ -2,14 +2,14 @@ import Link from "next/link";
 import StatusBadge from "@/components/ui/StatusBadge";
 import { formatDonationDate } from "@/lib/donation-display";
 
-export default function RequestCard({ request }) {
+export default function RequestCard({ request, heading: Heading = "h3" }) {
   return (
     <article className="flex min-w-0 flex-col items-start rounded-box border border-base-300 bg-base-200 p-5">
       <div className="flex w-full flex-wrap items-center justify-between gap-2">
         <span className="public-icon font-heading font-bold">{request.bloodGroup}</span>
         <StatusBadge status={request.status} />
       </div>
-      <h3 className="mt-4 break-words text-xl font-bold">{request.recipientName}</h3>
+      <Heading className="mt-4 max-w-full wrap-anywhere text-xl font-bold">{request.recipientName}</Heading>
       <p className="mt-2 text-sm text-secondary">{request.district}, {request.upazila}</p>
       <p className="mb-4 mt-1 text-sm text-secondary">
         <time dateTime={request.donationDate + "T" + request.donationTime + "+06:00"}>

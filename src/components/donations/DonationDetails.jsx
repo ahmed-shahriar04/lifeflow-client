@@ -1,11 +1,13 @@
 "use client";
 
 import { useRouter } from "next/navigation";
+import Link from "next/link";
 import { formatDonationDate } from "@/lib/donation-display";
 import { donationApi } from "@/lib/donation-api";
 import useDonationData from "@/hooks/useDonationData";
 import LoadingSpinner from "@/components/ui/LoadingSpinner";
 import StatusBadge from "@/components/ui/StatusBadge";
+import Button from "@/components/ui/Button";
 import DonationDialog from "./DonationDialog";
 
 export default function DonationDetails({ id, user, saved }) {
@@ -13,7 +15,16 @@ export default function DonationDetails({ id, user, saved }) {
   const { data, error, loading, refresh } = useDonationData("/" + id);
 
   if (loading) return <LoadingSpinner label="Loading request" />;
-  if (error) return <p role="alert" className="auth-error">{error}</p>;
+  if (error) return (
+    <div className="space-y-3">
+      <h1 className="public-heading">Donation request</h1>
+      <p role="alert" className="auth-error">{error}</p>
+      <div className="flex flex-wrap gap-2">
+        <Button variant="outline" onClick={refresh}>Try again</Button>
+        <Link className="btn btn-ghost" href="/blood-donation-requests">Browse requests</Link>
+      </div>
+    </div>
+  );
 
   const details = [
     ["Requester name", data.requester?.name],
@@ -33,9 +44,9 @@ export default function DonationDetails({ id, user, saved }) {
       {saved && <p role="status" className="mb-4 rounded-box border border-base-300 bg-base-200 p-3">
         {saved === "created" ? "Donation request created." : "Donation request updated."}
       </p>}
-      <article className="break-words rounded-box border border-base-300 bg-base-200 p-5 sm:p-8">
+      <article className="wrap-anywhere rounded-box border border-base-300 bg-base-200 p-5 sm:p-8">
         <div className="flex flex-wrap items-start justify-between gap-3">
-          <h1 className="text-3xl font-extrabold tracking-tight">{data.recipientName}</h1>
+          <h1 className="min-w-0 text-3xl font-extrabold tracking-tight">{data.recipientName}</h1>
           <span aria-live="polite"><StatusBadge status={data.status} /></span>
         </div>
         <dl className="mt-6 grid gap-4 sm:grid-cols-2 md:grid-cols-3">

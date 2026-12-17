@@ -100,9 +100,11 @@
     @apply min-h-screen bg-base-100 font-sans text-base-content;
   }
 
-  h1, h2, h3, h4, h5, h6, button {
+  h1, h2, h3, h4, h5, h6, .btn {
     font-family: var(--font-heading);
   }
+
+  html { scroll-padding-bottom: 5rem; }
 }
 
 :where(button, a, input, select, textarea, [tabindex]):focus-visible {
@@ -218,6 +220,29 @@
 .public-cta .btn-outline { color: #fff; border-color: #fff; }
 .public-cta .btn-outline:hover { background: #fff; color: #991b1b; }
 .public-cta .btn:focus-visible { outline-color: #fff; }
+
+.chat-launcher {
+  bottom: max(1rem, env(safe-area-inset-bottom));
+}
+
+.chat-panel {
+  --chat-gap: max(0.5rem, env(safe-area-inset-bottom));
+  container-type: size;
+  bottom: calc(var(--chat-gap) + var(--chat-inset, 0px));
+  height: min(36rem, calc(var(--chat-viewport, 100dvh) - var(--chat-gap) - 0.5rem));
+}
+
+@container (height < 320px) {
+  .chat-log { min-height: 2rem; padding-block: 0.25rem; }
+  .chat-panel aside { max-height: 25%; }
+  .chat-form textarea { height: 2.5rem; min-height: 2.5rem; padding-block: 0.35rem; }
+  .chat-form .btn-square { height: 2.5rem; width: 2.5rem; }
+}
+
+@media (min-width: 640px) {
+  .chat-launcher { bottom: max(1.5rem, env(safe-area-inset-bottom)); }
+  .chat-panel { --chat-gap: max(1.5rem, env(safe-area-inset-bottom)); }
+}
 
 @media print {
   body:has(#donor-search-print) {

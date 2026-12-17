@@ -41,7 +41,7 @@ function Menu({ label, trigger, children, className = "" }) {
         className="btn btn-square btn-ghost min-h-11 min-w-11 cursor-pointer list-none [&::-webkit-details-marker]:hidden">
         {trigger}
       </summary>
-      <div className="absolute right-0 top-full mt-2 w-60 max-w-[calc(100vw-2rem)] rounded-box border border-base-300 bg-base-200 p-2 shadow-lg"
+      <div className="absolute right-0 top-full mt-2 max-h-[calc(100dvh-5rem)] w-60 max-w-[calc(100vw-2rem)] overflow-y-auto overscroll-contain rounded-box border border-base-300 bg-base-200 p-2 shadow-lg"
         onClick={(event) => {
           if (event.target.closest("a")) {
             menu.current.open = false;
@@ -75,7 +75,7 @@ export default function Navigation({ user }) {
         <ThemeToggle />
         {user ? (
           <Menu label="Account menu" trigger={<UserAvatar image={user.image} />}>
-            <p className="break-words px-3 pb-2 pt-1 text-sm font-bold">{user.name}</p>
+            <p className="wrap-anywhere px-3 pb-2 pt-1 text-sm font-bold">{user.name}</p>
             <Link className="public-menu-link" href="/dashboard">Dashboard</Link>
             <Link className="public-menu-link" href="/dashboard/profile">My Profile</Link>
             <div className="mt-1 border-t border-base-300 px-2 py-2"><LogoutButton /></div>

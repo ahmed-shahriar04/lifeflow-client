@@ -5,7 +5,10 @@ import EmptyState from "@/components/ui/EmptyState";
 import LoadingSpinner from "@/components/ui/LoadingSpinner";
 import { getPendingDonations } from "@/lib/public-donations";
 
-export const metadata = { title: "Blood Donation Requests" };
+export const metadata = {
+  title: "Blood Donation Requests",
+  description: "Browse pending blood donation requests in Bangladesh by blood group, location, and donation date.",
+};
 
 async function RequestResults({ searchParams }) {
   const query = await searchParams;
@@ -22,7 +25,7 @@ async function RequestResults({ searchParams }) {
     <>
       {result.requests.length ? (
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {result.requests.map((request) => <RequestCard key={request.id} request={request} />)}
+          {result.requests.map((request) => <RequestCard key={request.id} request={request} heading="h2" />)}
         </div>
       ) : <EmptyState title="No pending requests on this page" description="New blood donation requests will appear here." />}
       {(page > 1 || result.pagination.totalPages > 1) && (

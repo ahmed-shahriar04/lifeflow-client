@@ -36,7 +36,7 @@ export default function DonationDialog({ trigger, title, confirm, onConfirm, chi
       <dialog ref={dialog} className="modal" aria-labelledby={label} onCancel={(event) => {
         if (inFlight.current) event.preventDefault();
       }}>
-        <div className="modal-box bg-base-200">
+        <div className="modal-box max-h-[calc(100dvh-2rem)] overflow-y-auto wrap-anywhere bg-base-200">
           <h2 id={label} className="text-lg font-extrabold">{title}</h2>
           <form onSubmit={submit}>
             <div className="mt-3 space-y-3">{children}</div>

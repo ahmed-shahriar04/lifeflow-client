@@ -35,7 +35,7 @@ function SidebarContent({ user, onNavigate }) {
       <div className="my-6 flex items-center gap-3 rounded-box border border-base-300 p-3">
         <UserAvatar image={user.image} size={44} />
         <div className="min-w-0">
-          <p className="break-words text-sm font-bold">{user.name}</p>
+          <p className="wrap-anywhere text-sm font-bold">{user.name}</p>
           <p className="text-xs capitalize text-secondary">{user.role}</p>
         </div>
       </div>
@@ -80,11 +80,11 @@ export default function DashboardSidebar({ user }) {
         <SidebarContent user={user} />
       </aside>
       <div className="px-4 pt-4 lg:hidden">
-        <button ref={open} type="button" className="btn btn-outline" aria-haspopup="dialog"
+        <button ref={open} type="button" className="btn btn-outline min-h-11" aria-haspopup="dialog" aria-controls="dashboard-menu"
           onClick={() => dialog.current.showModal()}>
           <FontAwesomeIcon icon={faBars} /> Dashboard menu
         </button>
-        <dialog ref={dialog} aria-label="Dashboard menu"
+        <dialog ref={dialog} id="dashboard-menu" aria-label="Dashboard menu"
           className="fixed inset-y-0 left-0 right-auto m-0 h-dvh max-h-dvh w-[min(20rem,90vw)] max-w-none overflow-y-auto border-r border-base-300 bg-base-200 p-4 text-base-content backdrop:bg-black/45 lg:hidden"
           onClose={() => open.current?.focus()} onClick={(event) => {
             if (event.target === dialog.current && (event.clientX > dialog.current.getBoundingClientRect().right)) close();

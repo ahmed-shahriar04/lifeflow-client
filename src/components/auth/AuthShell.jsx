@@ -13,7 +13,7 @@ export default function AuthShell({ title, description, children, footer }) {
         </Container>
       </header>
       <main>
-        <Container className="grid items-start gap-8 py-8 sm:py-12 lg:grid-cols-[0.85fr_1.15fr] lg:gap-12">
+        <Container className="grid items-start gap-8 pt-8 pb-20 sm:pt-12 lg:grid-cols-[0.85fr_1.15fr] lg:gap-12">
           <aside className="border-l-4 border-primary pl-4 sm:pl-6 lg:mt-8">
             <p className="font-heading text-lg font-extrabold tracking-tight sm:text-2xl lg:text-4xl">
               Every Drop, A New Hope.

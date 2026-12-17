@@ -33,7 +33,7 @@ export default async function Footer() {
             <Link href="/#contact" className="mt-2 inline-flex min-h-9 items-center text-sm text-secondary hover:underline">Send a message</Link>
           </div>
         </div>
-        <div className="flex flex-wrap justify-between gap-3 border-t border-base-300 py-5 text-sm text-secondary">
+        <div className="flex flex-wrap justify-between gap-3 border-t border-base-300 pt-5 pb-20 text-sm text-secondary">
           <p>© {new Date().getFullYear()} LifeFlow</p>
           <p>For medical emergencies, contact your local emergency service.</p>
         </div>

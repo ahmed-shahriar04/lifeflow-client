@@ -5,7 +5,7 @@ import LogoutButton from "@/components/auth/LogoutButton";
 import { getSession } from "@/lib/auth-session";
 import { hasProfile, isAvatarUrl, safeReturnTo } from "@/lib/auth-input";
 
-export const metadata = { title: "Complete your profile" };
+export const metadata = { title: "Complete your profile", robots: { index: false, follow: false } };
 
 export const instant = false;
 
