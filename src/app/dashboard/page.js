@@ -1,4 +1,5 @@
 import DonorOverview from "@/components/dashboard/DonorOverview";
+import StaffOverview from "@/components/dashboard/StaffOverview";
 import { requireSession } from "@/lib/auth-session";
 
 export const instant = false;
@@ -15,7 +16,7 @@ export default async function DashboardPage({ searchParams }) {
           <p className="max-w-xl text-secondary">Track the requests you created and see where they stand.</p>
           <DonorOverview />
         </>
-      ) : <p className="max-w-xl text-secondary">You are signed in as a {user.role}. Your LifeFlow profile is ready.</p>}
+      ) : <StaffOverview user={{ name: user.name, email: user.email, image: user.image, role: user.role }} />}
     </div>
   );
 }

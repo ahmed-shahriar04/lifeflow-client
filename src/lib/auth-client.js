@@ -3,21 +3,26 @@ import { jwtClient } from "better-auth/client/plugins";
 
 export const authClient = createAuthClient({ plugins: [jwtClient()] });
 
-async function profileRequest(method, body) {
+export async function authenticatedRequest(path, { method = "GET", body, signal, updatedAt } = {}) {
   const { data, error } = await authClient.token();
   if (error || !data?.token) throw new Error("Sign in to continue.");
 
-  const response = await fetch(process.env.NEXT_PUBLIC_API_URL + "/api/users/me", {
-    method, cache: "no-store", signal: AbortSignal.timeout(15000),
-    headers: { Authorization: "Bearer " + data.token, ...(body ? { "Content-Type": "application/json" } : {}) },
-    ...(body ? { body: JSON.stringify(body) } : {}),
+  const timeout = AbortSignal.timeout(15000);
+  const response = await fetch(process.env.NEXT_PUBLIC_API_URL + "/api" + path, {
+    method, cache: "no-store", signal: signal ? AbortSignal.any([signal, timeout]) : timeout,
+    headers: {
+      Authorization: "Bearer " + data.token,
+      ...(body !== undefined ? { "Content-Type": "application/json" } : {}),
+      ...(updatedAt ? { "If-Match": JSON.stringify(updatedAt) } : {}),
+    },
+    ...(body !== undefined ? { body: JSON.stringify(body) } : {}),
   });
   if (!response.ok) {
     const problem = await response.json().catch(() => null);
-    throw new Error(problem?.message || "Your profile could not be loaded.");
+    throw new Error(problem?.message || "The request could not be completed.", { cause: response.status });
   }
-  return response.json();
+  return response.status === 204 ? null : response.json();
 }
 
-export const getCurrentProfile = () => profileRequest("GET");
-export const updateCurrentProfile = (profile) => profileRequest("PATCH", profile);
+export const getCurrentProfile = () => authenticatedRequest("/users/me");
+export const updateCurrentProfile = (profile) => authenticatedRequest("/users/me", { method: "PATCH", body: profile });
