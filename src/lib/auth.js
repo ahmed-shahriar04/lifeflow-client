@@ -1,0 +1,174 @@
+import "server-only";
+import { betterAuth } from "better-auth";
+import { APIError, createAuthMiddleware, getSessionFromCtx } from "better-auth/api";
+import { jwt } from "better-auth/plugins";
+import { mongodbAdapter } from "@better-auth/mongo-adapter";
+import { MongoClient } from "mongodb";
+import { z } from "zod";
+import { isAvatarUrl, profileSchema, registrationSchema, safeReturnTo } from "./auth-input";
+
+const origin = z.string().refine((value) => {
+  const url = URL.parse(value);
+  return Boolean(url && url.origin === value && (url.protocol === "https:" ||
+    (url.protocol === "http:" && ["localhost", "127.0.0.1", "[::1]"].includes(url.hostname))));
+});
+
+const environment = z.object({
+  BETTER_AUTH_URL: origin,
+  BETTER_AUTH_SECRET: z.string().min(32),
+  MONGODB_URI: z.string().regex(/^mongodb(?:\+srv)?:\/\/[^/?#]+/i).refine((value) => {
+    const options = new URLSearchParams(value.split("?")[1]);
+    return [...options].every(([key, setting]) =>
+      !["tlsinsecure", "tlsallowinvalidcertificates", "tlsallowinvalidhostnames"].includes(key.toLowerCase()) ||
+      setting.toLowerCase() === "false");
+  }),
+  MONGODB_DB_NAME: z.string().regex(/^[A-Za-z0-9_-]{1,63}$/),
+  NEXT_PUBLIC_API_URL: origin,
+});
+
+export function googleEnabled() {
+  return Boolean(process.env.GOOGLE_CLIENT_ID?.trim().endsWith(".apps.googleusercontent.com") &&
+    process.env.GOOGLE_CLIENT_SECRET?.trim());
+}
+
+async function verifyLocation(profile, apiOrigin) {
+  let upazilas;
+  try {
+    const response = await fetch(apiOrigin + "/api/locations/upazilas?districtId=" + profile.district, {
+      signal: AbortSignal.timeout(3_000),
+      next: { revalidate: 300 },
+    });
+    if (response.ok) upazilas = await response.json();
+    else if (response.status === 404) upazilas = [];
+  } catch {
+    // Treat an unreachable location service as a temporary dependency failure.
+  }
+  if (!Array.isArray(upazilas)) {
+    throw new APIError("SERVICE_UNAVAILABLE", { message: "Locations are temporarily unavailable." });
+  }
+  if (!upazilas.some(({ id, districtId }) => id === profile.upazila && districtId === profile.district)) {
+    throw new APIError("BAD_REQUEST", { message: "Select an upazila in the selected district." });
+  }
+}
+
+let instance;
+
+export function getAuth() {
+  if (instance) return instance;
+  const parsed = environment.safeParse(process.env);
+  if (!parsed.success) throw new Error("LifeFlow authentication environment is invalid.");
+  const config = parsed.data;
+
+  const cache = globalThis;
+  const client = cache.lifeFlowMongoClient ?? new MongoClient(config.MONGODB_URI, {
+    serverSelectionTimeoutMS: 5_000,
+    connectTimeoutMS: 5_000,
+    maxPoolSize: 10,
+  });
+  if (process.env.NODE_ENV !== "production") cache.lifeFlowMongoClient = client;
+  const db = client.db(config.MONGODB_DB_NAME);
+  const mongoOptions = new URLSearchParams(config.MONGODB_URI.split("?")[1]);
+  const transaction = /^mongodb\+srv:/i.test(config.MONGODB_URI) || mongoOptions.has("replicaSet");
+
+  instance = betterAuth({
+    appName: "LifeFlow",
+    baseURL: config.BETTER_AUTH_URL,
+    secret: config.BETTER_AUTH_SECRET,
+    trustedOrigins: [config.BETTER_AUTH_URL],
+    database: mongodbAdapter(db, { client, transaction }),
+    emailAndPassword: { enabled: true, minPasswordLength: 8, maxPasswordLength: 128 },
+    advanced: {
+      useSecureCookies: config.BETTER_AUTH_URL.startsWith("https:"),
+      defaultCookieAttributes: { sameSite: "lax", httpOnly: true },
+    },
+    account: { encryptOAuthTokens: true, accountLinking: { enabled: false } },
+    disabledPaths: ["/change-email", "/delete-user", "/link-social"],
+    onAPIError: { errorURL: config.BETTER_AUTH_URL + "/login?reason=oauth" },
+    logger: { disabled: true },
+    socialProviders: googleEnabled() ? {
+      google: {
+        clientId: process.env.GOOGLE_CLIENT_ID.trim(),
+        clientSecret: process.env.GOOGLE_CLIENT_SECRET.trim(),
+      },
+    } : {},
+    rateLimit: {
+      enabled: true,
+      window: 60,
+      max: 100,
+      customRules: {
+        "/sign-in/email": { window: 60, max: 8 },
+        "/sign-up/email": { window: 60, max: 5 },
+        "/sign-in/social": { window: 60, max: 8 },
+      },
+    },
+    user: {
+      additionalFields: {
+        bloodGroup: { type: "string", required: false },
+        district: { type: "string", required: false },
+        upazila: { type: "string", required: false },
+        role: { type: "string", required: false, input: false, defaultValue: "donor" },
+        status: { type: "string", required: false, input: false, defaultValue: "active" },
+      },
+    },
+    databaseHooks: {
+      user: { create: { before: async (user) => ({ data: { ...user, role: "donor", status: "active" } }) } },
+      session: {
+        create: {
+          before: async (session, context) => {
+            const user = await context?.context.internalAdapter.findUserById(session.userId);
+            return user?.status === "active";
+          },
+        },
+      },
+    },
+    hooks: {
+      before: createAuthMiddleware(async (context) => {
+        if (context.path === "/sign-up/email") {
+          const parsed = registrationSchema.safeParse(context.body);
+          if (!parsed.success) {
+            const confirmation = parsed.error.issues.some(({ path }) => path[0] === "confirmPassword");
+            throw new APIError("BAD_REQUEST", { message: confirmation ? "Passwords must match." : "Check the registration fields." });
+          }
+          await verifyLocation(parsed.data, config.NEXT_PUBLIC_API_URL);
+          const { name, email, password, image, bloodGroup, district, upazila, callbackURL, rememberMe } = parsed.data;
+          return { context: { body: {
+            name, email, password, image, bloodGroup, district, upazila,
+            callbackURL: safeReturnTo(callbackURL), rememberMe,
+          } } };
+        }
+
+        if (context.path === "/update-user" || context.path === "/token") {
+          const session = await getSessionFromCtx(context);
+          if (!session) throw new APIError("UNAUTHORIZED", { message: "Sign in to continue." });
+          if (session.user.status !== "active") {
+            throw new APIError("FORBIDDEN", { message: "This account cannot access LifeFlow." });
+          }
+          if (context.path === "/token") return;
+
+          const profile = profileSchema.safeParse(context.body);
+          if (!profile.success || (!profile.data.image && !isAvatarUrl(session.user.image, true))) {
+            throw new APIError("BAD_REQUEST", { message: "Select a blood group, location, and avatar." });
+          }
+          await verifyLocation(profile.data, config.NEXT_PUBLIC_API_URL);
+          return { context: { body: profile.data } };
+        }
+      }),
+    },
+    plugins: [jwt({
+      disableSettingJwtHeader: true,
+      jwt: {
+        issuer: config.BETTER_AUTH_URL,
+        audience: "lifeflow-api",
+        expirationTime: "5m",
+        definePayload: ({ session }) => ({ sid: session.id }),
+      },
+      jwks: {
+        keyPairConfig: { alg: "EdDSA", crv: "Ed25519" },
+        rotationInterval: 60 * 60 * 24 * 30,
+        gracePeriod: 60 * 60 * 24,
+      },
+    })],
+  });
+
+  return instance;
+}
