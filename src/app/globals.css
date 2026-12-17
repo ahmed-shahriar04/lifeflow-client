@@ -225,6 +225,21 @@
   bottom: max(1rem, env(safe-area-inset-bottom));
 }
 
+.chat-markdown { @apply min-w-0 space-y-2 leading-relaxed; }
+.chat-markdown :is(h1, h2, h3, h4, h5, h6) { @apply font-bold; }
+.chat-markdown :is(h1, h2) { @apply text-base; }
+.chat-markdown ul { @apply list-disc pl-5; }
+.chat-markdown ol { @apply list-decimal pl-5; }
+.chat-markdown a { @apply font-semibold underline underline-offset-2; }
+.chat-markdown blockquote { @apply border-l-2 border-secondary pl-3 text-secondary; }
+.chat-markdown :is(code, pre) { @apply rounded-field bg-base-200 text-xs; }
+.chat-markdown code { @apply px-1 py-0.5; }
+.chat-markdown pre { @apply overflow-x-auto p-2; overflow-wrap: normal; }
+.chat-markdown pre code { @apply p-0; }
+.chat-markdown table { @apply w-max min-w-full border-collapse text-left; }
+.chat-markdown :is(th, td) { @apply border border-base-300 bg-base-200 px-2 py-1 align-top; }
+.chat-markdown hr { @apply border-secondary; }
+
 .chat-panel {
   --chat-gap: max(0.5rem, env(safe-area-inset-bottom));
   container-type: size;

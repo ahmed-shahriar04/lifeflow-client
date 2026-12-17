@@ -1,5 +1,7 @@
 "use client";
 
+import ChatMarkdown from "./ChatMarkdown";
+
 import { useEffect, useRef, useState } from "react";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faCommentDots, faMinus, faPaperPlane, faXmark } from "@fortawesome/free-solid-svg-icons";
@@ -177,9 +179,10 @@ function ChatConversation() {
               </>
             )}
             {(pending ? [...messages, { role: "user", text: pending }] : messages).map(({ role, text }, index) => (
-              <p key={index} className={`w-fit max-w-[90%] rounded-box px-3 py-2 whitespace-pre-wrap wrap-anywhere ${role === "user" ? "ml-auto bg-primary text-primary-content" : "bg-base-300"}`}>
-                <span className="sr-only">{role === "user" ? "You: " : "LifeFlow AI: "}</span>{text}
-              </p>
+              <div key={index} className={`w-fit max-w-[90%] rounded-box px-3 py-2 ${role === "user" ? "ml-auto whitespace-pre-wrap wrap-anywhere bg-primary text-primary-content" : "bg-base-300"}`}>
+                <span className="sr-only">{role === "user" ? "You: " : "LifeFlow AI: "}</span>
+                {role === "user" ? text : <ChatMarkdown>{text}</ChatMarkdown>}
+              </div>
             ))}
             {loading && <p role="status">LifeFlow AI is responding…</p>}
             {error && (
