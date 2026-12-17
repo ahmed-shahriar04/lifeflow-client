@@ -5,7 +5,11 @@ import { redirect } from "next/navigation";
 import { getAuth } from "./auth";
 import { hasProfile, safeReturnTo } from "./auth-input";
 
-export const getSession = cache(async () => getAuth().api.getSession({ headers: await headers() }));
+export const getSession = cache(async () => {
+  // Wait for a request before initializing Better Auth during a prerender.
+  const requestHeaders = await headers();
+  return getAuth().api.getSession({ headers: requestHeaders });
+});
 
 export async function requireSession(returnTo, roles = []) {
   const destination = encodeURIComponent(safeReturnTo(returnTo));
