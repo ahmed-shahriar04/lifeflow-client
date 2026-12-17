@@ -4,6 +4,7 @@ import "@fortawesome/fontawesome-svg-core/styles.css";
 import "aos/dist/aos.css";
 import ThemeProvider from "@/providers/ThemeProvider";
 import AnimationProvider from "@/providers/AnimationProvider";
+import ChatWidget from "@/components/ui/ChatWidget";
 import "./globals.css";
 
 config.autoAddCss = false;
@@ -23,6 +24,7 @@ export default function RootLayout({ children }) {
         <ThemeProvider>
           <AnimationProvider />
           {children}
+          <ChatWidget />
         </ThemeProvider>
       </body>
     </html>
