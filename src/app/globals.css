@@ -219,6 +219,26 @@
 .public-cta .btn-outline:hover { background: #fff; color: #991b1b; }
 .public-cta .btn:focus-visible { outline-color: #fff; }
 
+@media print {
+  body:has(#donor-search-print) {
+    background: white;
+    color: black;
+  }
+
+  body:has(#donor-search-print) > :not(main),
+  body:has(#donor-search-print) .donor-search-screen { display: none !important; }
+
+  .donor-search-page:has(#donor-search-print) {
+    max-width: none;
+    padding: 0;
+  }
+
+  #donor-search-print { display: block !important; color: black; }
+  #donor-search-print tr { break-inside: avoid; }
+  #donor-search-print th,
+  #donor-search-print td { border-bottom: 1px solid #aaa; padding: 0.4rem; overflow-wrap: anywhere; }
+}
+
 @media (prefers-reduced-motion: no-preference) {
   [data-aos="lifeflow-rise"].aos-init { transform: translateY(8px); }
   [data-aos="lifeflow-rise"].aos-animate { transform: translateY(0); }

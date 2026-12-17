@@ -1,9 +1,15 @@
-import PublicShell from "@/components/layout/PublicShell";
+import DonorSearch from "@/components/donors/DonorSearch";
 
-export const metadata = { title: "Search Donors" };
+export const metadata = { title: "Find a Blood Donor" };
 
 export default function SearchPage() {
-  return <PublicShell title="Search Donors" href="/register" label="Join as a Donor">
-    Donor search is being prepared. You can create a donor account while the directory is in development.
-  </PublicShell>;
+  return (
+    <section className="public-container public-section donor-search-page">
+      <div className="donor-search-screen">
+        <h1 className="public-heading">Find a Blood Donor</h1>
+        <p className="mt-3 max-w-2xl text-secondary">Search for registered donors who have chosen to share their profile in your selected area.</p>
+      </div>
+      <DonorSearch />
+    </section>
+  );
 }
