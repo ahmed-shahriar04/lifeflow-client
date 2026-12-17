@@ -225,6 +225,17 @@
   bottom: max(1rem, env(safe-area-inset-bottom));
 }
 
+.chat-gradient { background: linear-gradient(125deg, #b91c1c, #be123c); }
+.chat-header-control {
+  @apply grid size-10 place-items-center rounded-full text-white hover:bg-white/20;
+}
+.chat-panel :is(.chat-header-control, #chat-title):focus-visible {
+  outline-color: white;
+  outline-offset: -2px;
+}
+.chat-prompt:hover { color: var(--badge-error-text); background: var(--badge-error-bg); }
+.chat-typing-dot { @apply size-1.5 rounded-full bg-current; }
+
 .chat-markdown { @apply min-w-0 space-y-2 leading-relaxed; }
 .chat-markdown :is(h1, h2, h3, h4, h5, h6) { @apply font-bold; }
 .chat-markdown :is(h1, h2) { @apply text-base; }
@@ -251,7 +262,30 @@
   .chat-log { min-height: 2rem; padding-block: 0.25rem; }
   .chat-panel aside { max-height: 25%; }
   .chat-form textarea { height: 2.5rem; min-height: 2.5rem; padding-block: 0.35rem; }
-  .chat-form .btn-square { height: 2.5rem; width: 2.5rem; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .chat-launcher { transition: transform 240ms cubic-bezier(.22, 1.6, .44, 1); }
+  .chat-launcher:hover { transform: translateY(-4px) scale(1.07); }
+  .chat-launcher:active { transform: scale(.92); }
+  .chat-panel[open] { transform-origin: bottom right; animation: chat-open 380ms cubic-bezier(.22, 1.45, .42, 1) both; }
+  .chat-bubble { animation: chat-message 280ms cubic-bezier(.22, 1.4, .44, 1) both; }
+  .chat-typing-dot { animation: chat-type 950ms ease-in-out infinite; }
+  .chat-typing-dot:nth-of-type(3) { animation-delay: 120ms; }
+  .chat-typing-dot:nth-of-type(4) { animation-delay: 240ms; }
+}
+
+@keyframes chat-open {
+  from { opacity: 0; transform: translateY(14px) scale(.89); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes chat-message {
+  from { opacity: 0; transform: translateY(6px) scale(.96); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes chat-type {
+  0%, 60%, 100% { opacity: .45; transform: translateY(0); }
+  30% { opacity: 1; transform: translateY(-3px); }
 }
 
 @media (min-width: 640px) {
