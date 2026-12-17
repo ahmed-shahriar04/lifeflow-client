@@ -34,7 +34,9 @@ export function safeReturnTo(value) {
       value.startsWith("//") || value.includes("\\")) return "/dashboard";
 
   const url = URL.parse(value, "https://lifeflow.invalid");
-  if (url?.origin !== "https://lifeflow.invalid" || !/^\/dashboard(?:\/|$)/.test(url.pathname)) return "/dashboard";
+  const protectedPath = url && (/^\/dashboard(?:\/|$)/.test(url.pathname) ||
+    url.pathname === "/funding" || /^\/blood-donation-requests\/[^/]+$/.test(url.pathname));
+  if (url?.origin !== "https://lifeflow.invalid" || !protectedPath) return "/dashboard";
   return url.pathname + url.search;
 }
 

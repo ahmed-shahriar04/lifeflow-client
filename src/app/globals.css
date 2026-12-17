@@ -155,6 +155,70 @@
   background: var(--badge-error-bg);
 }
 
+.public-container {
+  @apply mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8;
+}
+
+.public-section {
+  @apply py-11 sm:py-16;
+}
+
+.public-heading {
+  @apply text-2xl font-extrabold tracking-tight sm:text-4xl;
+}
+
+.public-kicker {
+  @apply inline-flex items-center gap-2 text-sm font-bold;
+}
+
+.public-kicker::before {
+  content: "";
+  width: 1.5rem;
+  height: 2px;
+  background: var(--color-primary);
+}
+
+.public-accent { color: #b91c1c; }
+[data-theme="dark"] .public-accent { color: #fca5a5; }
+
+.public-icon {
+  @apply grid size-11 shrink-0 place-items-center rounded-field;
+  color: var(--badge-error-text);
+  background: var(--badge-error-bg);
+}
+
+.public-nav-link,
+.public-menu-link {
+  @apply flex min-h-11 items-center rounded-field px-2.5 text-sm font-semibold text-secondary;
+}
+
+.public-nav-link:hover,
+.public-menu-link:hover,
+.public-nav-current {
+  @apply bg-base-100 text-base-content;
+}
+
+.public-nav-current { text-decoration: underline; text-underline-offset: 4px; }
+.public-action { min-height: 2.75rem; }
+
+.impact-strip {
+  background: #344157;
+  color: #f1f5f9;
+}
+
+.impact-cell { background: #151e2e; }
+.impact-icon { background: #293548; color: #fda4af; }
+
+.public-cta {
+  background: #b91c1c;
+  color: #fff;
+}
+
+.public-cta-primary { background: #fff; color: #991b1b; border-color: #fff; }
+.public-cta .btn-outline { color: #fff; border-color: #fff; }
+.public-cta .btn-outline:hover { background: #fff; color: #991b1b; }
+.public-cta .btn:focus-visible { outline-color: #fff; }
+
 @media (prefers-reduced-motion: no-preference) {
   [data-aos="lifeflow-rise"].aos-init { transform: translateY(8px); }
   [data-aos="lifeflow-rise"].aos-animate { transform: translateY(0); }
