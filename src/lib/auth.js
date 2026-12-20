@@ -87,7 +87,17 @@ export function getAuth() {
       "/change-email", "/delete-user", "/link-social", "/unlink-account",
       "/get-access-token", "/refresh-token", "/account-info", "/list-sessions",
     ],
-    onAPIError: { errorURL: config.BETTER_AUTH_URL + "/login?reason=oauth" },
+    onAPIError: {
+      errorURL: config.BETTER_AUTH_URL + "/login?reason=oauth",
+      onError(error) {
+        if (error instanceof APIError && error.statusCode < 500) return;
+        const cause = error?.cause ?? error;
+        const category = typeof cause?.name === "string" && /^Mongo[A-Za-z]+Error$/.test(cause.name)
+          ? cause.name : "UnexpectedError";
+        const mongoCode = Number.isInteger(cause?.code) ? cause.code : undefined;
+        console.error("[LifeFlow] Authentication service failure", { category, mongoCode });
+      },
+    },
     logger: { disabled: true },
     socialProviders: googleEnabled() ? {
       google: {
