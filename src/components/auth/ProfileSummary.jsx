@@ -106,10 +106,10 @@ export default function ProfileSummary() {
   }
 
   return (
-    <form key={editing ? "edit" : "view"} onSubmit={save} className="max-w-3xl rounded-box border border-base-300 bg-base-200 p-4 sm:p-6">
+    <form key={editing ? "edit" : "view"} onSubmit={save} className="dashboard-card mx-auto max-w-3xl rounded-box border border-base-300 bg-base-200 p-4 sm:p-6">
       <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
         <div className="flex min-w-0 items-center gap-3">
-          <UserAvatar image={profile.image} size={64} />
+          <UserAvatar image={profile.image} name={profile.name} size={64} />
           <div className="min-w-0">
             <p className="break-words font-bold">{profile.name}</p>
             <p className="text-sm capitalize text-secondary">{profile.role} &middot; {profile.status}</p>

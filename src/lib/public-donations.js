@@ -1,9 +1,10 @@
 import "server-only";
 
-export async function getPendingDonations({ page = 1, limit = 9, bloodGroup, districtId } = {}) {
+export async function getPendingDonations({ page = 1, limit = 9, bloodGroup, districtId, date } = {}) {
   const query = new URLSearchParams({ page, limit });
   if (bloodGroup) query.set("bloodGroup", bloodGroup);
   if (districtId) query.set("districtId", districtId);
+  if (date) query.set("date", date);
   const response = await fetch(
     process.env.NEXT_PUBLIC_API_URL + "/api/donation-requests?" + query,
     { cache: "no-store", signal: AbortSignal.timeout(4500) },

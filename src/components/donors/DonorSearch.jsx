@@ -1,5 +1,6 @@
 "use client";
 
+import ScrollReveal from "@/components/ui/ScrollReveal";
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
@@ -103,7 +104,7 @@ export default function DonorSearch() {
   return (
     <>
       <div className="donor-search-screen">
-        <form key={formVersion} onSubmit={submit} className="donor-search-form" data-aos="landing-rise">
+        <ScrollReveal as="form" key={formVersion} onSubmit={submit} className="donor-search-form">
           <BloodGroupRadio />
           <LocationFields />
           {formError && <p className="auth-error" role="alert">{formError}</p>}
@@ -118,7 +119,7 @@ export default function DonorSearch() {
               <Button variant="outline" onClick={() => viewSamplePage(1)}>Show sample donors</Button>
             )}
           </div>
-        </form>
+        </ScrollReveal>
 
         <section className="donor-results" aria-label="Donor search results">
           {!search && (

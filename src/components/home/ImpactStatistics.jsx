@@ -1,3 +1,4 @@
+import ScrollReveal from "@/components/ui/ScrollReveal";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faHandHoldingHeart, faLocationDot, faUsers, faDroplet } from "@fortawesome/free-solid-svg-icons";
 import { connection } from "next/server";
@@ -16,14 +17,14 @@ export function ImpactStrip({ statistics, loading = false }) {
     <section className="landing-impact" aria-labelledby="landing-impact-title">
       <div className="landing-impact-heading">
         <div>
-          <h2 id="landing-impact-title" data-aos="landing-rise">Every drop brings new hope.</h2>
-          <p data-aos="landing-rise" data-aos-delay="50">See how the LifeFlow community is connecting donors across Bangladesh.</p>
+          <ScrollReveal as="h2" id="landing-impact-title">Every drop brings new hope.</ScrollReveal>
+          <ScrollReveal as="p" revealDelay="50">See how the LifeFlow community is connecting donors across Bangladesh.</ScrollReveal>
         </div>
         <LandingLink href="/register">Join as a Donor</LandingLink>
       </div>
       <dl className="landing-metrics">
         {metrics.map(([label, icon, value, fallback], index) => (
-          <div key={label} data-aos="landing-rise" data-aos-delay={index * 50}>
+          <ScrollReveal key={label} revealDelay={index * 50}>
             <span className="landing-metric-icon" aria-hidden="true">
               <FontAwesomeIcon icon={icon} />
             </span>
@@ -33,7 +34,7 @@ export function ImpactStrip({ statistics, loading = false }) {
                 {Number.isSafeInteger(value) && value >= 0 ? number.format(value) : fallback}
               </dd>
             </div>
-          </div>
+          </ScrollReveal>
         ))}
       </dl>
     </section>

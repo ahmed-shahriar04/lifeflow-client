@@ -2,7 +2,16 @@
 
 import { useEffect } from "react";
 
-let initialized = false;
+let animation;
+let refreshFrame;
+
+export function refreshScrollAnimations() {
+  if (!animation || refreshFrame !== undefined) return;
+  refreshFrame = window.requestAnimationFrame(() => {
+    refreshFrame = undefined;
+    animation.refreshHard();
+  });
+}
 
 export default function AnimationProvider() {
   useEffect(() => {
@@ -10,12 +19,12 @@ export default function AnimationProvider() {
     const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
 
     function initialize() {
-      if (motion.matches || initialized) return;
+      if (motion.matches || animation) return;
 
       import("aos").then(({ default: aos }) => {
-        if (!active || motion.matches || initialized) return;
+        if (!active || motion.matches || animation) return;
         aos.init({ once: true, duration: 450, easing: "ease-out", offset: 24 });
-        initialized = true;
+        animation = aos;
       }).catch(() => {
         // The reveal styles leave content visible when AOS is unavailable.
       });

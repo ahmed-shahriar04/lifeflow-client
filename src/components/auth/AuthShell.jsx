@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faArrowLeft, faHandHoldingHeart, faHeartPulse, faUserCheck, faUserPlus } from "@fortawesome/free-solid-svg-icons";
+import { faArrowLeft, faHandHoldingHeart, faHeartPulse, faUserCheck, faUserPlus, faShieldHalved } from "@fortawesome/free-solid-svg-icons";
 import Logo from "@/components/brand/Logo";
 import ThemeToggle from "@/components/ui/ThemeToggle";
 import { landingFont } from "@/components/home/landing-font";
@@ -14,6 +14,12 @@ const editorial = {
     lines: ["Good to have", "you back.", "Keep giving."],
     description: "Welcome back to a community where small acts of kindness can make a big difference.",
     icon: faHeartPulse,
+  },
+  admin: {
+    label: "LifeFlow Administration",
+    lines: ["Care for the", "community."],
+    description: "Manage LifeFlow users and donation requests from the administration workspace.",
+    icon: faShieldHalved,
   },
   register: {
     lines: ["Be the reason", "someone", "smiles again."],
@@ -43,7 +49,7 @@ export default function AuthShell({ mode, title, description, children, footer, 
       <main className="auth-main">
         <AuthMotion>
           <section aria-labelledby="auth-title" className="auth-card">
-            {mode !== "complete" && (
+            {["login", "register"].includes(mode) && (
               <nav className="auth-switch" aria-label="Choose authentication page">
                 <Link href={"/login" + suffix} aria-current={mode === "login" ? "page" : undefined}>Log in</Link>
                 <Link href={"/register" + suffix} aria-current={mode === "register" ? "page" : undefined}>Sign up</Link>

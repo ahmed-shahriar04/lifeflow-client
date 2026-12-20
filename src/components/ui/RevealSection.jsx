@@ -1,3 +1,4 @@
+import ScrollReveal from "@/components/ui/ScrollReveal";
 export default function RevealSection({ children, ...props }) {
-  return <section {...props} data-aos="lifeflow-rise">{children}</section>;
+  return <ScrollReveal as="section" {...props} animation="lifeflow-rise">{children}</ScrollReveal>;
 }

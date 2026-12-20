@@ -1,3 +1,4 @@
+import UserAvatar from "@/components/auth/UserAvatar";
 import DonorOverview from "@/components/dashboard/DonorOverview";
 import StaffOverview from "@/components/dashboard/StaffOverview";
 import { requireSession } from "@/lib/auth-session";
@@ -9,11 +10,20 @@ export default async function DashboardPage({ searchParams }) {
   const restricted = (await searchParams).reason === "access";
   return (
     <div className="space-y-5">
-      <h1 className="break-words text-3xl font-extrabold">Welcome, {user.name}</h1>
+      <header className="dashboard-welcome">
+        <div>
+          <p className="dashboard-kicker">{user.role} workspace</p>
+          <h1 className="wrap-anywhere">Welcome, {user.name}</h1>
+          <p>{user.role === "donor" ? "Track your requests and see where they stand." : "Review donation activity and manage your workspace."}</p>
+        </div>
+        {user.role === "donor" && <div className="flex items-center gap-3">
+          <UserAvatar image={user.image} name={user.name} size={52} />
+          <span className="badge badge-outline">{user.bloodGroup}</span>
+        </div>}
+      </header>
       {restricted && <p role="alert" className="auth-error">You do not have access to that dashboard page.</p>}
       {user.role === "donor" ? (
         <>
-          <p className="max-w-xl text-secondary">Track the requests you created and see where they stand.</p>
           <DonorOverview />
         </>
       ) : <StaffOverview user={{ name: user.name, email: user.email, image: user.image, role: user.role }} />}

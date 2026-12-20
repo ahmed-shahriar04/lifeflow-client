@@ -49,7 +49,7 @@ export default function DonationTable({ mode }) {
           {data.requests.length === 0 ? (
             <EmptyState title="No matching requests" description="Requests that match this filter will appear here." />
           ) : (
-            <DonationRows requests={data.requests} onChange={onChange} />
+            <DonationRows requests={data.requests} onChange={onChange} manage={mode === "manage"} />
           )}
           {(page > 1 || data.pagination.totalPages > 1) && (
             <nav className="flex flex-wrap items-center gap-3" aria-label="Management pagination">

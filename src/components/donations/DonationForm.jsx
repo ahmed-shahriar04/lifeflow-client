@@ -4,7 +4,7 @@ import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import LocationFields from "@/components/auth/LocationFields";
 import Button from "@/components/ui/Button";
-import { bloodGroups } from "@/lib/auth-input";
+import BloodGroupRadio from "@/components/ui/BloodGroupRadio";
 import { donationApi } from "@/lib/donation-api";
 
 const fields = [
@@ -51,7 +51,7 @@ export default function DonationForm({ requester, existing }) {
   }
 
   return (
-    <form onSubmit={submit} className="max-w-3xl rounded-box border border-base-300 bg-base-200 p-4 sm:p-6">
+    <form onSubmit={submit} className="mx-auto max-w-3xl rounded-box border border-base-300 bg-base-200 p-4 sm:p-6">
       <fieldset disabled={saving} className="min-w-0 space-y-4">
         <div className="grid gap-4 sm:grid-cols-2">
           <div className="min-w-0">
@@ -71,14 +71,8 @@ export default function DonationForm({ requester, existing }) {
           </div>
         ))}
         <LocationFields recipient initialDistrict={existing?.recipientDistrict} initialUpazila={existing?.recipientUpazila} />
-        <div className="grid gap-4 sm:grid-cols-3">
-          <div className="min-w-0">
-            <label htmlFor="bloodGroup" className="auth-label">Blood group</label>
-            <select id="bloodGroup" name="bloodGroup" defaultValue={existing?.bloodGroup ?? ""} required className="select auth-control">
-              <option value="">Select blood group</option>
-              {bloodGroups.map((group) => <option key={group}>{group}</option>)}
-            </select>
-          </div>
+        <BloodGroupRadio initial={existing?.bloodGroup} showCheck />
+        <div className="grid gap-4 sm:grid-cols-2">
           <div className="min-w-0">
             <label htmlFor="donationDate" className="auth-label">Donation date</label>
             <input id="donationDate" name="donationDate" type="date" required

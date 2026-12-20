@@ -1,5 +1,6 @@
 "use client";
 
+import ScrollReveal from "@/components/ui/ScrollReveal";
 import { useState } from "react";
 import Image from "next/image";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
@@ -29,18 +30,18 @@ function FundingStatistics({ statistics, loading }) {
 
   return (
     <section className="landing-container landing-section" aria-labelledby="funding-stats-title">
-      <div data-aos="landing-rise">
+      <ScrollReveal>
         <p className="funding-kicker">Our Community Impact</p>
         <h2 id="funding-stats-title">Generosity in numbers.</h2>
         <p className="landing-lede">Every contribution tells a story of kindness.</p>
-      </div>
+      </ScrollReveal>
       <dl className="funding-stats">
         {metrics.map(([label, value, icon], index) => (
-          <div key={label} data-aos="landing-rise" data-aos-delay={index * 50}>
+          <ScrollReveal key={label} revealDelay={index * 50}>
             <span className="funding-icon"><FontAwesomeIcon icon={icon} aria-hidden="true" /></span>
             <dt>{label}</dt>
             <dd>{loading ? <span className="funding-skeleton" aria-label="Loading" /> : value ?? "Unavailable"}</dd>
-          </div>
+          </ScrollReveal>
         ))}
       </dl>
       <p className="mt-4 text-sm funding-muted">Gross verified USD test contributions, before refunds.</p>
@@ -55,11 +56,11 @@ function FundingHistory({ data, loading, error, page, changePage, refresh }) {
   return (
     <section className="funding-soft-section" aria-labelledby="funding-history-title">
       <div className="landing-container landing-section">
-        <div data-aos="landing-rise">
+        <ScrollReveal>
           <p className="funding-kicker">Transparency Matters</p>
           <h2 id="funding-history-title">Every contribution counts.</h2>
           <p className="landing-lede">A record of successfully verified community contributions.</p>
-        </div>
+        </ScrollReveal>
         <div className="funding-history">
           {loading ? (
             <div role="status" className="space-y-3 p-5">
@@ -120,15 +121,15 @@ function FundingFaq({ checkout }) {
   ];
   return (
     <section className="landing-container landing-section landing-split" aria-labelledby="funding-faq-title">
-      <h2 id="funding-faq-title" data-aos="landing-rise">Funding FAQ</h2>
+      <ScrollReveal as="h2" id="funding-faq-title">Funding FAQ</ScrollReveal>
       <div className="landing-faq">
         {questions.map(([question, answer], index) => (
-          <details key={question} className="group" data-aos="landing-rise" data-aos-delay={(index % 3) * 50}>
+          <ScrollReveal as="details" key={question} className="group" revealDelay={(index % 3) * 50}>
             <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 py-3 font-semibold [&::-webkit-details-marker]:hidden">
               {question}<FontAwesomeIcon icon={faPlus} className="public-accent shrink-0 group-open:rotate-45" aria-hidden="true" />
             </summary>
             <p className="pb-4 text-sm leading-relaxed funding-muted">{answer}</p>
-          </details>
+          </ScrollReveal>
         ))}
       </div>
     </section>
@@ -146,29 +147,29 @@ export default function FundingPanel() {
       <section id="give-fund" className="funding-soft-section" aria-labelledby="give-fund-title">
         <div className="landing-container landing-section landing-split funding-contribution">
           <div>
-            <p className="funding-kicker" data-aos="landing-rise">Make a Contribution</p>
-            <h2 id="give-fund-title" data-aos="landing-rise">Small acts.<br />Big kindness.<br />Give with heart.</h2>
-            <p className="landing-lede" data-aos="landing-rise">Choose an amount that feels right for you. Every contribution matters.</p>
-            <figure className="landing-hero-photo funding-contribution-photo" data-aos="landing-rise">
+            <ScrollReveal as="p" className="funding-kicker">Make a Contribution</ScrollReveal>
+            <ScrollReveal as="h2" id="give-fund-title">Small acts.<br />Big kindness.<br />Give with heart.</ScrollReveal>
+            <ScrollReveal as="p" className="landing-lede">Choose an amount that feels right for you. Every contribution matters.</ScrollReveal>
+            <ScrollReveal as="figure" className="landing-hero-photo funding-contribution-photo">
               <div><Image src="/images/landing-clinic.webp" alt="Sunlight falling across red chairs in a blood donation clinic"
                 fill sizes="(min-width: 900px) 30vw, 85vw" className="object-cover" /></div>
-            </figure>
+            </ScrollReveal>
           </div>
           <ContributionForm checkout={data?.checkout} loading={loading} />
         </div>
       </section>
 
       <section className="landing-container landing-section" aria-labelledby="funding-reasons-title">
-        <div data-aos="landing-rise">
+        <ScrollReveal>
           <p className="funding-kicker">The Power of Giving</p>
           <h2 id="funding-reasons-title">Why your support matters.</h2>
-        </div>
+        </ScrollReveal>
         <ul className="funding-reasons">
           {reasons.map(([title, description, icon], index) => (
-            <li key={title} data-aos="landing-rise" data-aos-delay={index * 50}>
+            <ScrollReveal as="li" key={title} revealDelay={index * 50}>
               <span className="funding-icon"><FontAwesomeIcon icon={icon} aria-hidden="true" /></span>
               <h3>{title}</h3><p className="funding-muted">{description}</p>
-            </li>
+            </ScrollReveal>
           ))}
         </ul>
       </section>

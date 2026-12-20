@@ -1,5 +1,6 @@
 "use client";
 
+import ScrollReveal from "@/components/ui/ScrollReveal";
 import { useEffect, useRef, useState } from "react";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faArrowRight, faHeart, faLock } from "@fortawesome/free-solid-svg-icons";
@@ -66,7 +67,7 @@ export default function ContributionForm({ checkout, loading }) {
   }
 
   return (
-    <form className="funding-form" onSubmit={submit} data-aos="landing-rise" aria-labelledby="funding-form-title">
+    <ScrollReveal as="form" className="funding-form" onSubmit={submit} aria-labelledby="funding-form-title">
       <span className="funding-form-icon"><FontAwesomeIcon icon={faHeart} aria-hidden="true" /></span>
       <h3 id="funding-form-title">Give Fund</h3>
       <p className="funding-muted">Choose a test contribution amount in USD.</p>
@@ -113,6 +114,6 @@ export default function ContributionForm({ checkout, loading }) {
       )}
       <p className="funding-stripe-note"><FontAwesomeIcon icon={faStripe} aria-label="Stripe" /><span>Test mode. No real money is charged.</span></p>
       <p className="funding-muted text-xs">Signed-in users can see your display name, amount, and date after payment is verified.</p>
-    </form>
+    </ScrollReveal>
   );
 }

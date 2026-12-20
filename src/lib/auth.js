@@ -1,8 +1,9 @@
 import "server-only";
 import { betterAuth } from "better-auth";
-import { APIError, createAuthMiddleware, getSessionFromCtx } from "better-auth/api";
+import { APIError, createAuthMiddleware, getOAuthState, getSessionFromCtx } from "better-auth/api";
 import { jwt } from "better-auth/plugins";
 import { mongodbAdapter } from "@better-auth/mongo-adapter";
+import { requestedWorkspace } from "./workspace-login";
 import { MongoClient } from "mongodb";
 import { z } from "zod";
 import { hasProfile, isAvatarUrl, profileSchema, registrationSchema, safeReturnTo } from "./auth-input";
@@ -110,6 +111,7 @@ export function getAuth() {
         district: { type: "string", required: false },
         upazila: { type: "string", required: false },
         donorSearchVisible: { type: "boolean", required: false, defaultValue: false },
+        demo: { type: "boolean", required: false, input: false },
         role: { type: "string", required: false, input: false, defaultValue: "donor" },
         status: { type: "string", required: false, input: false, defaultValue: "active" },
       },
@@ -120,7 +122,16 @@ export function getAuth() {
         create: {
           before: async (session, context) => {
             const user = await context?.context.internalAdapter.findUserById(session.userId);
-            return user?.status === "active";
+            if (user?.status !== "active") return false;
+            const callback = ["/sign-in/email", "/sign-in/social"].includes(context.path) ? context.body?.callbackURL
+              : context.path === "/callback/:id" ? (await getOAuthState())?.callbackURL : undefined;
+            const role = requestedWorkspace(callback);
+            if (role && user.role !== role) {
+              throw new APIError("FORBIDDEN", {
+                code: "WORKSPACE_MISMATCH", message: "This account does not have access to the selected workspace.",
+              });
+            }
+            return true;
           },
         },
       },

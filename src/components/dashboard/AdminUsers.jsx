@@ -9,7 +9,7 @@ import { availableUserActions } from "@/lib/user-actions";
 import useDonationData from "@/hooks/useDonationData";
 import Button from "@/components/ui/Button";
 import StatusBadge from "@/components/ui/StatusBadge";
-import LoadingSpinner from "@/components/ui/LoadingSpinner";
+import DashboardLoading from "./DashboardLoading";
 import EmptyState from "@/components/ui/EmptyState";
 import DonationDialog from "@/components/donations/DonationDialog";
 import UserAvatar from "@/components/auth/UserAvatar";
@@ -48,11 +48,13 @@ function UserActions({ user, onChange }) {
 
 export default function AdminUsers() {
   const router = useRouter();
+  const [search, setSearch] = useState("");
   const [status, setStatus] = useState("");
   const [page, setPage] = useState(1);
   const [notice, setNotice] = useState("");
   const query = new URLSearchParams({ page: String(page), limit: "10" });
   if (status) query.set("status", status);
+  if (search) query.set("search", search);
   const { data, loading, error, refresh } = useDonationData("/users?" + query, authenticatedRequest);
 
   function changed(field, value) {
@@ -64,29 +66,43 @@ export default function AdminUsers() {
 
   return (
     <div className="min-w-0 space-y-4">
-      <div>
-        <label htmlFor="users-status" className="auth-label">Filter by status</label>
-        <select className="select" id="users-status" value={status}
-          onChange={(event) => { setStatus(event.target.value); setPage(1); setNotice(""); }}>
-          <option value="">All users</option><option value="active">Active</option><option value="blocked">Blocked</option>
-        </select>
+      <div className="flex flex-wrap items-end gap-4">
+        <form className="flex flex-wrap items-end gap-2" onSubmit={(event) => {
+          event.preventDefault();
+          setSearch(new FormData(event.currentTarget).get("search").trim());
+          setPage(1);
+          setNotice("");
+        }}>
+          <div>
+            <label htmlFor="users-search" className="auth-label">Search users</label>
+            <input id="users-search" name="search" className="input auth-control" type="search" maxLength={80} placeholder="Name or email" />
+          </div>
+          <Button type="submit" variant="outline">Search</Button>
+        </form>
+        <div>
+          <label htmlFor="users-status" className="auth-label">Filter by status</label>
+          <select className="select" id="users-status" value={status}
+            onChange={(event) => { setStatus(event.target.value); setPage(1); setNotice(""); }}>
+            <option value="">All users</option><option value="active">Active</option><option value="blocked">Blocked</option>
+          </select>
+        </div>
       </div>
       {notice && <p role="status" className="rounded-box border border-base-300 bg-base-200 p-3">{notice}</p>}
-      {loading && <LoadingSpinner label="Loading users" />}
+      {loading && <DashboardLoading label="Loading users" />}
       {error && <div className="space-y-2"><p role="alert" className="auth-error">{error}</p>
         <Button variant="outline" onClick={refresh}>Retry</Button></div>}
       {data && <>
         {data.users.length ? (
           <div className="max-w-full overflow-x-auto rounded-box border border-base-300 bg-base-200"
             role="region" aria-label="Scrollable users table" tabIndex={0}>
-            <table className="table min-w-[42rem] table-fixed">
-              <colgroup><col className="w-1/4" /><col className="w-[29%]" /><col className="w-[12%]" /><col className="w-[14%]" /><col className="w-1/5" /></colgroup>
+            <table className="table min-w-[45rem]">
               <caption className="sr-only">LifeFlow users</caption>
-              <thead><tr>{["User", "Email", "Role", "Status", "Actions"].map((label) => <th scope="col" key={label}>{label}</th>)}</tr></thead>
+              <thead><tr>{["User", "Email", "Blood group", "Role", "Status", "Actions"].map((label) => <th scope="col" key={label}>{label}</th>)}</tr></thead>
               <tbody>{data.users.map((user) => (
                 <tr key={user.id}>
-                  <th scope="row"><div className="flex items-center gap-2"><UserAvatar image={user.image} /><span className="min-w-0 wrap-anywhere">{user.name}</span></div></th>
+                  <th scope="row"><div className="flex items-center gap-2"><UserAvatar image={user.image} name={user.name} /><span className="min-w-0 wrap-anywhere">{user.name}</span></div></th>
                   <td className="wrap-anywhere">{user.email}</td>
+                  <td>{user.bloodGroup ?? "—"}</td>
                   <td className="capitalize">{user.role}</td>
                   <td><StatusBadge status={user.status} /></td>
                   <td><UserActions user={user} onChange={changed} /></td>

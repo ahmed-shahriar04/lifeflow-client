@@ -30,7 +30,7 @@ export default async function DashboardSection({ params }) {
 
   return (
     <div className="space-y-5">
-      <h1 className="text-3xl font-extrabold">{title}</h1>
+      <header className="dashboard-welcome"><div><p className="dashboard-kicker">{user.role} workspace</p><h1>{title}</h1></div></header>
       {content[section]}
     </div>
   );

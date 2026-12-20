@@ -1,3 +1,4 @@
+import ScrollReveal, { ScrollRevealIcon } from "@/components/ui/ScrollReveal";
 import Image from "next/image";
 import Link from "next/link";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
@@ -22,39 +23,39 @@ export default async function FundingPage() {
             <nav className="funding-breadcrumb" aria-label="Breadcrumb">
               <Link href="/">Home</Link><span aria-hidden="true">/</span><span aria-current="page">Funding</span>
             </nav>
-            <h1 data-aos="landing-rise">Give a little.<br />Change a life.<br /><span className="public-accent">Spread hope.</span></h1>
-            <p data-aos="landing-rise" data-aos-delay="50">Not every donation comes from a vein. Your financial support can help build a stronger, more compassionate blood donation community.</p>
+            <ScrollReveal as="h1">Give a little.<br />Change a life.<br /><span className="public-accent">Spread hope.</span></ScrollReveal>
+            <ScrollReveal as="p" revealDelay="50">Not every donation comes from a vein. Your financial support can help build a stronger, more compassionate blood donation community.</ScrollReveal>
             <div className="landing-actions">
               <LandingLink href="#give-fund" direction="down" revealDelay={100}>Give Fund</LandingLink>
             </div>
-            <div className="funding-stripe-note" data-aos="landing-rise" data-aos-delay="150">
+            <ScrollReveal className="funding-stripe-note" revealDelay="150">
               <FontAwesomeIcon icon={faShieldHalved} aria-hidden="true" />
               <span>Payments powered by Stripe. <strong>Test mode. No real money is charged.</strong></span>
-            </div>
+            </ScrollReveal>
           </div>
-          <figure className="landing-hero-photo funding-hero-photo" data-aos="landing-rise" data-aos-delay="100">
+          <ScrollReveal as="figure" className="landing-hero-photo funding-hero-photo" revealDelay="100">
             <div><Image src="/images/landing-donor.webp" alt="A blood donor giving a thumbs-up during a donation"
               fill preload sizes="(min-width: 900px) 35vw, 89vw" className="object-cover" /></div>
-          </figure>
+          </ScrollReveal>
         </div>
       </section>
 
       <section className="landing-impact funding-impact" aria-labelledby="funding-impact-title">
-        <div data-aos="landing-rise">
+        <ScrollReveal>
           <h2 id="funding-impact-title">Small contributions.<br />Meaningful impact.</h2>
           <p>Together, we can make a difference.</p>
-        </div>
-        <FontAwesomeIcon icon={faHandHoldingHeart} aria-hidden="true" data-aos="landing-rise" data-aos-delay="50" />
+        </ScrollReveal>
+        <ScrollRevealIcon icon={faHandHoldingHeart} aria-hidden="true" revealDelay="50" />
       </section>
 
       <FundingPanel />
 
       <section className="landing-container landing-section">
         <div className="landing-final">
-          <div data-aos="landing-rise">
+          <ScrollReveal>
             <h2>A little generosity.<br />A world of difference.</h2>
             <p className="mt-3">Be part of something meaningful.</p>
-          </div>
+          </ScrollReveal>
           <LandingLink href="#give-fund" direction="up">Give Fund</LandingLink>
         </div>
       </section>

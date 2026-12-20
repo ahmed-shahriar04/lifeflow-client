@@ -1,3 +1,4 @@
+import ScrollReveal from "@/components/ui/ScrollReveal";
 import Link from "next/link";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faArrowDown, faArrowLeft, faArrowRight, faArrowUp } from "@fortawesome/free-solid-svg-icons";
@@ -6,11 +7,11 @@ const arrows = { down: faArrowDown, left: faArrowLeft, right: faArrowRight, up: 
 
 export default function LandingLink({ href, children, revealDelay = 0, direction = "right", label }) {
   return (
-    <span className="inline-flex" data-aos="landing-rise" data-aos-delay={revealDelay}>
+    <ScrollReveal as="span" className="inline-flex" revealDelay={revealDelay}>
       <Link href={href} className="landing-link" aria-label={label}>
         {children}
         <span aria-hidden="true"><FontAwesomeIcon icon={arrows[direction]} /></span>
       </Link>
-    </span>
+    </ScrollReveal>
   );
 }

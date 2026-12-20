@@ -1,3 +1,4 @@
+import ScrollReveal from "@/components/ui/ScrollReveal";
 import { connection } from "next/server";
 import EmptyState from "@/components/ui/EmptyState";
 import LoadingSpinner from "@/components/ui/LoadingSpinner";
@@ -11,10 +12,10 @@ export function UrgentRequestsContent({ requests, loading = false }) {
     <section className="landing-band">
       <div className="landing-container landing-section">
         <div className="flex flex-wrap items-end justify-between gap-4">
-          <div data-aos="landing-rise">
+          <ScrollReveal>
             <SectionHeading>Urgent blood requests</SectionHeading>
             <p className="mt-3 text-secondary">Find pending requests and see where someone needs a donor.</p>
-          </div>
+          </ScrollReveal>
           <LandingLink href="/blood-donation-requests">View All Requests</LandingLink>
         </div>
         <div className="mt-7">
@@ -23,8 +24,8 @@ export function UrgentRequestsContent({ requests, loading = false }) {
               {requests.map((request, index) => <RequestCard key={request.id} request={request} revealDelay={index * 50} />)}
             </div>
           ) : requests
-            ? <div data-aos="landing-rise"><EmptyState title="No pending blood requests" description="New requests will appear here as they are posted." /></div>
-            : <p data-aos="landing-rise" role="alert" className="auth-error">Requests could not be loaded. Please reload this page.</p>}
+            ? <ScrollReveal><EmptyState title="No pending blood requests" description="New requests will appear here as they are posted." /></ScrollReveal>
+            : <ScrollReveal as="p" role="alert" className="auth-error">Requests could not be loaded. Please reload this page.</ScrollReveal>}
         </div>
       </div>
     </section>

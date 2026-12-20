@@ -1,3 +1,4 @@
+import ScrollReveal, { ScrollRevealIcon } from "@/components/ui/ScrollReveal";
 import Image from "next/image";
 import Link from "next/link";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
@@ -22,55 +23,55 @@ export default function SearchPage() {
             <nav className="donor-search-breadcrumb" aria-label="Breadcrumb">
               <Link href="/">Home</Link><span aria-hidden="true">/</span><span aria-current="page">Find Donors</span>
             </nav>
-            <h1 data-aos="landing-rise">Find a donor.<br />Find a reason<br /><span className="public-accent">to hope.</span></h1>
-            <p data-aos="landing-rise" data-aos-delay="50">Connect with compassionate blood donors across Bangladesh. The help you need could be closer than you think.</p>
+            <ScrollReveal as="h1">Find a donor.<br />Find a reason<br /><span className="public-accent">to hope.</span></ScrollReveal>
+            <ScrollReveal as="p" revealDelay="50">Connect with compassionate blood donors across Bangladesh. The help you need could be closer than you think.</ScrollReveal>
             <div className="landing-actions">
               <LandingLink href="#find-donors" direction="down" revealDelay={100}>Find a Donor</LandingLink>
             </div>
           </div>
-          <figure className="landing-hero-photo donor-search-hero-photo" data-aos="landing-rise" data-aos-delay="100">
+          <ScrollReveal as="figure" className="landing-hero-photo donor-search-hero-photo" revealDelay="100">
             <div><Image src="/images/landing-donor.webp" alt="A person gives a thumbs up while donating blood"
               fill preload sizes="(min-width: 900px) 35vw, 89vw" className="object-cover" /></div>
-          </figure>
+          </ScrollReveal>
         </div>
       </section>
 
       <section className="landing-impact donor-search-impact donor-search-screen" aria-labelledby="donor-impact-title">
-        <div data-aos="landing-rise">
+        <ScrollReveal>
           <h2 id="donor-impact-title">Hope is closer than you think.</h2>
           <p>Connecting donors. Supporting communities.</p>
-        </div>
-        <FontAwesomeIcon icon={faHandHoldingHeart} aria-hidden="true" data-aos="landing-rise" data-aos-delay="50" />
+        </ScrollReveal>
+        <ScrollRevealIcon icon={faHandHoldingHeart} aria-hidden="true" revealDelay="50" />
       </section>
 
       <section id="find-donors" className="landing-container landing-section donor-search-section" aria-labelledby="find-donors-title">
-        <div className="donor-search-screen donor-search-intro" data-aos="landing-rise">
+        <ScrollReveal className="donor-search-screen donor-search-intro">
           <p className="donor-search-kicker">Find your match</p>
           <h2 id="find-donors-title">Search blood donors.</h2>
           <p className="landing-lede">Select your required blood group and location.</p>
-        </div>
+        </ScrollReveal>
         <DonorSearch />
       </section>
 
       <section className="landing-container landing-section landing-split donor-request-cta donor-search-screen">
-        <figure className="landing-hero-photo donor-request-photo" data-aos="landing-rise">
+        <ScrollReveal as="figure" className="landing-hero-photo donor-request-photo">
           <div><Image src="/images/landing-clinic.webp" alt="A donor giving blood in a sunlit clinic"
             fill sizes="(min-width: 900px) 34vw, 88vw" className="object-cover" /></div>
-        </figure>
-        <div data-aos="landing-rise">
+        </ScrollReveal>
+        <ScrollReveal>
           <p className="donor-search-kicker">Can’t find a match?</p>
           <h2>Let our community help you.</h2>
           <p className="landing-lede">Create a blood donation request and reach out to our donor community.</p>
           <div className="landing-actions"><LandingLink href="/dashboard/create-donation-request">Request Blood</LandingLink></div>
-        </div>
+        </ScrollReveal>
       </section>
 
       <section className="landing-container landing-section donor-search-screen">
         <div className="landing-final donor-final">
-          <div data-aos="landing-rise">
+          <ScrollReveal>
             <h2>You could be someone&apos;s hero.</h2>
             <p className="mt-3">Become a donor. Make every drop count.</p>
-          </div>
+          </ScrollReveal>
           <LandingLink href="/register">Join as a Donor</LandingLink>
         </div>
       </section>

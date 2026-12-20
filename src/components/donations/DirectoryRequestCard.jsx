@@ -1,3 +1,4 @@
+import ScrollReveal from "@/components/ui/ScrollReveal";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faCalendarDay, faClock, faLocationDot } from "@fortawesome/free-solid-svg-icons";
 import LandingLink from "@/components/home/LandingLink";
@@ -6,11 +7,12 @@ import { formatDonationDate } from "@/lib/donation-display";
 
 export default function DirectoryRequestCard({ request, delay = 0 }) {
   return (
-    <article className="requests-card" data-aos="landing-rise" data-aos-delay={delay}>
+    <ScrollReveal as="article" className="requests-card" revealDelay={delay}>
       <div className="flex items-center justify-between gap-3">
         <span className="requests-blood-mark" aria-label={"Blood group " + request.bloodGroup}>{request.bloodGroup}</span>
         <StatusBadge status={request.status} />
       </div>
+      {request.demo && <p className="mt-2 text-sm font-semibold text-secondary">Sample request · For demonstration only</p>}
       <h3>{request.recipientName}</h3>
       <dl className="requests-card-meta">
         <div>
@@ -31,6 +33,6 @@ export default function DirectoryRequestCard({ request, delay = 0 }) {
           View Details
         </LandingLink>
       </div>
-    </article>
+    </ScrollReveal>
   );
 }

@@ -30,7 +30,10 @@ export default async function LoginPage({ searchParams }) {
         </div>
       ) : (
         <>
-          {query.reason === "oauth" && (
+          {query.reason === "oauth" && query.error === "WORKSPACE_MISMATCH" && (
+            <p role="alert" className="auth-error mb-4">This Google account does not have access to the selected workspace. Select the correct role and try again.</p>
+          )}
+          {query.reason === "oauth" && query.error !== "WORKSPACE_MISMATCH" && (
             <p role="alert" className="auth-error mb-4">Google sign-in did not complete. Try again or sign in with email.</p>
           )}
           <LoginForm next={next} google={googleEnabled()} />

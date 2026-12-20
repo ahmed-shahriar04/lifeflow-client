@@ -42,6 +42,6 @@ export function safeReturnTo(value) {
 }
 
 export function hasProfile(user) {
-  return Boolean(user && isAvatarUrl(user.image, true) && bloodGroups.includes(user.bloodGroup) &&
+  return Boolean(user && (user.demo === true || isAvatarUrl(user.image, true)) && bloodGroups.includes(user.bloodGroup) &&
     locationId.safeParse(user.district).success && locationId.safeParse(user.upazila).success);
 }
