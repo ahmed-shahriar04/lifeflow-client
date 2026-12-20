@@ -2,6 +2,7 @@ import UserAvatar from "@/components/auth/UserAvatar";
 import { VolunteerPromotion, VolunteerStatistics } from "@/components/dashboard/volunteers/VolunteerOverview";
 import DonorOverview from "@/components/dashboard/DonorOverview";
 import StaffOverview from "@/components/dashboard/StaffOverview";
+import { hasFundingPreview } from "@/lib/funding-preview";
 import { requireSession } from "@/lib/auth-session";
 
 export const instant = false;
@@ -28,7 +29,7 @@ export default async function DashboardPage({ searchParams }) {
           <VolunteerPromotion />
           <DonorOverview />
         </>
-      ) : <StaffOverview user={{ name: user.name, email: user.email, image: user.image, role: user.role }} />}
+      ) : <StaffOverview fundingPreview={hasFundingPreview()} user={{ name: user.name, email: user.email, image: user.image, role: user.role }} />}
       {user.role === "admin" && <VolunteerStatistics />}
     </div>
   );

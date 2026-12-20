@@ -52,12 +52,12 @@ function RecentRequests() {
   </section>;
 }
 
-export default function StaffOverview({ user }) {
+export default function StaffOverview({ user, fundingPreview }) {
   const [period, setPeriod] = useState("day");
   const { data, loading, error, refresh } = useDonationData("/dashboard/statistics?period=" + period, authenticatedRequest);
   const metrics = data && [
     ["Total Donors", data.totalDonors, faUsers],
-    ["Total verified funding", data.fundingAvailable
+    ["Total verified funding", fundingPreview && data.fundingAvailable
       ? (data.fundingTotals.length ? data.fundingTotals.map(({ amountMinor, currency }) => formatFunding(amountMinor, currency)).join(" · ") : formatFunding(0))
       : "Unavailable", faHandHoldingHeart],
     ["Total Blood Donation Requests", data.totalRequests, faDroplet],
@@ -97,7 +97,7 @@ export default function StaffOverview({ user }) {
               <span className="public-icon mb-3"><FontAwesomeIcon icon={icon} /></span>
               <dt className="text-sm text-secondary">{label}</dt>
               <dd className={"mt-1 font-heading font-extrabold " + (typeof value === "number" ? "text-2xl" : "text-sm")}>{value}</dd>
-              {label === "Total verified funding" && <p className="mt-1 text-xs text-secondary">{!data.fundingAvailable ? "Verified funding is temporarily unavailable." : data.fundingTotals.length ? "Verified test payments, before refunds" : "No verified payments recorded."}</p>}
+              {label === "Total verified funding" && <p className="mt-1 text-xs text-secondary">{!fundingPreview ? "Online contributions are currently unavailable." : !data.fundingAvailable ? "Verified funding is temporarily unavailable." : data.fundingTotals.length ? "Verified test payments, before refunds" : "No verified payments recorded."}</p>}
             </div>
           ))}
         </dl>

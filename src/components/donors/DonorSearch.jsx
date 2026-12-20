@@ -11,21 +11,6 @@ import DonorCard from "./DonorCard";
 import Button from "@/components/ui/Button";
 
 const pageSize = 9;
-const sampleDonorCount = 45;
-const sampleLocations = [["Dhaka", "Dhanmondi"], ["Chattogram", "Pahartali"], ["Sylhet", "Sylhet Sadar"]];
-
-function samplePage(page = 1) {
-  const start = (page - 1) * pageSize;
-  const donors = Array.from({ length: Math.min(pageSize, sampleDonorCount - start) }, (_, offset) => {
-    const index = start + offset;
-    const [district, upazila] = sampleLocations[index % sampleLocations.length];
-    return { name: "Sample donor " + (index + 1), bloodGroup: bloodGroups[index % bloodGroups.length], district, upazila };
-  });
-  return {
-    sample: true, page,
-    result: { donors, pagination: { total: sampleDonorCount, totalPages: Math.ceil(sampleDonorCount / pageSize) } },
-  };
-}
 
 export default function DonorSearch() {
   const controller = useRef(null);
@@ -89,17 +74,9 @@ export default function DonorSearch() {
     setFormVersion((value) => value + 1);
   }
 
-  function viewSamplePage(page) {
-    controller.current?.abort();
-    controller.current = null;
-    setFormError("");
-    setSearch(samplePage(page));
-  }
-
   const result = search?.result;
   const page = search?.page ?? 1;
-  const sample = search?.sample === true;
-  const goToPage = (next) => sample ? viewSamplePage(next) : run(search.filters, next);
+  const goToPage = (next) => run(search.filters, next);
 
   return (
     <>
@@ -115,9 +92,6 @@ export default function DonorSearch() {
             <button type="submit" className="landing-link" disabled={Boolean(search?.loading)}>
               Search Donors <span aria-hidden="true"><FontAwesomeIcon icon={faMagnifyingGlass} /></span>
             </button>
-            {process.env.NODE_ENV === "development" && (
-              <Button variant="outline" onClick={() => viewSamplePage(1)}>Show sample donors</Button>
-            )}
           </div>
         </ScrollReveal>
 
@@ -151,11 +125,9 @@ export default function DonorSearch() {
               <div>
                 <h3>Search results</h3>
                 <p role="status">
-                  {result.pagination.total} {sample ? "sample donors" : result.pagination.total === 1 ? "matching donor" : "matching donors"}
+                  {result.pagination.total} {result.pagination.total === 1 ? "matching donor" : "matching donors"}
                 </p>
-                {sample ? <p>Sample data for local testing</p> : (
-                  <p>{search.filters.bloodGroup} · {search.filters.district} · {search.filters.upazila}</p>
-                )}
+                <p>{search.filters.bloodGroup} · {search.filters.district} · {search.filters.upazila}</p>
               </div>
               {result.donors.length > 0 && (
                 <button type="button" className="landing-link" onClick={() => window.print()}>
@@ -166,7 +138,7 @@ export default function DonorSearch() {
 
             {result.donors.length ? (
               <ul className="donor-results-grid">
-                {result.donors.map((donor, index) => <DonorCard key={index} donor={donor} sample={sample} delay={(index % 3) * 50} />)}
+                {result.donors.map((donor, index) => <DonorCard key={index} donor={donor} delay={(index % 3) * 50} />)}
               </ul>
             ) : (
               <div className="donor-search-state">
@@ -182,7 +154,7 @@ export default function DonorSearch() {
                   onClick={() => goToPage(page + 1)}>Next</Button>
               </nav>
             )}
-            {!sample && result.donors.length > 0 &&
+            {result.donors.length > 0 &&
               <p className="text-sm text-secondary">Registered donors may be unavailable. A donation center determines eligibility.</p>}
           </>}
         </section>
@@ -191,10 +163,10 @@ export default function DonorSearch() {
       {result?.donors.length > 0 && (
         <article id="donor-search-print" className="hidden">
           <p className="text-lg font-bold">LifeFlow</p>
-          <h1 className="mt-2 text-2xl font-extrabold">{sample ? "Sample Donor List" : "Donor Search Results"}</h1>
-          {!sample && <p className="mt-3">{search.filters.bloodGroup} · {search.filters.district} · {search.filters.upazila}</p>}
-          {!sample && <p>Searched on {new Intl.DateTimeFormat("en-GB", { dateStyle: "long" }).format(search.searchedAt)}</p>}
-          <p>{result.pagination.total} {sample ? "sample donors" : "matching donors"} · Exported page {page} of {Math.max(page, result.pagination.totalPages)} ({result.donors.length} on this page)</p>
+          <h1 className="mt-2 text-2xl font-extrabold">Donor Search Results</h1>
+          <p className="mt-3">{search.filters.bloodGroup} · {search.filters.district} · {search.filters.upazila}</p>
+          <p>Searched on {new Intl.DateTimeFormat("en-GB", { dateStyle: "long" }).format(search.searchedAt)}</p>
+          <p>{result.pagination.total} matching donors · Exported page {page} of {Math.max(page, result.pagination.totalPages)} ({result.donors.length} on this page)</p>
           <table className="mt-5 w-full text-left">
             <thead><tr><th scope="col">Name</th><th scope="col">Blood group</th><th scope="col">District</th><th scope="col">Upazila</th></tr></thead>
             <tbody>{result.donors.map((donor, index) => (

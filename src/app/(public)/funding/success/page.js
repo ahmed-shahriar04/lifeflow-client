@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { redirect } from "next/navigation";
+import { hasFundingPreview } from "@/lib/funding-preview";
 import { requireSession } from "@/lib/auth-session";
 import PaymentResult from "@/components/funding/PaymentResult";
 
@@ -6,6 +8,7 @@ export const metadata = { title: "Funding payment status", robots: { index: fals
 export const instant = false;
 
 export default async function FundingSuccessPage({ searchParams }) {
+  if (!hasFundingPreview()) redirect("/funding");
   const supplied = (await searchParams).session_id;
   const sessionId = typeof supplied === "string" && supplied.length <= 255 && /^cs_test_[a-zA-Z0-9]+$/.test(supplied) ? supplied : null;
   await requireSession("/funding/success" + (sessionId ? "?session_id=" + encodeURIComponent(sessionId) : ""));
