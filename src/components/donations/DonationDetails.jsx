@@ -1,5 +1,6 @@
 "use client";
 
+import { useId } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { formatDonationDate } from "@/lib/donation-display";
@@ -10,18 +11,22 @@ import StatusBadge from "@/components/ui/StatusBadge";
 import Button from "@/components/ui/Button";
 import DonationDialog from "./DonationDialog";
 
-export default function DonationDetails({ id, user, saved }) {
+export default function DonationDetails({ id, user, saved, inModal = false, onConfirmed }) {
   const router = useRouter();
-  const { data, error, loading, refresh } = useDonationData("/" + id);
+  const inputId = useId();
+  const Heading = inModal ? "h3" : "h1";
+  const { data, error, status, loading, refresh } = useDonationData("/" + id);
 
   if (loading) return <LoadingSpinner label="Loading request" />;
   if (error) return (
     <div className="space-y-3">
-      <h1 className="public-heading">Donation request</h1>
+      {!inModal && <h1 className="public-heading">Donation request</h1>}
       <p role="alert" className="auth-error">{error}</p>
       <div className="flex flex-wrap gap-2">
-        <Button variant="outline" onClick={refresh}>Try again</Button>
-        <Link className="btn btn-ghost" href="/blood-donation-requests">Browse requests</Link>
+        {status === 401
+          ? <Link className="btn btn-primary" href="/login?next=%2Fblood-donation-requests">Sign in</Link>
+          : <Button variant="outline" onClick={refresh}>Try again</Button>}
+        {!inModal && <Link className="btn btn-ghost" href="/blood-donation-requests">Browse requests</Link>}
       </div>
     </div>
   );
@@ -44,9 +49,9 @@ export default function DonationDetails({ id, user, saved }) {
       {saved && <p role="status" className="mb-4 rounded-box border border-base-300 bg-base-200 p-3">
         {saved === "created" ? "Donation request created." : "Donation request updated."}
       </p>}
-      <article className="wrap-anywhere rounded-box border border-base-300 bg-base-200 p-5 sm:p-8">
+      <article className={inModal ? "wrap-anywhere" : "wrap-anywhere rounded-box border border-base-300 bg-base-200 p-5 sm:p-8"}>
         <div className="flex flex-wrap items-start justify-between gap-3">
-          <h1 className="min-w-0 text-3xl font-extrabold tracking-tight">{data.recipientName}</h1>
+          <Heading className="min-w-0 text-2xl font-extrabold tracking-tight sm:text-3xl">{data.recipientName}</Heading>
           <span aria-live="polite"><StatusBadge status={data.status} /></span>
         </div>
         {data.demo && <p className="mt-4 font-semibold text-secondary">Sample request · Fictional scenario for evaluation. Do not contact the hospital.</p>}
@@ -62,22 +67,23 @@ export default function DonationDetails({ id, user, saved }) {
           <h2 className="text-lg font-bold">Request message</h2>
           <p className="mt-2 whitespace-pre-wrap leading-relaxed text-secondary">{data.requestMessage}</p>
         </section>
-        {data.actions.confirm && (
+        {data.actions.confirm && user && (
           <div className="mt-6">
             <DonationDialog
               trigger="Donate" title="Confirm your donation" confirm="Confirm donation" variant="primary"
               onConfirm={async () => {
                 await donationApi("/" + id + "/confirm", { method: "POST", updatedAt: data.updatedAt });
+                onConfirmed?.();
                 refresh();
                 router.refresh();
               }}>
               <div>
-                <label htmlFor="confirm-donor-name" className="auth-label">Donor name</label>
-                <input id="confirm-donor-name" className="input auth-control" readOnly value={user.name} />
+                <label htmlFor={inputId + "-name"} className="auth-label">Donor name</label>
+                <input id={inputId + "-name"} className="input auth-control" readOnly value={user.name} />
               </div>
               <div>
-                <label htmlFor="confirm-donor-email" className="auth-label">Donor email</label>
-                <input id="confirm-donor-email" className="input auth-control" readOnly value={user.email} />
+                <label htmlFor={inputId + "-email"} className="auth-label">Donor email</label>
+                <input id={inputId + "-email"} className="input auth-control" readOnly value={user.email} />
               </div>
             </DonationDialog>
           </div>

@@ -136,7 +136,7 @@ function ChatConversation() {
         className="chat-launcher chat-gradient fixed right-4 z-40 grid size-14 place-items-center rounded-[1.25rem] text-white shadow-lg sm:right-6">
         <FontAwesomeIcon icon={faCommentDots} className="size-5" aria-hidden="true" />
       </button>
-      <dialog ref={dialog} id="lifeflow-chat" aria-labelledby="chat-title" aria-describedby="chat-privacy chat-disclaimer"
+      <dialog ref={dialog} id="lifeflow-chat" aria-labelledby="chat-title"
         onClose={() => launcher.current?.focus()}
         className="chat-panel fixed inset-auto right-2 m-0 max-h-none w-[min(25rem,calc(100%-1rem))] max-w-none overflow-y-auto rounded-[1.5rem] border border-base-300 bg-base-200 text-base-content shadow-2xl backdrop:bg-slate-950/25 sm:right-6">
         <div className="flex h-full min-h-0 flex-col">
@@ -161,11 +161,6 @@ function ChatConversation() {
               </button>
             </div>
           </header>
-          <aside tabIndex={0} aria-label="Medical disclaimer and privacy"
-            className="max-h-[32%] shrink-0 space-y-1 overflow-y-auto overscroll-contain border-b border-base-300 bg-base-200 px-4 py-2 text-[0.6875rem] leading-relaxed text-secondary">
-            <p id="chat-disclaimer"><strong>General education only.</strong> Consult a healthcare professional or donation center for personal advice. Seek urgent local help in an emergency.</p>
-            <p id="chat-privacy">Google Gemini processes your messages. Avoid sharing passwords, API keys, personal identifiers, medical records, private contact details, or payment information.</p>
-          </aside>
           <div ref={transcript} role="log" aria-label="Conversation" aria-live="polite" tabIndex={0}
             className="chat-log min-h-10 flex-1 space-y-3 overflow-y-auto overscroll-contain bg-base-100 p-4 text-sm">
             {messages.length === 0 && !pending && (

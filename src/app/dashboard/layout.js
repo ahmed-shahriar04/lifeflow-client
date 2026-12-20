@@ -1,5 +1,4 @@
 import { landingFont } from "@/components/home/landing-font";
-import DashboardMotion from "@/components/dashboard/DashboardMotion";
 import "./dashboard.css";
 import { Suspense } from "react";
 import { getSession } from "@/lib/auth-session";
@@ -22,7 +21,7 @@ export default function DashboardLayout({ children }) {
       <Suspense fallback={<div className="dashboard-sidebar hidden border-r border-base-300 bg-base-200" />}><Sidebar /></Suspense>
       <main id="dashboard-content" tabIndex={-1} className="dashboard-main min-w-0 px-4 pt-6 pb-20 sm:px-6 lg:px-8">
         <div className="mx-auto w-full max-w-6xl">
-          <Suspense fallback={<LoadingSpinner label="Loading dashboard" />}><DashboardMotion>{children}</DashboardMotion></Suspense>
+          <Suspense fallback={<LoadingSpinner label="Loading dashboard" />}>{children}</Suspense>
         </div>
       </main>
     </div>

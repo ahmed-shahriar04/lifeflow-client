@@ -1,7 +1,7 @@
 import ScrollReveal from "@/components/ui/ScrollReveal";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faCalendarDay, faClock, faLocationDot } from "@fortawesome/free-solid-svg-icons";
-import LandingLink from "@/components/home/LandingLink";
+import RequestPreview from "./RequestPreview";
 import StatusBadge from "@/components/ui/StatusBadge";
 import { formatDonationDate } from "@/lib/donation-display";
 
@@ -29,9 +29,7 @@ export default function DirectoryRequestCard({ request, delay = 0 }) {
         </div>
       </dl>
       <div className="mt-auto pt-5">
-        <LandingLink href={"/blood-donation-requests/" + request.id} label={"View details for " + request.recipientName}>
-          View Details
-        </LandingLink>
+        <RequestPreview request={request} className="landing-link" arrow />
       </div>
     </ScrollReveal>
   );

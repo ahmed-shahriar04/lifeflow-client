@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import RequestPreview from "@/components/donations/RequestPreview";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faUsers, faHandHoldingHeart, faDroplet } from "@fortawesome/free-solid-svg-icons";
 import { donationApi } from "@/lib/donation-api";
@@ -43,7 +44,7 @@ function RecentRequests() {
     {data && !data.requests.length && <p className="text-secondary">No donation requests yet.</p>}
     <ul className="mt-3 divide-y divide-base-300">
       {data?.requests.map((request) => <li className="flex items-center gap-2 py-2" key={request.id}>
-        <Link className="link min-w-0 wrap-anywhere" href={"/blood-donation-requests/" + request.id}>{request.recipientName}</Link>
+        <RequestPreview request={request} className="link min-w-0 wrap-anywhere text-left" onConfirmed={refresh}>{request.recipientName}</RequestPreview>
         {request.demo && <small className="text-secondary">Sample</small>}
         <span className="ml-auto"><StatusBadge status={request.status} /></span>
       </li>)}

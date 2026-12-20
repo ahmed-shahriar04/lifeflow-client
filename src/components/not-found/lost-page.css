@@ -6,7 +6,7 @@
 .lost-label {
   display: inline-block;
   padding: .45rem .9rem;
-  border: 1px solid var(--landing-line);
+  border: 0; box-shadow: var(--surface-shadow);
   border-radius: 999px;
   background: var(--landing-paper);
   color: var(--landing-muted);
@@ -34,12 +34,12 @@
   gap: .5rem;
   min-height: 3.1rem;
   padding-inline: 1.25rem;
-  border: 1px solid var(--landing-line);
+  border: 0; box-shadow: var(--surface-shadow);
   border-radius: 999px;
   color: var(--landing-ink);
   font-weight: 650;
 }
-.lost-back:hover { border-color: var(--landing-green); color: var(--landing-green); }
+.lost-back:hover { border-color: transparent; color: var(--landing-link-color); }
 
 .lost-illustration { position: relative; max-width: 46rem; margin: .8rem auto 0; }
 .lost-speech {
@@ -52,7 +52,7 @@
   min-height: 2.8rem;
   margin: 0 auto;
   padding: .35rem .85rem;
-  border: 1px solid var(--landing-line);
+  border: 0; box-shadow: var(--surface-shadow);
   border-radius: 999px;
   color: var(--landing-ink);
   background: var(--landing-paper);
@@ -75,7 +75,7 @@
   font: 700 clamp(4.6rem, 16.2vw, 13rem)/.9 var(--font-landing-serif), Georgia, serif;
   letter-spacing: -.1em;
 }
-.lost-trail { position: absolute; inset: 0; width: 100%; height: 100%; color: var(--landing-green); opacity: .35; z-index: -1; }
+.lost-trail { position: absolute; inset: 0; width: 100%; height: 100%; color: var(--landing-link-color); opacity: .35; z-index: -1; }
 .lost-character { position: relative; display: grid; place-items: center; aspect-ratio: 1.09; }
 .lost-float { width: 80%; }
 .lost-mascot { display: block; width: 100%; cursor: pointer; border-radius: 48% 48% 42% 42%; }
@@ -97,7 +97,7 @@
 .lost-destinations { border-radius: 0 clamp(2.5rem, 8vw, 8rem) 0 0; background: var(--landing-paper); }
 .lost-kicker {
   margin-bottom: .6rem;
-  color: var(--landing-green);
+  color: var(--landing-link-color);
   font-size: .75rem;
   font-weight: 750;
   letter-spacing: .11em;
@@ -111,17 +111,17 @@
   gap: .7rem;
   min-width: 0;
   padding: 1.05rem;
-  border: 1px solid var(--landing-line);
+  border: 0; box-shadow: var(--surface-shadow);
   border-radius: 1.5rem 1.5rem 1.5rem 0;
-  background: var(--landing-mint);
+  background: var(--landing-wash);
   color: var(--landing-ink);
 }
 .lost-link strong, .lost-link small { display: block; }
 .lost-link small { margin-top: .2rem; color: var(--landing-muted); }
 .lost-link-icon, .lost-link-arrow { display: grid; place-items: center; width: 2rem; aspect-ratio: 1; border-radius: 50%; }
-.lost-link-icon { color: var(--landing-green); background: var(--landing-paper); }
-.lost-link-arrow { color: #102619; background: var(--landing-arrow); }
-.lost-link:hover { border-color: var(--landing-green); }
+.lost-link-icon { color: var(--landing-link-color); background: var(--landing-paper); }
+.lost-link-arrow { color: #142b52; background: var(--landing-arrow); }
+.lost-link:hover { border-color: transparent; }
 .lost-final { padding-bottom: clamp(2rem, 4vw, 4.5rem); }
 .lost-final .landing-final { justify-content: flex-start; padding-block: clamp(1.3rem, 3vw, 3rem); }
 .lost-final .landing-final > svg { flex-shrink: 0; font-size: clamp(1.8rem, 3.8vw, 3.1rem); }

@@ -86,10 +86,10 @@ export default function LostMascot() {
         <div className="lost-character">
           <span className="lost-shadow" ref={shadow} aria-hidden="true" />
           <svg className="lost-sparkles" ref={sparkle} viewBox="0 0 260 220" aria-hidden="true">
-            <path d="M25 55q1-10 10-12-9-1-10-11-2 10-11 11 9 2 11 12Z" fill="var(--landing-green)" />
+            <path d="M25 55q1-10 10-12-9-1-10-11-2 10-11 11 9 2 11 12Z" fill="var(--landing-link-color)" />
             <path d="M229 71q1-11 12-13-11-1-12-12-2 11-13 12 11 2 13 13Z" fill="#d92519" />
             <circle cx="34" cy="142" r="4" fill="#d92519" />
-            <circle cx="227" cy="141" r="4" fill="var(--landing-green)" />
+            <circle cx="227" cy="141" r="4" fill="var(--landing-link-color)" />
           </svg>
           <div ref={float} className="lost-float">
             <button ref={drop} type="button" className="lost-mascot" aria-label="Play with the little blood drop" data-mood={moods[mood].name}

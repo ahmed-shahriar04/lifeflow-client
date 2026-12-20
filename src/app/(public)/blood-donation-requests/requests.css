@@ -31,13 +31,13 @@
   gap: 1rem;
   padding-block: clamp(1.8rem, 3.25vw, 3.5rem);
 }
-.requests-impact p { margin-top: .65rem; color: #fff1ee; }
+.requests-impact p { margin-top: .65rem; color: #eff6ff; }
 .requests-impact > svg { flex-shrink: 0; font-size: clamp(2rem, 4.4vw, 4rem); }
 
 .requests-directory { display: grid; gap: clamp(1.25rem, 2.8vw, 2.5rem); scroll-margin-top: 1rem; }
 .requests-kicker {
   margin-bottom: .65rem;
-  color: var(--landing-green);
+  color: var(--landing-link-color);
   font-size: .75rem;
   font-weight: 750;
   letter-spacing: .115em;
@@ -50,7 +50,7 @@
   gap: .85rem;
   padding: clamp(1rem, 2vw, 1.7rem);
   border-radius: 1.75rem 1.75rem 1.75rem 0;
-  background: var(--landing-mint);
+  background: var(--landing-wash);
 }
 .requests-filters .select { background-color: var(--landing-paper); color: var(--landing-ink); }
 
@@ -59,13 +59,13 @@
   display: flex;
   min-width: 0;
   flex-direction: column;
-  border: 1px solid var(--landing-line);
+  border: 0; box-shadow: var(--surface-shadow);
   border-radius: 1.75rem 1.75rem 1.75rem 0;
   padding: clamp(1rem, 2vw, 1.45rem);
   background: var(--landing-paper);
   transition: border-color 180ms;
 }
-.requests-card:hover, .requests-card:focus-within { border-color: var(--landing-green); }
+.requests-card:hover, .requests-card:focus-within { border-color: transparent; }
 .requests-card h3 {
   margin-block: 1rem .65rem;
   font-family: var(--font-landing-serif), Georgia, serif;
@@ -86,14 +86,14 @@
 
 .requests-card-meta { display: grid; gap: .4rem; font-size: .9rem; color: var(--landing-muted); }
 .requests-card-meta dd { display: flex; align-items: baseline; gap: .45rem; }
-.requests-card-meta svg { width: 1rem; flex-shrink: 0; color: var(--landing-green); }
+.requests-card-meta svg { width: 1rem; flex-shrink: 0; color: var(--landing-link-color); }
 .requests-pagination { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: .75rem; }
 
 .requests-cta {
   align-items: center;
   border-radius: 0 clamp(2.5rem, 7vw, 6rem) 0 clamp(2.5rem, 7vw, 6rem);
   padding: clamp(1.3rem, 4vw, 4rem);
-  background: var(--landing-mint);
+  background: var(--landing-wash);
 }
 .requests-cta-photo { width: min(92%, 24rem); justify-self: center; aspect-ratio: 1.15; }
 

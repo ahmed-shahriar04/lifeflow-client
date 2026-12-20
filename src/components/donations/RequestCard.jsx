@@ -1,5 +1,5 @@
 import ScrollReveal from "@/components/ui/ScrollReveal";
-import Link from "next/link";
+import RequestPreview from "./RequestPreview";
 import StatusBadge from "@/components/ui/StatusBadge";
 import { formatDonationDate } from "@/lib/donation-display";
 
@@ -19,8 +19,7 @@ export default function RequestCard({ request, heading: Heading = "h3", revealDe
           {formatDonationDate(request.donationDate)} · {request.donationTime} Dhaka time
         </time>
       </p>
-      <Link className="btn btn-outline public-action mt-auto" href={"/blood-donation-requests/" + request.id}
-        aria-label={"View details for " + request.recipientName}>View Details</Link>
+      <RequestPreview request={request} className="btn btn-outline public-action mt-auto" />
     </ScrollReveal>
   );
 }

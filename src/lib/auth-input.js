@@ -36,7 +36,7 @@ export function safeReturnTo(value) {
 
   const url = URL.parse(value, "https://lifeflow.invalid");
   const protectedPath = url && (/^\/dashboard(?:\/|$)/.test(url.pathname) ||
-    /^\/funding(?:\/(?:success|cancel))?$/.test(url.pathname) || /^\/blood-donation-requests\/[^/]+$/.test(url.pathname));
+    /^\/funding(?:\/(?:success|cancel))?$/.test(url.pathname) || /^\/blood-donation-requests(?:\/[^/]+)?$/.test(url.pathname));
   if (url?.origin !== "https://lifeflow.invalid" || !protectedPath) return "/dashboard";
   return url.pathname + url.search;
 }
