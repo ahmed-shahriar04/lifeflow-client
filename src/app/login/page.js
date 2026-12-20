@@ -3,6 +3,7 @@ import AuthShell from "@/components/auth/AuthShell";
 import LoginForm from "@/components/auth/LoginForm";
 import LogoutButton from "@/components/auth/LogoutButton";
 import { googleEnabled } from "@/lib/auth";
+import { workspaceMismatch } from "@/lib/workspace-login";
 import { safeReturnTo } from "@/lib/auth-input";
 import { getSession } from "@/lib/auth-session";
 import { redirect } from "next/navigation";
@@ -30,11 +31,9 @@ export default async function LoginPage({ searchParams }) {
         </div>
       ) : (
         <>
-          {query.reason === "oauth" && query.error === "WORKSPACE_MISMATCH" && (
-            <p role="alert" className="auth-error mb-4">This Google account does not have access to the selected workspace. Select the correct role and try again.</p>
-          )}
-          {query.reason === "oauth" && query.error !== "WORKSPACE_MISMATCH" && (
-            <p role="alert" className="auth-error mb-4">Google sign-in did not complete. Try again or sign in with email.</p>
+          {query.reason === "oauth" && (
+            <p role="alert" className="auth-error mb-4">{workspaceMismatch(query.error) ||
+              "Google sign-in did not complete. Try again or sign in with email."}</p>
           )}
           <LoginForm next={next} google={googleEnabled()} />
         </>

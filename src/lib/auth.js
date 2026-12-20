@@ -128,7 +128,9 @@ export function getAuth() {
             const role = requestedWorkspace(callback);
             if (role && user.role !== role) {
               throw new APIError("FORBIDDEN", {
-                code: "WORKSPACE_MISMATCH", message: "This account does not have access to the selected workspace.",
+                code: user.role === "donor" && role === "volunteer" ? "VOLUNTEER_ACCESS_REQUIRED"
+                  : user.role === "volunteer" && role === "donor" ? "USE_VOLUNTEER_LOGIN" : "WORKSPACE_MISMATCH",
+                message: "This account does not have access to the selected workspace.",
               });
             }
             return true;

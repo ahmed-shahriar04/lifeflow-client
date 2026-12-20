@@ -12,6 +12,7 @@ import StatusBadge from "@/components/ui/StatusBadge";
 import DashboardLoading from "./DashboardLoading";
 import EmptyState from "@/components/ui/EmptyState";
 import DonationDialog from "@/components/donations/DonationDialog";
+import { applicationChange } from "./volunteers/applications";
 import UserAvatar from "@/components/auth/UserAvatar";
 
 function UserActions({ user, onChange }) {
@@ -58,6 +59,7 @@ export default function AdminUsers() {
   const { data, loading, error, refresh } = useDonationData("/users?" + query, authenticatedRequest);
 
   function changed(field, value) {
+    if (field === "role") window.dispatchEvent(new Event(applicationChange));
     setNotice(field === "role" ? "User role updated." : "User status updated.");
     if (field === "status" && status && status !== value && page > 1 && data.users.length === 1) setPage(page - 1);
     refresh();

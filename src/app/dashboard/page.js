@@ -1,4 +1,5 @@
 import UserAvatar from "@/components/auth/UserAvatar";
+import { VolunteerPromotion, VolunteerStatistics } from "@/components/dashboard/volunteers/VolunteerOverview";
 import DonorOverview from "@/components/dashboard/DonorOverview";
 import StaffOverview from "@/components/dashboard/StaffOverview";
 import { requireSession } from "@/lib/auth-session";
@@ -24,9 +25,11 @@ export default async function DashboardPage({ searchParams }) {
       {restricted && <p role="alert" className="auth-error">You do not have access to that dashboard page.</p>}
       {user.role === "donor" ? (
         <>
+          <VolunteerPromotion />
           <DonorOverview />
         </>
       ) : <StaffOverview user={{ name: user.name, email: user.email, image: user.image, role: user.role }} />}
+      {user.role === "admin" && <VolunteerStatistics />}
     </div>
   );
 }

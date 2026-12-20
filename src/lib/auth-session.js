@@ -10,7 +10,7 @@ export const getSession = cache(async () => {
   // Better Auth reads the clock while handling a session.
   await connection();
   const requestHeaders = await headers();
-  return getAuth().api.getSession({ headers: requestHeaders });
+  return getAuth().api.getSession({ headers: requestHeaders, query: { disableCookieCache: true } });
 });
 
 export async function requireSession(returnTo, roles = []) {

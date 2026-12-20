@@ -3,7 +3,7 @@
 import gsap from "gsap";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faCheck, faDroplet, faHandHoldingHeart } from "@fortawesome/free-solid-svg-icons";
-import { workspaceCallback } from "@/lib/workspace-login";
+import { workspaceCallback, workspaceMismatch } from "@/lib/workspace-login";
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { authClient } from "@/lib/auth-client";
@@ -58,10 +58,8 @@ export default function LoginForm({ next, google, admin = false }) {
       }
       const result = await authClient.signIn.email({ email: input.get("email"), password: input.get("password"), callbackURL: workspaceCallback(next, role) });
       if (result.error) {
-        if (result.error.code === "WORKSPACE_MISMATCH") {
-          throw new Error(admin ? "This account cannot access the admin workspace."
-            : "This account does not have access to the selected workspace. Select the correct role and try again.");
-        }
+        const mismatch = workspaceMismatch(result.error.code);
+        if (mismatch) throw new Error(admin ? "This account cannot access the admin workspace." : mismatch);
         const throttled = result.error.status === 429;
         throw new Error(throttled ? "Too many attempts. Wait a minute and try again."
           : "Unable to sign in. Check your email and password.");

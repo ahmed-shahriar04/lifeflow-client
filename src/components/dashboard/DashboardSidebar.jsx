@@ -2,9 +2,12 @@
 
 import { useEffect, useRef } from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faHouse, faUser, faList, faPlus, faMagnifyingGlass, faHandHoldingHeart, faBars, faXmark, faArrowUpRightFromSquare } from "@fortawesome/free-solid-svg-icons";
+import { authClient } from "@/lib/auth-client";
+import { applicationPath, managementPath } from "./volunteers/applications";
+import { useVolunteerStatistics } from "./volunteers/VolunteerOverview";
 import Logo from "@/components/brand/Logo";
 import LogoutButton from "@/components/auth/LogoutButton";
 import UserAvatar from "@/components/auth/UserAvatar";
@@ -12,7 +15,9 @@ import ThemeToggle from "@/components/ui/ThemeToggle";
 
 const overview = ["/dashboard", "Dashboard Overview", faHouse];
 const profile = ["/dashboard/profile", "My Profile", faUser];
+const volunteerPrograms = [managementPath, "Volunteer Applications", faHandHoldingHeart];
 const donor = [
+  [applicationPath, "Become a Volunteer", faHandHoldingHeart],
   ["/dashboard/my-donation-requests", "My Donation Requests", faList],
   ["/dashboard/create-donation-request", "Create Donation Request", faPlus],
   ["/search", "Search Donors", faMagnifyingGlass],
@@ -21,10 +26,10 @@ const management = ["/dashboard/all-blood-donation-request", "All Blood Donation
 const admin = ["/dashboard/all-users", "All Users", faUser];
 const funding = ["/funding", "Funding", faHandHoldingHeart];
 
-function SidebarContent({ user, onNavigate }) {
+function SidebarContent({ user, pending, onNavigate }) {
   const pathname = usePathname();
   const links = [overview, ...(user.role === "donor" ? donor : [
-    ...(user.role === "admin" ? [admin] : []), management,
+    ...(user.role === "admin" ? [admin, volunteerPrograms] : []), management,
   ]), profile, funding];
   return (
     <>
@@ -47,7 +52,8 @@ function SidebarContent({ user, onNavigate }) {
             (href === management[0] && pathname.startsWith("/dashboard/edit-donation-request/") && user.role === "admin");
           return <Link key={href} href={href} aria-current={current ? "page" : undefined} onClick={onNavigate}
             className="public-menu-link dashboard-nav-link gap-3">
-            <FontAwesomeIcon icon={icon} className="w-4 shrink-0" />{label}
+            <FontAwesomeIcon icon={icon} className="w-4 shrink-0" /><span>{label}</span>
+            {href === managementPath && pending > 0 && <span className="volunteer-nav-count" key={pending} aria-label={pending + " pending"}>{pending}</span>}
           </Link>;
         })}
       </nav>
@@ -66,6 +72,34 @@ export default function DashboardSidebar({ user }) {
   const open = useRef(null);
   const close = () => dialog.current?.close();
   const pathname = usePathname();
+  const router = useRouter();
+  const { data } = useVolunteerStatistics(user.role === "admin");
+  const pending = data?.pending ?? 0;
+
+  useEffect(() => {
+    if (user.role === "admin") return;
+    let active = true;
+    let checking = false;
+    async function synchronize() {
+      if (document.hidden || checking) return;
+      checking = true;
+      try {
+        const { data, error } = await authClient.getSession({ query: { disableCookieCache: true } });
+        if (active && !error && (data?.user.role !== user.role || data?.user.status !== "active")) router.refresh();
+      } catch {
+        // A failed refresh does not change the current workspace.
+      } finally {
+        checking = false;
+      }
+    }
+    const interval = window.setInterval(synchronize, 30_000);
+    window.addEventListener("focus", synchronize);
+    return () => {
+      active = false;
+      window.clearInterval(interval);
+      window.removeEventListener("focus", synchronize);
+    };
+  }, [router, user.role]);
 
   useEffect(() => {
     dialog.current?.close();
@@ -78,7 +112,7 @@ export default function DashboardSidebar({ user }) {
   return (
     <>
       <aside className="dashboard-sidebar dashboard-rail hidden p-4 xl:p-5">
-        <SidebarContent user={user} />
+        <SidebarContent user={user} pending={pending} />
       </aside>
       <div className="dashboard-drawer px-4 pt-4">
         <button ref={open} type="button" className="btn btn-outline min-h-11" aria-haspopup="dialog" aria-controls="dashboard-menu"
@@ -92,7 +126,7 @@ export default function DashboardSidebar({ user }) {
           }}>
           <button type="button" aria-label="Close dashboard menu" className="btn btn-ghost btn-square mb-3"
             onClick={close}><FontAwesomeIcon icon={faXmark} /></button>
-          <SidebarContent user={user} onNavigate={close} />
+          <SidebarContent user={user} pending={pending} onNavigate={close} />
         </dialog>
       </div>
     </>

@@ -212,3 +212,11 @@
   .workspace-option { transition: none; }
   .workspace-option:hover { translate: none; }
 }
+
+.auth-donor-note {
+  display: flex; align-items: start; gap: .6rem; margin-bottom: 1rem; padding: .75rem 1rem;
+  border-radius: 1rem 1rem 1rem .25rem; background: #e8f5ed; color: #203229; font-size: .85rem;
+}
+.auth-donor-note svg { margin-top: .2rem; color: #08743b; }
+[data-theme="dark"] .auth-donor-note { background: #263d31; color: #e5f7eb; }
+[data-theme="dark"] .auth-donor-note svg { color: #5edc91; }
