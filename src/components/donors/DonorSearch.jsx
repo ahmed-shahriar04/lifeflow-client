@@ -15,42 +15,27 @@ import ListSkeleton from "@/components/ui/ListSkeleton";
 const pageSize = 9;
 
 async function fetchDonors(query, { signal }) {
-  const params = new URLSearchParams(query);
-  const automatic = params.get("view") === "auto";
-  if (automatic) params.delete("view");
-  const options = { cache: "no-store", signal: AbortSignal.any([signal, AbortSignal.timeout(10_000)]) };
-  async function read() {
-    const response = await fetch(process.env.NEXT_PUBLIC_API_URL + "/api/donors/search?" + params, options);
-    if (response.status === 429) throw new Error("Too many searches. Wait a minute and try again.");
-    if (response.status === 400) throw new Error("Select a valid blood group, district, and upazila.");
-    if (!response.ok) throw new Error("Donor search is temporarily unavailable.");
-    return response.json();
-  }
-  let data = await read();
-  if (automatic && data.pagination.total === 0) {
-    params.set("view", "evaluation");
-    data = await read();
-  }
-  return { ...data, searchedAt: new Date(), evaluation: params.get("view") === "evaluation" };
+  const response = await fetch(process.env.NEXT_PUBLIC_API_URL + "/api/donors/search?" + query, {
+    cache: "no-store", signal: AbortSignal.any([signal, AbortSignal.timeout(10_000)]),
+  });
+  if (response.status === 429) throw new Error("Too many searches. Wait a minute and try again.");
+  if (response.status === 400) throw new Error("Select a valid blood group, district, and upazila.");
+  if (!response.ok) throw new Error("Donor search is temporarily unavailable.");
+  return { ...await response.json(), searchedAt: new Date() };
 }
 
 export default function DonorSearch() {
   const [formVersion, setFormVersion] = useState(0);
   const [{ filters, page }, setSearch] = useState({ filters: null, page: 1 });
   const [formError, setFormError] = useState("");
-  const [selectedView, setEvaluation] = useState(null);
   const query = new URLSearchParams({ page: String(page), limit: String(pageSize) });
-  if (selectedView === true) query.set("view", "evaluation");
-  if (selectedView === null && !filters && page === 1) query.set("view", "auto");
   if (filters) {
     query.set("bloodGroup", filters.bloodGroup);
     query.set("districtId", filters.districtId);
     query.set("upazilaId", filters.upazilaId);
   }
-  const { data, loading, error, refresh } = useDonationData(query.toString(), fetchDonors, { keepPreviousOnChange: true });
-  const evaluation = selectedView ?? data?.evaluation ?? false;
-  const result = data?.evaluation === evaluation ? data : undefined;
-  const summary = filters ? [filters.bloodGroup, filters.district, filters.upazila].join(" · ") : evaluation ? "Project evaluation donors" : "All available donors";
+  const { data: result, loading, error, refresh } = useDonationData(filters ? query.toString() : null, fetchDonors, { keepPreviousOnChange: true });
+  const summary = filters ? [filters.bloodGroup, filters.district, filters.upazila].join(" · ") : "";
 
   function submit(event) {
     event.preventDefault();
@@ -62,7 +47,6 @@ export default function DonorSearch() {
       return;
     }
     setFormError("");
-    setEvaluation(evaluation);
     setSearch({ filters: {
       bloodGroup: data.get("bloodGroup"), districtId: data.get("district"), upazilaId: data.get("upazila"),
       district: form.elements.district.selectedOptions[0].text,
@@ -79,28 +63,19 @@ export default function DonorSearch() {
   const displayedPage = result?.pagination.page ?? page;
 
   function goToPage(next) {
-    setEvaluation(evaluation);
     setSearch({ filters, page: next });
   }
 
   return (
     <>
       <div className="donor-search-screen">
-        <div className="mb-4 flex flex-wrap gap-3">
-          <Button variant="outline" aria-pressed={!evaluation} onClick={() => { setEvaluation(false); setSearch({ filters, page: 1 }); }}>Available donors</Button>
-          <Button variant="outline" aria-pressed={evaluation} onClick={() => { setEvaluation(true); setSearch({ filters, page: 1 }); }}>Project evaluation donors</Button>
-        </div>
-        {evaluation && <p className="auth-privacy mb-4">
-          {selectedView === null && "There are no available donors to show. "}
-          These fictional donor profiles are for project evaluation.
-        </p>}
         <ScrollReveal as="form" key={formVersion} onSubmit={submit} className="donor-search-form">
           <BloodGroupRadio />
           <LocationFields />
           {formError && <p className="auth-error" role="alert">{formError}</p>}
           <div className="donor-search-actions">
             <button type="button" className="btn btn-ghost rounded-full" onClick={reset}>
-              <FontAwesomeIcon icon={faRotateLeft} aria-hidden="true" /> Show All Donors
+              <FontAwesomeIcon icon={faRotateLeft} aria-hidden="true" /> Reset filters
             </button>
             <button type="submit" className="landing-link" disabled={loading}>
               Search Donors <span aria-hidden="true"><FontAwesomeIcon icon={faMagnifyingGlass} /></span>
@@ -120,13 +95,13 @@ export default function DonorSearch() {
           {result && <>
             <div className="donor-results-heading">
               <div>
-                <h3>{filters ? "Search results" : evaluation ? "Project evaluation donors" : "All available donors"}</h3>
+                <h3>Search results</h3>
                 <p role="status">
                   {result.pagination.total} {result.pagination.total === 1 ? "matching donor" : "matching donors"}
                 </p>
                 {filters && <p>{loading ? "Updating results…" : summary}</p>}
               </div>
-              {!evaluation && result.donors.length > 0 && (
+              {result.donors.length > 0 && (
                 <button type="button" className="landing-link" disabled={loading} onClick={() => window.print()}>
                   Save as PDF <span aria-hidden="true"><FontAwesomeIcon icon={faFileArrowDown} /></span>
                 </button>
@@ -151,13 +126,13 @@ export default function DonorSearch() {
                   onClick={() => goToPage(page + 1)}>Next</Button>
               </nav>
             )}
-            {result.donors.length > 0 && !evaluation &&
+            {result.donors.length > 0 &&
               <p className="text-sm text-secondary">Registered donors may be unavailable. A donation center determines eligibility.</p>}
           </>}
         </section>
       </div>
 
-      {!evaluation && !loading && result?.donors.length > 0 && (
+      {!loading && result?.donors.length > 0 && (
         <article id="donor-search-print" className="hidden">
           <p className="text-lg font-bold">LifeFlow</p>
           <h1 className="mt-2 text-2xl font-extrabold">Donor Search Results</h1>

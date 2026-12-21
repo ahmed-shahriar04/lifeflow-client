@@ -88,14 +88,7 @@ async function RequestResults({ searchParams }) {
   const date = candidate && Number.isFinite(candidate.getTime()) && candidate.toISOString().slice(0, 10) === query.date
     ? query.date : "";
   const filters = { bloodGroup, districtId, date, evaluation: query.view === "evaluation" };
-  let result = await getPendingDonations({ page, ...filters }).catch(() => null);
-  if (query.view === undefined && page === 1 && !bloodGroup && !districtId && !date && result?.pagination.total === 0) {
-    const preview = await getPendingDonations({ evaluation: true }).catch(() => null);
-    if (preview?.requests.length) {
-      result = preview;
-      filters.evaluation = true;
-    }
-  }
+  const result = await getPendingDonations({ page, ...filters }).catch(() => null);
   const { evaluation } = filters;
   const totalPages = Math.max(1, Math.min(10000, result?.pagination.totalPages ?? 1));
 
@@ -106,7 +99,6 @@ async function RequestResults({ searchParams }) {
         <Link className="btn btn-sm btn-outline" href={route + "?view=evaluation#requests"} aria-current={evaluation ? "page" : undefined}>Project evaluation requests</Link>
       </div>
       {evaluation && <p className="auth-privacy">
-        {query.view === undefined && "There are no active requests to show. "}
         These fictional listings are for project evaluation. Do not contact the hospitals shown.
       </p>}
       <RequestFilters key={evaluation + ":" + bloodGroup + ":" + districtId + ":" + date} filters={filters} districts={districts} total={result?.pagination.total} />

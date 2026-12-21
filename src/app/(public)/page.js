@@ -133,13 +133,13 @@ export default function Home() {
           <ScrollReveal>
             <h2>Contact us</h2>
             <p className="mt-3 max-w-sm leading-relaxed text-secondary">Send a question or share feedback about LifeFlow.</p>
-            {contactPhone && <div className="mt-6 flex items-center gap-3">
+            <div className="mt-6 flex items-center gap-3">
               <span className="public-icon"><FontAwesomeIcon icon={faPhone} /></span>
               <div>
                 <p className="text-sm font-bold">Contact number</p>
-                <a className="link text-sm text-secondary" href={"tel:" + contactPhone.replace(/[ ()-]/g, "")}>{contactPhone}</a>
+                {contactPhone ? <a className="link text-sm text-secondary" href={"tel:" + contactPhone.replace(/[ ()-]/g, "")}>{contactPhone}</a> : <span className="text-sm text-secondary" aria-label="Contact number unpublished">+880 1*** ******</span>}
               </div>
-            </div>}
+            </div>
           </ScrollReveal>
           <ScrollReveal revealDelay="50"><ContactForm /></ScrollReveal>
         </div>

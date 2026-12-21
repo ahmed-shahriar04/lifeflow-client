@@ -1,5 +1,5 @@
 import ScrollReveal from "@/components/ui/ScrollReveal";
-import RequestPreview from "./RequestPreview";
+import Link from "next/link";
 import StatusBadge from "@/components/ui/StatusBadge";
 import { formatDonationDate } from "@/lib/donation-display";
 
@@ -18,7 +18,7 @@ export default function RequestCard({ request, heading: Heading = "h3", revealDe
           {formatDonationDate(request.donationDate)} · {request.donationTime} Dhaka time
         </time>
       </p>
-      {!evaluation && <RequestPreview request={request} className="btn btn-outline public-action mt-auto" />}
+      {!evaluation && <Link href={"/blood-donation-requests/" + encodeURIComponent(request.id)} className="btn btn-outline public-action mt-auto">View Details</Link>}
     </ScrollReveal>
   );
 }

@@ -11,22 +11,21 @@ import StatusBadge from "@/components/ui/StatusBadge";
 import Button from "@/components/ui/Button";
 import DonationDialog from "./DonationDialog";
 
-export default function DonationDetails({ id, user, saved, inModal = false, onConfirmed }) {
+export default function DonationDetails({ id, user, saved }) {
   const router = useRouter();
   const inputId = useId();
-  const Heading = inModal ? "h3" : "h1";
   const { data, error, status, loading, refresh } = useDonationData("/" + id);
 
   if (loading) return <LoadingSpinner label="Loading request" />;
   if (error) return (
     <div className="space-y-3">
-      {!inModal && <h1 className="public-heading">Donation request</h1>}
+      <h1 className="public-heading">Donation request</h1>
       <p role="alert" className="auth-error">{error}</p>
       <div className="flex flex-wrap gap-2">
         {status === 401
           ? <Link className="btn btn-primary" href="/login?next=%2Fblood-donation-requests">Sign in</Link>
           : <Button variant="outline" onClick={refresh}>Try again</Button>}
-        {!inModal && <Link className="btn btn-ghost" href="/blood-donation-requests">Browse requests</Link>}
+        <Link className="btn btn-ghost" href="/blood-donation-requests">Browse requests</Link>
       </div>
     </div>
   );
@@ -49,9 +48,9 @@ export default function DonationDetails({ id, user, saved, inModal = false, onCo
       {saved && <p role="status" className="mb-4 rounded-box border border-base-300 bg-base-200 p-3">
         {saved === "created" ? "Donation request created." : "Donation request updated."}
       </p>}
-      <article className={inModal ? "wrap-anywhere" : "wrap-anywhere rounded-box border border-base-300 bg-base-200 p-5 sm:p-8"}>
+      <article className="wrap-anywhere rounded-box border border-base-300 bg-base-200 p-5 sm:p-8">
         <div className="flex flex-wrap items-start justify-between gap-3">
-          <Heading className="min-w-0 text-2xl font-extrabold tracking-tight sm:text-3xl">{data.recipientName}</Heading>
+          <h1 className="min-w-0 text-2xl font-extrabold tracking-tight sm:text-3xl">{data.recipientName}</h1>
           <span aria-live="polite"><StatusBadge status={data.status} /></span>
         </div>
         {data.demo && <p data-fixture-label className="mt-4 font-semibold text-secondary">Sample request · Fictional scenario for evaluation. Do not contact the hospital.</p>}
@@ -73,7 +72,6 @@ export default function DonationDetails({ id, user, saved, inModal = false, onCo
               trigger="Donate" title="Confirm your donation" confirm="Confirm donation" variant="primary"
               onConfirm={async () => {
                 await donationApi("/" + id + "/confirm", { method: "POST", updatedAt: data.updatedAt });
-                onConfirmed?.();
                 refresh();
                 router.refresh();
               }}>

@@ -1,6 +1,6 @@
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faCalendarDay, faClock, faLocationDot } from "@fortawesome/free-solid-svg-icons";
-import RequestPreview from "./RequestPreview";
+import LandingLink from "@/components/home/LandingLink";
 import StatusBadge from "@/components/ui/StatusBadge";
 import { formatDonationDate } from "@/lib/donation-display";
 
@@ -28,7 +28,7 @@ export default function DirectoryRequestCard({ request, delay = 0, evaluation = 
         </div>
       </dl>
       {!evaluation && <div className="mt-auto pt-5">
-        <RequestPreview request={request} className="landing-link" arrow />
+        <LandingLink href={"/blood-donation-requests/" + encodeURIComponent(request.id)}>View Details</LandingLink>
       </div>}
     </article>
   );

@@ -14,7 +14,7 @@ const sections = {
   "volunteer-applications": { title: "Volunteer Applications", roles: ["admin"] },
   profile: { title: "Profile", roles: [] },
   "my-donation-requests": { title: "My donation requests", roles: ["donor"] },
-  "create-donation-request": { title: "Create donation request", roles: ["donor"] },
+  "create-donation-request": { title: "Create donation request", roles: ["donor", "volunteer", "admin"] },
   "funding-history": { title: "Funding history", roles: ["admin", "volunteer"] },
   "all-users": { title: "All users", roles: ["admin"] },
   "all-blood-donation-request": { title: "All blood donation requests", roles: ["admin", "volunteer"] },

@@ -2,7 +2,6 @@
 
 import Link from "next/link";
 import { donationApi } from "@/lib/donation-api";
-import RequestPreview from "./RequestPreview";
 import DonationDialog from "./DonationDialog";
 
 export default function DonationActions({ row, onChange }) {
@@ -16,7 +15,7 @@ export default function DonationActions({ row, onChange }) {
 
   return (
     <div className="flex flex-wrap gap-2">
-      <RequestPreview request={row} onConfirmed={() => onChange("Donation confirmed.", "inprogress")}>View</RequestPreview>
+      <Link href={"/blood-donation-requests/" + encodeURIComponent(row.id)} className="btn btn-outline">View</Link>
       {actions.edit && <Link className="btn btn-outline" href={"/dashboard/edit-donation-request/" + row.id}>Edit</Link>}
       {actions.remove && (
         <DonationDialog trigger="Delete" title="Delete donation request?" confirm="Delete request"

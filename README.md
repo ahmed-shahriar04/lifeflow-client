@@ -16,7 +16,7 @@ LifeFlow connects people in Bangladesh with blood donors and helps requesters, d
 - Contribute with Stripe Checkout and see payment status and verified funding history. Staff can browse live and test history separately.
 - Ask LifeFlow AI general questions about blood donation, use the contact form, and switch between light and dark themes.
 
-The homepage and public directories distinguish real listings from read-only project evaluation records. When no real results are available on initial browse, the site can show labeled evaluation cards. Use **Available donors** or **Active requests** to view the real listings.
+Donor search starts with an empty results area. Select a blood group, district, and upazila and submit the form to load matching profiles. The request directory shows active requests by default. The homepage and the explicitly selected evaluation view distinguish fictional, read-only records from active requests.
 
 ## Stack
 
@@ -41,7 +41,7 @@ Open [LifeFlow locally](http://localhost:3000). Run `npm test`, `npm run lint`, 
 | `MONGODB_URI` | Server-side MongoDB connection string. |
 | `MONGODB_DB_NAME` | Use `lifeflow` and the same database name configured in Express. |
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | Google OAuth credentials. Leave blank when Google sign-in is disabled. |
-| `LIFEFLOW_CONTACT_PHONE` | Optional public contact number. |
+| `LIFEFLOW_CONTACT_PHONE` | Authorized public contact number. A masked placeholder appears while it is unset. |
 
 ## Vercel
 

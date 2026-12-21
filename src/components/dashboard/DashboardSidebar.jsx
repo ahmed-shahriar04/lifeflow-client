@@ -16,10 +16,11 @@ import ThemeToggle from "@/components/ui/ThemeToggle";
 const overview = ["/dashboard", "Dashboard Overview", faHouse];
 const profile = ["/dashboard/profile", "My Profile", faUser];
 const volunteerPrograms = [managementPath, "Volunteer Applications", faHandHoldingHeart];
+const createRequest = ["/dashboard/create-donation-request", "Create Donation Request", faPlus];
 const donor = [
   [applicationPath, "Become a Volunteer", faHandHoldingHeart],
   ["/dashboard/my-donation-requests", "My Donation Requests", faList],
-  ["/dashboard/create-donation-request", "Create Donation Request", faPlus],
+  createRequest,
   ["/search", "Search Donors", faMagnifyingGlass],
 ];
 const management = ["/dashboard/all-blood-donation-request", "All Blood Donation Requests", faList];
@@ -30,7 +31,7 @@ const funding = ["/funding", "Funding", faHandHoldingHeart];
 function SidebarContent({ user, pending, onNavigate }) {
   const pathname = usePathname();
   const links = [overview, ...(user.role === "donor" ? donor : [
-    ...(user.role === "admin" ? [admin, volunteerPrograms] : []), management,
+    ...(user.role === "admin" ? [admin, volunteerPrograms] : []), management, createRequest,
   ]), profile, user.role === "donor" ? funding : staffFunding];
   return (
     <>

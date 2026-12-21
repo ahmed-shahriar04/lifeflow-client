@@ -4,31 +4,47 @@ import DonationActions from "./DonationActions";
 
 export default function DonationRows({ requests, onChange, manage = false }) {
   return (
-    <ul className="dashboard-requests result-list" aria-label="Donation requests">
-      {requests.map((row, index) => (
-        <li key={row.id} className="dashboard-card dashboard-request" style={{ "--result-delay": (index % 3) * 45 + "ms" }}>
-          <header>
-            <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
-              <span className="dashboard-request-group" aria-label={"Blood group " + row.bloodGroup}>{row.bloodGroup}</span>
-              <StatusBadge status={row.status} />
-            </div>
-            <h3 className="wrap-anywhere">{row.recipientName}</h3>
-            {row.demo && <p data-fixture-label className="text-xs text-secondary">Sample request</p>}
-          </header>
-          <dl className="dashboard-request-meta">
-            <div><dt>Location</dt><dd>{row.district}, {row.upazila}</dd></div>
-            <div><dt>Date and Dhaka time</dt><dd>{formatDonationDate(row.donationDate)} · {row.donationTime}</dd></div>
-            {manage && <>
-              <div><dt>Requester</dt><dd>{row.requester?.name ?? "—"}
-                {row.requester?.email && <span className="block text-xs text-secondary">{row.requester.email}</span>}</dd></div>
-              <div><dt>Hospital</dt><dd>{row.hospitalName ?? "—"}</dd></div>
-            </>}
-            {row.donor && <div><dt>Donor</dt><dd>{row.donor.name}
-              <span className="block text-xs text-secondary">{row.donor.email}</span></dd></div>}
-          </dl>
-          <div className="dashboard-request-actions"><DonationActions row={row} onChange={onChange} /></div>
-        </li>
-      ))}
-    </ul>
+    <div className="dashboard-card dashboard-request-table overflow-x-auto rounded-box bg-base-200" tabIndex={0}
+      role="region" aria-label="Donation requests table">
+      <table className="table min-w-[53rem]">
+        <caption className="sr-only">Donation requests</caption>
+        <thead>
+          <tr>
+            <th scope="col">Recipient</th>
+            <th scope="col">District and upazila</th>
+            <th scope="col">Date and Dhaka time</th>
+            <th scope="col">Blood group</th>
+            <th scope="col">Status</th>
+            {manage && <><th scope="col">Requester</th><th scope="col">Hospital</th></>}
+            <th scope="col">Assigned donor</th>
+            <th scope="col">Actions</th>
+          </tr>
+        </thead>
+        <tbody className="result-list">
+          {requests.map((row, index) => (
+            <tr key={row.id} style={{ "--result-delay": (index % 3) * 45 + "ms" }}>
+              <th scope="row" className="wrap-anywhere">
+                {row.recipientName}
+                {row.demo && <span data-fixture-label className="block text-xs font-normal text-secondary">Evaluation request</span>}
+              </th>
+              <td>{[row.district, row.upazila].filter(Boolean).join(", ") || "—"}</td>
+              <td>{formatDonationDate(row.donationDate)} · {row.donationTime}</td>
+              <td><span className="dashboard-request-group">{row.bloodGroup}</span></td>
+              <td><StatusBadge status={row.status} /></td>
+              {manage && <>
+                <td>{row.requester?.name ?? "—"}
+                  {row.requester?.email && <span className="block break-all text-xs text-secondary">{row.requester.email}</span>}
+                </td>
+                <td>{row.hospitalName ?? "—"}</td>
+              </>}
+              <td>{row.donor?.name ?? "—"}
+                {row.donor?.email && <span className="block break-all text-xs text-secondary">{row.donor.email}</span>}
+              </td>
+              <td><DonationActions row={row} onChange={onChange} /></td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
   );
 }
