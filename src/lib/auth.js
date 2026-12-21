@@ -7,6 +7,7 @@ import { requestedWorkspace } from "./workspace-login";
 import { MongoClient } from "mongodb";
 import { z } from "zod";
 import { hasProfile, isAvatarUrl, profileSchema, registrationSchema, safeReturnTo } from "./auth-input";
+import { createAuthConnection } from "./auth-connection";
 
 const origin = z.string().refine((value) => {
   const url = URL.parse(value);
@@ -52,26 +53,33 @@ async function verifyLocation(profile, apiOrigin) {
   }
 }
 
-let instance;
-
-export function getAuth() {
-  if (instance) return instance;
+const connection = createAuthConnection(async () => {
   const parsed = environment.safeParse(process.env);
   if (!parsed.success) throw new Error("LifeFlow authentication environment is invalid.");
   const config = parsed.data;
 
-  const cache = globalThis;
-  const client = cache.lifeFlowMongoClient ?? new MongoClient(config.MONGODB_URI, {
+  const client = new MongoClient(config.MONGODB_URI, {
     serverSelectionTimeoutMS: 5_000,
     connectTimeoutMS: 5_000,
     maxPoolSize: 10,
   });
-  if (process.env.NODE_ENV !== "production") cache.lifeFlowMongoClient = client;
+  try {
+    await client.connect();
+    return createAuth(config, client);
+  } catch (error) {
+    await client.close().catch(() => {});
+    throw error;
+  }
+});
+
+export const { get: getAuth, discardClosed: discardClosedAuth } = connection;
+
+function createAuth(config, client) {
   const db = client.db(config.MONGODB_DB_NAME);
   const mongoOptions = new URLSearchParams(config.MONGODB_URI.split("?")[1]);
   const transaction = /^mongodb\+srv:/i.test(config.MONGODB_URI) || mongoOptions.has("replicaSet");
 
-  instance = betterAuth({
+  const auth = betterAuth({
     appName: "LifeFlow",
     baseURL: config.BETTER_AUTH_URL,
     secret: config.BETTER_AUTH_SECRET,
@@ -90,6 +98,7 @@ export function getAuth() {
     onAPIError: {
       errorURL: config.BETTER_AUTH_URL + "/login?reason=oauth",
       onError(error) {
+        discardClosedAuth(error, auth);
         if (error instanceof APIError && error.statusCode < 500) return;
         const cause = error?.cause ?? error;
         const category = typeof cause?.name === "string" && /^Mongo[A-Za-z]+Error$/.test(cause.name)
@@ -204,5 +213,5 @@ export function getAuth() {
     })],
   });
 
-  return instance;
+  return auth;
 }
