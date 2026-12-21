@@ -5,7 +5,6 @@ import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faCheck, faDroplet, faHandHoldingHeart } from "@fortawesome/free-solid-svg-icons";
 import { workspaceCallback, workspaceMismatch } from "@/lib/workspace-login";
 import { useEffect, useRef, useState } from "react";
-import { useRouter } from "next/navigation";
 import { authClient } from "@/lib/auth-client";
 import PasswordField from "./PasswordField";
 import { AuthPrimary, AuthPrivacy, beginGoogleSignIn, GoogleOption } from "./AuthActions";
@@ -25,7 +24,6 @@ export default function LoginForm({ next, google, admin = false, initialRole = "
       gsap.fromTo(element, { scale: 0.96 }, { scale: 1, duration: 0.45, ease: "back.out(2.4)", overwrite: "auto", clearProps: "scale" });
     }
   }
-  const router = useRouter();
   const busy = useRef(false);
   const [pending, setPending] = useState("");
   const [error, setError] = useState("");
@@ -66,8 +64,7 @@ export default function LoginForm({ next, google, admin = false, initialRole = "
       }
       navigating = true;
       setCompleted(true);
-      router.replace(next);
-      router.refresh();
+      window.location.replace(next);
     } catch (error) {
       setError(error instanceof TypeError ? "Unable to connect. Try again." : error.message);
     } finally {
