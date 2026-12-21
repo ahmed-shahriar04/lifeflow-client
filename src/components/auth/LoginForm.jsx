@@ -15,8 +15,8 @@ const workspaces = [
   ["volunteer", "Volunteer", "Support the community.", faHandHoldingHeart],
 ];
 
-export default function LoginForm({ next, google, admin = false }) {
-  const [role, setRole] = useState(admin ? "admin" : "donor");
+export default function LoginForm({ next, google, admin = false, initialRole = "donor" }) {
+  const [role, setRole] = useState(admin ? "admin" : initialRole);
 
   function selectRole(value, element) {
     setRole(value);

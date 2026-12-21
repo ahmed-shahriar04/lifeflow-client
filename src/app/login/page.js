@@ -15,6 +15,7 @@ export const instant = false;
 export default async function LoginPage({ searchParams }) {
   const query = await searchParams;
   const next = safeReturnTo(query.next);
+  const initialRole = query.workspace === "volunteer" ? "volunteer" : "donor";
   const session = await getSession();
   const blocked = session && (session.user.status !== "active" ||
     !["donor", "volunteer", "admin"].includes(session.user.role));
@@ -35,7 +36,7 @@ export default async function LoginPage({ searchParams }) {
             <p role="alert" className="auth-error mb-4">{workspaceMismatch(query.error) ||
               "Google sign-in did not complete. Try again or sign in with email."}</p>
           )}
-          <LoginForm next={next} google={googleEnabled()} />
+          <LoginForm key={initialRole} next={next} google={googleEnabled()} initialRole={initialRole} />
         </>
       )}
     </AuthShell>
