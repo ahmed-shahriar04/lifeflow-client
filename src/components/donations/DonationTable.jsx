@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import useDonationData from "@/hooks/useDonationData";
 import { statusOptions } from "@/lib/donation-display";
-import LoadingSpinner from "@/components/ui/LoadingSpinner";
+import ListSkeleton from "@/components/ui/ListSkeleton";
 import EmptyState from "@/components/ui/EmptyState";
 import Button from "@/components/ui/Button";
 
@@ -18,7 +18,7 @@ export default function DonationTable({ mode }) {
   const router = useRouter();
   const query = new URLSearchParams({ page: String(page), limit: "10" });
   if (status) query.set("status", status);
-  const { data, error, loading, refresh } = useDonationData("/" + mode + "?" + query);
+  const { data, error, loading, refresh } = useDonationData("/" + mode + "?" + query, undefined, { keepPreviousOnChange: true });
 
   function onChange(notice, nextStatus) {
     setMessage(notice);
@@ -42,24 +42,28 @@ export default function DonationTable({ mode }) {
         {mode === "mine" && <Link className="btn btn-primary" href="/dashboard/create-donation-request">Create Donation Request</Link>}
       </div>
       {message && <p role="status" className="rounded-box border border-base-300 bg-base-200 p-3">{message}</p>}
-      {loading && <LoadingSpinner label="Loading requests" />}
+      {loading && !data && <ListSkeleton className="dashboard-requests" label="Loading requests" />}
+      {loading && data && <p className="result-progress" role="status">Updating requests</p>}
       {error && <div role="alert" className="space-y-2"><p className="auth-error">{error}</p><Button variant="outline" onClick={refresh}>Retry</Button></div>}
       {data && (
-        <>
+        <div className="result-region space-y-4" data-updating={loading}>
           {data.requests.length === 0 ? (
             <EmptyState title="No matching requests" description="Requests that match this filter will appear here." />
           ) : (
-            <DonationRows requests={data.requests} onChange={onChange} manage={mode === "manage"} />
+            <div inert={loading}>
+              <DonationRows key={data.pagination.page + ":" + data.requests.map(({ id }) => id).join(",")}
+                requests={data.requests} onChange={onChange} manage={mode === "manage"} />
+            </div>
           )}
           {(page > 1 || data.pagination.totalPages > 1) && (
             <nav className="flex flex-wrap items-center gap-3" aria-label="Management pagination">
-              <Button variant="outline" disabled={page === 1} onClick={() => setPage((current) => current - 1)}>Previous</Button>
-              <span>Page {page} of {Math.max(1, data.pagination.totalPages)}</span>
-              <Button variant="outline" disabled={page >= Math.min(10000, data.pagination.totalPages)}
+              <Button variant="outline" disabled={loading || page === 1} onClick={() => setPage((current) => current - 1)}>Previous</Button>
+              <span>Page {data.pagination.page ?? page} of {Math.max(1, data.pagination.totalPages)}</span>
+              <Button variant="outline" disabled={loading || page >= Math.min(10000, data.pagination.totalPages)}
                 onClick={() => setPage((current) => current + 1)}>Next</Button>
             </nav>
           )}
-        </>
+        </div>
       )}
     </div>
   );

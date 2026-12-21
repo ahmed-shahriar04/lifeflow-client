@@ -13,6 +13,7 @@ import { statusOptions } from "@/lib/donation-display";
 import { formatFunding } from "@/lib/funding";
 import UserAvatar from "@/components/auth/UserAvatar";
 import Button from "@/components/ui/Button";
+import ListSkeleton from "@/components/ui/ListSkeleton";
 import DashboardLoading from "./DashboardLoading";
 
 const dateLabel = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", timeZone: "UTC" });
@@ -39,11 +40,11 @@ function RecentRequests() {
   const { data, loading, error, refresh } = useDonationData("/manage?limit=3", donationApi);
   return <section className="dashboard-card border border-base-300 bg-base-200 p-5">
     <h2 className="text-lg font-bold">Recent donation requests</h2>
-    {loading && <DashboardLoading label="Loading recent requests" />}
+    {loading && <ListSkeleton label="Loading recent requests" compact />}
     {error && <Button onClick={refresh} variant="outline">Retry requests</Button>}
     {data && !data.requests.length && <p className="text-secondary">No donation requests yet.</p>}
     <ul className="mt-3 divide-y divide-base-300">
-      {data?.requests.map((request) => <li className="flex items-center gap-2 py-2" key={request.id}>
+      {data?.requests.map((request, index) => <li className="result-row flex items-center gap-2 py-2" style={{ "--result-delay": index * 40 + "ms" }} key={request.id}>
         <RequestPreview request={request} className="link min-w-0 wrap-anywhere text-left" onConfirmed={refresh}>{request.recipientName}</RequestPreview>
         {request.demo && <small data-fixture-label className="text-secondary">Sample</small>}
         <span className="ml-auto"><StatusBadge status={request.status} /></span>
@@ -97,7 +98,7 @@ export default function StaffOverview({ user }) {
               <span className="public-icon mb-3"><FontAwesomeIcon icon={icon} /></span>
               <dt className="text-sm text-secondary">{label}</dt>
               <dd className={"mt-1 font-heading font-extrabold " + (typeof value === "number" ? "text-2xl" : "text-sm")}>{value}</dd>
-              {label === "Total verified funding" && <p className="mt-1 text-xs text-secondary">{!data.fundingAvailable ? "Verified funding is temporarily unavailable." : data.fundingTotals.length ? "Verified test payments, before refunds" : "No verified payments recorded."}</p>}
+              {label === "Total verified funding" && <p className="mt-1 text-xs text-secondary">{!data.fundingAvailable ? "Verified funding is temporarily unavailable." : data.fundingTotals.length ? "Verified Stripe payments, before refunds" : "No verified payments recorded."}</p>}
             </div>
           ))}
         </dl>

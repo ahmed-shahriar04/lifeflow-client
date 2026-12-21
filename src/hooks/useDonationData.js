@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { donationApi } from "@/lib/donation-api";
 
-export default function useDonationData(path, read = donationApi, { keepPrevious = false } = {}) {
+export default function useDonationData(path, read = donationApi, { keepPrevious = false, keepPreviousOnChange = false } = {}) {
   const [generation, setGeneration] = useState(0);
   const [result, setResult] = useState(null);
   const key = path + "|" + generation;
@@ -20,8 +20,8 @@ export default function useDonationData(path, read = donationApi, { keepPrevious
     return () => controller.abort();
   }, [key, path, read]);
 
-  return {
-    ...(result?.key === key ? result : { loading: path !== null, data: keepPrevious && result?.path === path ? result.data : undefined }),
-    refresh,
-  };
+  if (result?.key === key) return { ...result, refresh };
+  const loading = path !== null;
+  const retainData = loading && (keepPreviousOnChange || (keepPrevious && result?.path === path));
+  return { loading, data: retainData ? result?.data : undefined, refresh };
 }

@@ -50,7 +50,7 @@ export default function ContributionForm({ checkout, loading }) {
     try {
       if (attempt.current?.minor !== minor) attempt.current = { minor, id: crypto.randomUUID() };
       const result = await authenticatedRequest("/fundings/checkout", {
-        method: "POST", body: { requestId: attempt.current.id, amount },
+        method: "POST", body: { live: checkout.live === true, requestId: attempt.current.id, amount },
       });
       const destination = URL.parse(result?.url ?? "");
       if (destination?.origin !== "https://checkout.stripe.com" || destination.username || destination.password) {
@@ -70,7 +70,7 @@ export default function ContributionForm({ checkout, loading }) {
     <ScrollReveal as="form" className="funding-form" onSubmit={submit} aria-labelledby="funding-form-title">
       <span className="funding-form-icon"><FontAwesomeIcon icon={faHeart} aria-hidden="true" /></span>
       <h3 id="funding-form-title">Give Fund</h3>
-      <p className="funding-muted">Choose a test contribution amount in USD.</p>
+      <p className="funding-muted">{checkout?.live === true ? "Choose a contribution in USD. Live payments charge real money." : checkout?.live === false ? "Choose a test contribution in USD. No real money will be charged." : "Contribution amounts are in USD."}</p>
       <fieldset disabled={busy || !checkout} className="min-w-0">
         <legend className="auth-label">Contribution amount (USD)</legend>
         <div className="funding-amounts">
@@ -110,7 +110,7 @@ export default function ContributionForm({ checkout, loading }) {
       </button>
       {error && <p className="auth-error" role="alert">{error}</p>}
       {loading ? <LoadingSpinner label="Loading contribution options" /> : !checkout?.available && (
-        <p className="funding-muted text-sm" role="status">Stripe test checkout is currently unavailable.</p>
+        <p className="funding-muted text-sm" role="status">Stripe checkout is currently unavailable.</p>
       )}
       <p className="funding-stripe-note"><FontAwesomeIcon icon={faStripe} aria-label="Stripe" /><span>Test mode. No real money is charged.</span></p>
       <p className="funding-muted text-xs">Signed-in users can see your display name, amount, and date after payment is verified.</p>

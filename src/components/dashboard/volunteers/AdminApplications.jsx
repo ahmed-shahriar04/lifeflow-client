@@ -18,10 +18,17 @@ function ApplicationDetails({ application }) {
   return <>
     <Button variant="outline" onClick={() => dialog.current.showModal()}>View Application</Button>
     <dialog className="modal" ref={dialog} aria-labelledby={title}>
-      <div className="modal-box max-h-[calc(100dvh-2rem)] overflow-y-auto bg-base-200">
-        <h2 id={title} className="mb-4 text-xl font-bold">{application.applicant?.name ?? "Volunteer application"}</h2>
-        <ApplicationSummary application={application} />
-        <form method="dialog" className="modal-action"><Button type="submit" variant="outline">Close</Button></form>
+      <div className="modal-box application-modal">
+        <header className="application-modal-heading">
+          <UserAvatar image={application.applicant?.image} name={application.applicant?.name ?? "Volunteer"} size={48} />
+          <div className="min-w-0">
+            <h2 id={title}>Volunteer application</h2>
+            {application.applicant?.name && <p className="wrap-anywhere">{application.applicant.name}</p>}
+          </div>
+          <ApplicationStatus status={application.status} />
+        </header>
+        <div className="application-modal-body"><ApplicationSummary application={application} /></div>
+        <form method="dialog" className="application-modal-footer"><Button type="submit" variant="outline">Close</Button></form>
       </div>
     </dialog>
   </>;
@@ -81,7 +88,7 @@ export default function AdminApplications() {
             <th key={column} scope="col">{column}</th>)}</tr></thead>
           <tbody>{data.applications.map((application) => {
             const applicant = application.applicant;
-            const reviewable = applicant?.role === "donor" && application.status === "pending";
+            const reviewable = application.reviewable !== false && applicant?.role === "donor" && application.status === "pending";
             return <tr key={application.id}>
               <th scope="row"><div className="flex items-center gap-2">
                 <UserAvatar image={applicant?.image} name={applicant?.name} />

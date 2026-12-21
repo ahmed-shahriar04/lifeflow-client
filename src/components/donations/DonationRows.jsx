@@ -4,9 +4,9 @@ import DonationActions from "./DonationActions";
 
 export default function DonationRows({ requests, onChange, manage = false }) {
   return (
-    <ul className="dashboard-requests" aria-label="Donation requests">
-      {requests.map((row) => (
-        <li key={row.id} className="dashboard-card dashboard-request">
+    <ul className="dashboard-requests result-list" aria-label="Donation requests">
+      {requests.map((row, index) => (
+        <li key={row.id} className="dashboard-card dashboard-request" style={{ "--result-delay": (index % 3) * 45 + "ms" }}>
           <header>
             <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
               <span className="dashboard-request-group" aria-label={"Blood group " + row.bloodGroup}>{row.bloodGroup}</span>

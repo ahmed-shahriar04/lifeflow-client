@@ -5,6 +5,7 @@ import DonationForm from "@/components/donations/DonationForm";
 import DonationTable from "@/components/donations/DonationTable";
 import VolunteerApplication from "@/components/dashboard/volunteers/VolunteerApplication";
 import AdminApplications from "@/components/dashboard/volunteers/AdminApplications";
+import StaffFundingHistory from "@/components/funding/StaffFundingHistory";
 import AdminUsers from "@/components/dashboard/AdminUsers";
 
 const sections = {
@@ -14,6 +15,7 @@ const sections = {
   profile: { title: "Profile", roles: [] },
   "my-donation-requests": { title: "My donation requests", roles: ["donor"] },
   "create-donation-request": { title: "Create donation request", roles: ["donor"] },
+  "funding-history": { title: "Funding history", roles: ["admin", "volunteer"] },
   "all-users": { title: "All users", roles: ["admin"] },
   "all-blood-donation-request": { title: "All blood donation requests", roles: ["admin", "volunteer"] },
 };
@@ -32,6 +34,7 @@ export default async function DashboardSection({ params }) {
     "my-donation-requests": <DonationTable mode="mine" />,
     "create-donation-request": <DonationForm requester={{ name: user.name, email: user.email }} />,
     "all-blood-donation-request": <DonationTable mode="manage" />,
+    "funding-history": <StaffFundingHistory />,
     "all-users": <AdminUsers />,
   };
 

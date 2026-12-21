@@ -1,12 +1,13 @@
 import ScrollReveal from "@/components/ui/ScrollReveal";
 import Image from "next/image";
 import Link from "next/link";
+import Form from "next/form";
 import { Suspense } from "react";
 import LandingLink from "@/components/home/LandingLink";
 import { landingFont } from "@/components/home/landing-font";
 import DirectoryRequestCard from "@/components/donations/DirectoryRequestCard";
 import EmptyState from "@/components/ui/EmptyState";
-import LoadingSpinner from "@/components/ui/LoadingSpinner";
+import ListSkeleton from "@/components/ui/ListSkeleton";
 import { bloodGroups } from "@/lib/auth-input";
 import { getPendingDonations } from "@/lib/public-donations";
 import "../landing.css";
@@ -39,7 +40,7 @@ function pageLink(page, filters) {
 
 function RequestFilters({ filters, districts, total }) {
   return (
-    <ScrollReveal as="form" action={requestsAnchor} className="requests-filters">
+    <Form action={requestsAnchor} className="requests-filters">
       <div>
         <label htmlFor="requests-blood" className="auth-label">Blood group</label>
         <select id="requests-blood" name="bloodGroup" defaultValue={filters.bloodGroup} className="select auth-control">
@@ -67,7 +68,7 @@ function RequestFilters({ filters, districts, total }) {
       <p role="status" className="text-sm font-semibold text-secondary sm:col-span-2 lg:col-span-1">
         {total === undefined ? "Result count unavailable" : `${total} matching ${total === 1 ? "request" : "requests"}`}
       </p>
-    </ScrollReveal>
+    </Form>
   );
 }
 
@@ -93,7 +94,7 @@ async function RequestResults({ searchParams }) {
       <RequestFilters key={bloodGroup + ":" + districtId + ":" + date} filters={filters} districts={districts} total={result?.pagination.total} />
       {!result ? <p role="alert" className="auth-error">Requests could not be loaded. Apply filters to try again.</p>
         : result.requests.length ? (
-          <div className="requests-grid">
+          <div className="requests-grid result-list" key={page + ":" + bloodGroup + ":" + districtId + ":" + date}>
             {result.requests.map((request, index) => <DirectoryRequestCard request={request} key={request.id} delay={(index % 3) * 50} />)}
           </div>
         ) : (
@@ -103,9 +104,9 @@ async function RequestResults({ searchParams }) {
         )}
       {result && (page > 1 || totalPages > 1) && (
         <nav aria-label="Blood request pages" className="requests-pagination">
-          {page > 1 && <LandingLink href={pageLink(Math.min(page - 1, totalPages), filters)} direction="left">Previous</LandingLink>}
+          {page > 1 && <LandingLink href={pageLink(Math.min(page - 1, totalPages), filters)} direction="left" showProgress>Previous</LandingLink>}
           <span>Page {page} of {Math.max(page, totalPages)}</span>
-          {page < totalPages && <LandingLink href={pageLink(page + 1, filters)}>Next</LandingLink>}
+          {page < totalPages && <LandingLink href={pageLink(page + 1, filters)} showProgress>Next</LandingLink>}
         </nav>
       )}
     </>
@@ -120,7 +121,7 @@ export default function RequestsPage({ searchParams }) {
           <h1 id="requests-title">Blood donation requests</h1>
           <p className="landing-lede">Explore active requests from people in need.</p>
         </ScrollReveal>
-        <Suspense fallback={<LoadingSpinner label="Loading blood donation requests" />}>
+        <Suspense fallback={<ListSkeleton label="Loading blood donation requests" className="requests-grid" count={9} />}>
           <RequestResults searchParams={searchParams} />
         </Suspense>
       </section>

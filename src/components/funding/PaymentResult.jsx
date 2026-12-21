@@ -3,15 +3,14 @@
 import { useEffect, useState } from "react";
 import { authenticatedRequest } from "@/lib/auth-client";
 import { formatFunding } from "@/lib/funding";
-import Button from "@/components/ui/Button";
-import LoadingSpinner from "@/components/ui/LoadingSpinner";
+import PaymentStatusCard from "./PaymentStatusCard";
 
 const messages = {
   pending: "Your contribution is still being verified. It will appear in funding history after Stripe confirms it.",
-  paid: "Your test contribution was verified and added to the funding history.",
-  failed: "Stripe did not complete this test payment.",
+  paid: "Your contribution was verified and added to the funding history.",
+  failed: "Stripe did not complete this payment.",
   expired: "This Checkout Session expired before payment was verified.",
-  refunded: "This test contribution was refunded.",
+  refunded: "This contribution was refunded.",
 };
 
 export default function PaymentResult({ sessionId }) {
@@ -38,21 +37,20 @@ export default function PaymentResult({ sessionId }) {
     return () => { controller.abort(); clearTimeout(timer); };
   }, [sessionId, generation]);
 
-  if (!result) return <LoadingSpinner label="Checking your payment" />;
+  if (!result) {
+    return <PaymentStatusCard state="checking" description="Waiting for the latest payment status from LifeFlow." />;
+  }
+
   const status = result.data?.paymentStatus;
-  return (
-    <div className="mt-4 space-y-3">
-      {result.error ? <p role="alert" className="auth-error">{result.error}</p> : (
-        <div role="status">
-          <p className="font-semibold capitalize">{status}</p>
-          <p className="mt-1 text-sm text-secondary">{messages[status]}</p>
-          <p className="mt-1 text-sm font-semibold">{formatFunding(result.data.amountMinor, result.data.currency)}</p>
-        </div>
-      )}
-      {(result.error || status === "pending") && <Button variant="outline" onClick={() => {
-        setResult(null);
-        setGeneration((current) => current + 1);
-      }}>Check again</Button>}
-    </div>
-  );
+  function retry() {
+    setResult(null);
+    setGeneration((current) => current + 1);
+  }
+
+  return <PaymentStatusCard
+    state={status ?? "error"}
+    description={result.error ?? messages[status]}
+    amount={result.data ? formatFunding(result.data.amountMinor, result.data.currency) : null}
+    onRetry={result.error || status === "pending" ? retry : undefined}
+  />;
 }

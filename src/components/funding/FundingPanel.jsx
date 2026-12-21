@@ -21,7 +21,7 @@ const reasons = [
   ["Better Accessibility", "Support efforts to make donor connections easier.", faLink],
 ];
 
-function FundingStatistics({ statistics, loading }) {
+function FundingStatistics({ statistics, loading, live }) {
   const metrics = [
     ["Total Funds Raised", statistics && formatFunding(statistics.amountMinor, statistics.currency), faWallet],
     ["Contributions", statistics && numberFormat.format(statistics.contributions), faHandHoldingHeart],
@@ -44,23 +44,23 @@ function FundingStatistics({ statistics, loading }) {
           </ScrollReveal>
         ))}
       </dl>
-      <p className="mt-4 text-sm funding-muted">Gross verified USD test contributions, before refunds.</p>
+      <p className="mt-4 text-sm funding-muted">Gross verified USD {live === false ? "test " : ""}contributions, before refunds.</p>
     </section>
   );
 }
 
-function FundingHistory({ data, loading, error, page, changePage, refresh }) {
+export function FundingHistory({ data, loading, error, page, changePage, refresh, embedded = false }) {
   const total = data?.pagination.total;
   const lastPage = Math.min(10000, data?.pagination.totalPages ?? 0);
 
   return (
-    <section className="funding-soft-section" aria-labelledby="funding-history-title">
-      <div className="landing-container landing-section">
-        <ScrollReveal>
+    <section className={embedded ? "dashboard-card rounded-box bg-base-200 p-5" : "funding-soft-section"} aria-labelledby="funding-history-title">
+      <div className={embedded ? "min-w-0" : "landing-container landing-section"}>
+        {embedded ? <h2 id="funding-history-title" className="mb-4 text-lg font-bold">Verified contributions</h2> : <ScrollReveal>
           <p className="funding-kicker">Transparency Matters</p>
           <h2 id="funding-history-title">Every contribution counts.</h2>
           <p className="landing-lede">A record of successfully verified community contributions.</p>
-        </ScrollReveal>
+        </ScrollReveal>}
         <div className="funding-history">
           {loading ? (
             <div role="status" className="space-y-3 p-5">
@@ -75,7 +75,7 @@ function FundingHistory({ data, loading, error, page, changePage, refresh }) {
           ) : data?.contributions.length ? (
             <div role="region" tabIndex={0} aria-label="Scrollable funding history" className="overflow-x-auto">
               <table className="table funding-table min-w-[29rem]">
-                <caption className="sr-only">Verified Stripe test contributions</caption>
+                <caption className="sr-only">Verified Stripe contributions</caption>
                 <thead><tr><th scope="col">Contributor name</th><th scope="col">Contribution amount</th><th scope="col">Contribution date</th></tr></thead>
                 <tbody>{data.contributions.map((row, index) => (
                   <tr key={index}>
@@ -94,7 +94,7 @@ function FundingHistory({ data, loading, error, page, changePage, refresh }) {
           )}
         </div>
         {data && <div className="funding-history-footer">
-          <p className="funding-muted" role="status">{total} verified test {total === 1 ? "contribution" : "contributions"}</p>
+          <p className="funding-muted" role="status">{total} verified {(data.historyLive ?? data.checkout?.live) === false ? "test " : ""}{total === 1 ? "contribution" : "contributions"}</p>
           {(page > 1 || lastPage > 1) && (
             <nav aria-label="Funding history pages" className="flex flex-wrap items-center gap-2">
               <Button variant="outline" disabled={page <= 1} onClick={() => changePage(page - 1)}>Previous</Button>
@@ -117,7 +117,7 @@ function FundingFaq({ checkout }) {
     ["What is the minimum contribution?", minimum],
     ["When will my contribution appear?", "It appears after the backend receives and verifies successful payment confirmation. A pending payment is still being verified."],
     ["Can I donate blood instead?", "Yes. You can register as a donor and respond to blood donation requests, subject to applicable requirements."],
-    ["Will real money be charged?", "LifeFlow currently uses Stripe test mode. Test payments do not charge real money."],
+    ["Will real money be charged?", checkout?.live === true ? "Yes. A successful live payment charges the amount shown at Stripe Checkout." : checkout?.live === false ? "Stripe test payments do not charge real money." : "Payment mode is unavailable until checkout settings load."],
   ];
   return (
     <section className="landing-container landing-section landing-split" aria-labelledby="funding-faq-title">
@@ -142,7 +142,7 @@ export default function FundingPanel() {
 
   return (
     <>
-      <FundingStatistics statistics={data?.statistics} loading={loading} />
+      <FundingStatistics statistics={data?.statistics} loading={loading} live={data?.checkout?.live} />
 
       <section id="give-fund" className="funding-soft-section" aria-labelledby="give-fund-title">
         <div className="landing-container landing-section landing-split funding-contribution">

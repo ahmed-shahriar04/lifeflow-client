@@ -1,4 +1,3 @@
-import ScrollReveal from "@/components/ui/ScrollReveal";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faCalendarDay, faClock, faLocationDot } from "@fortawesome/free-solid-svg-icons";
 import RequestPreview from "./RequestPreview";
@@ -7,7 +6,7 @@ import { formatDonationDate } from "@/lib/donation-display";
 
 export default function DirectoryRequestCard({ request, delay = 0 }) {
   return (
-    <ScrollReveal as="article" className="requests-card" revealDelay={delay}>
+    <article className="requests-card" style={{ "--result-delay": delay + "ms" }}>
       <div className="flex items-center justify-between gap-3">
         <span className="requests-blood-mark" aria-label={"Blood group " + request.bloodGroup}>{request.bloodGroup}</span>
         <StatusBadge status={request.status} />
@@ -31,6 +30,6 @@ export default function DirectoryRequestCard({ request, delay = 0 }) {
       <div className="mt-auto pt-5">
         <RequestPreview request={request} className="landing-link" arrow />
       </div>
-    </ScrollReveal>
+    </article>
   );
 }

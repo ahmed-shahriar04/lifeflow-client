@@ -1,7 +1,7 @@
 import ScrollReveal from "@/components/ui/ScrollReveal";
 import { connection } from "next/server";
 import EmptyState from "@/components/ui/EmptyState";
-import LoadingSpinner from "@/components/ui/LoadingSpinner";
+import ListSkeleton from "@/components/ui/ListSkeleton";
 import SectionHeading from "@/components/ui/SectionHeading";
 import RequestCard from "@/components/donations/RequestCard";
 import { getPendingDonations } from "@/lib/public-donations";
@@ -19,7 +19,7 @@ export function UrgentRequestsContent({ requests, loading = false }) {
           <LandingLink href="/blood-donation-requests">View All Requests</LandingLink>
         </div>
         <div className="mt-7">
-          {loading ? <LoadingSpinner label="Loading urgent blood requests" /> : requests?.length ? (
+          {loading ? <ListSkeleton className="landing-request-list" label="Loading urgent blood requests" /> : requests?.length ? (
             <div className="landing-request-list">
               {requests.map((request, index) => <RequestCard key={request.id} request={request} revealDelay={index * 50} />)}
             </div>

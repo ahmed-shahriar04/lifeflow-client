@@ -22,7 +22,7 @@ export default function RootLayout({ children }) {
   const projectPreview = uri?.protocol === "mongodb:" && ["localhost", "127.0.0.1"].includes(uri.hostname)
     && /^lifeflow_demo(?:_[a-z0-9]+)*$/.test(process.env.MONGODB_DB_NAME ?? "");
   return (
-    <html lang="en" className={inter.variable + " " + jakarta.variable} suppressHydrationWarning>
+    <html lang="en" data-scroll-behavior="smooth" className={inter.variable + " " + jakarta.variable} suppressHydrationWarning>
       <body data-project-preview={projectPreview ? "true" : undefined}>
         <ThemeProvider>
           <AnimationProvider />

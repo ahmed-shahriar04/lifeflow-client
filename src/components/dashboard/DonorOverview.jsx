@@ -19,7 +19,7 @@ const barColors = { pending: "bg-warning", inprogress: "bg-info", done: "bg-succ
 
 export default function DonorOverview() {
   const router = useRouter();
-  const { data, loading, error, refresh } = useDonationData("/mine/statistics");
+  const { data, loading, error, refresh } = useDonationData("/mine/statistics", undefined, { keepPrevious: true });
   const [notice, setNotice] = useState("");
 
   return (
@@ -30,10 +30,11 @@ export default function DonorOverview() {
         <Link href="/search" className="btn btn-outline">Search Donors</Link>
       </div>
       {notice && <p role="status" className="rounded-box border border-base-300 bg-base-200 p-3">{notice}</p>}
-      {loading && <DashboardLoading label="Loading your requests" />}
+      {loading && !data && <DashboardLoading label="Loading your requests" />}
       {error && <div className="space-y-2">
         <p className="auth-error" role="alert">{error}</p><Button variant="outline" onClick={refresh}>Retry</Button>
       </div>}
+      {loading && data && <p className="result-progress" role="status">Updating your requests</p>}
       {data && <>
         <dl className="grid grid-cols-2 gap-3 xl:grid-cols-4">
           {stats.map(([label, key, icon]) => (

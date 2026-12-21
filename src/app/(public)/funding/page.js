@@ -30,7 +30,7 @@ export default async function FundingPage() {
             </div>
             <ScrollReveal className="funding-stripe-note" revealDelay="150">
               <FontAwesomeIcon icon={faShieldHalved} aria-hidden="true" />
-              <span>Payments powered by Stripe. <strong>Test mode. No real money is charged.</strong></span>
+              <span>Payments are processed by Stripe Checkout.</span>
             </ScrollReveal>
           </div>
           <ScrollReveal as="figure" className="landing-hero-photo funding-hero-photo" revealDelay="100">

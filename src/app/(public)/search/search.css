@@ -88,9 +88,6 @@
 }
 .donor-card-location { color: var(--landing-muted); font-size: .9rem; overflow-wrap: anywhere; }
 .donor-card-location svg { color: var(--landing-link-color); margin-inline-end: .25rem; }
-.donor-skeleton { gap: .75rem; }
-.donor-skeleton span { width: min(80%, 12rem); height: .75rem; border-radius: 1rem; background: var(--landing-wash); }
-.donor-skeleton span:first-child { width: 3rem; height: 3rem; border-radius: 50%; }
 .donor-results-pages { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .75rem; }
 .donor-results-pages .btn { border-radius: 999px; }
 

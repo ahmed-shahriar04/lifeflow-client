@@ -24,13 +24,14 @@ const donor = [
 ];
 const management = ["/dashboard/all-blood-donation-request", "All Blood Donation Requests", faList];
 const admin = ["/dashboard/all-users", "All Users", faUser];
+const staffFunding = ["/dashboard/funding-history", "Funding History", faHandHoldingHeart];
 const funding = ["/funding", "Funding", faHandHoldingHeart];
 
 function SidebarContent({ user, pending, onNavigate }) {
   const pathname = usePathname();
   const links = [overview, ...(user.role === "donor" ? donor : [
     ...(user.role === "admin" ? [admin, volunteerPrograms] : []), management,
-  ]), profile, funding];
+  ]), profile, user.role === "donor" ? funding : staffFunding];
   return (
     <>
       <div className="flex items-center justify-between gap-2">

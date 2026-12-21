@@ -10,6 +10,7 @@ import BloodGroupRadio from "@/components/ui/BloodGroupRadio";
 import LocationFields from "@/components/auth/LocationFields";
 import DonorCard from "./DonorCard";
 import Button from "@/components/ui/Button";
+import ListSkeleton from "@/components/ui/ListSkeleton";
 
 const pageSize = 9;
 
@@ -33,7 +34,7 @@ export default function DonorSearch() {
     query.set("districtId", filters.districtId);
     query.set("upazilaId", filters.upazilaId);
   }
-  const { data: result, loading, error, refresh } = useDonationData(query.toString(), fetchDonors);
+  const { data: result, loading, error, refresh } = useDonationData(query.toString(), fetchDonors, { keepPreviousOnChange: true });
   const summary = filters ? [filters.bloodGroup, filters.district, filters.upazila].join(" · ") : "All available donors";
 
   function submit(event) {
@@ -59,6 +60,8 @@ export default function DonorSearch() {
     setFormVersion((value) => value + 1);
   }
 
+  const displayedPage = result?.pagination.page ?? page;
+
   const goToPage = (next) => setSearch({ filters, page: next });
 
   return (
@@ -78,15 +81,9 @@ export default function DonorSearch() {
           </div>
         </ScrollReveal>
 
-        <section className="donor-results" aria-label="Donor search results">
-          {loading && (
-            <>
-              <p role="status" className="sr-only">Searching for donors</p>
-              <div className="donor-results-grid" aria-hidden="true">
-                {Array.from({ length: 3 }, (_, index) => <div className="donor-result-card donor-skeleton" key={index}><span /><span /><span /></div>)}
-              </div>
-            </>
-          )}
+        <section className="donor-results result-region" aria-label="Donor search results" data-updating={loading && Boolean(result)}>
+          {loading && !result && <ListSkeleton label="Searching for donors" className="donor-results-grid" count={pageSize} />}
+          {loading && result && <p className="result-progress" role="status">Updating donors</p>}
           {error && (
             <div className="donor-search-state">
               <p role="alert" className="auth-error">{error}</p>
@@ -100,17 +97,17 @@ export default function DonorSearch() {
                 <p role="status">
                   {result.pagination.total} {result.pagination.total === 1 ? "matching donor" : "matching donors"}
                 </p>
-                {filters && <p>{summary}</p>}
+                {filters && <p>{loading ? "Updating results…" : summary}</p>}
               </div>
               {result.donors.length > 0 && (
-                <button type="button" className="landing-link" onClick={() => window.print()}>
+                <button type="button" className="landing-link" disabled={loading} onClick={() => window.print()}>
                   Save as PDF <span aria-hidden="true"><FontAwesomeIcon icon={faFileArrowDown} /></span>
                 </button>
               )}
             </div>
 
             {result.donors.length ? (
-              <ul className="donor-results-grid">
+              <ul className="donor-results-grid result-list" key={result.searchedAt.getTime()}>
                 {result.donors.map((donor, index) => <DonorCard key={index} donor={donor} delay={(index % 3) * 50} />)}
               </ul>
             ) : (
@@ -121,9 +118,9 @@ export default function DonorSearch() {
             )}
             {(result.pagination.totalPages > 1 || page > 1) && (
               <nav aria-label="Donor results pages" className="donor-results-pages">
-                <Button variant="outline" disabled={page <= 1} onClick={() => goToPage(page - 1)}>Previous</Button>
-                <span>Page {page} of {Math.max(page, result.pagination.totalPages)}</span>
-                <Button variant="outline" disabled={page >= Math.min(10000, result.pagination.totalPages)}
+                <Button variant="outline" disabled={loading || page <= 1} onClick={() => goToPage(page - 1)}>Previous</Button>
+                <span>Page {displayedPage} of {Math.max(displayedPage, result.pagination.totalPages)}</span>
+                <Button variant="outline" disabled={loading || page >= Math.min(10000, result.pagination.totalPages)}
                   onClick={() => goToPage(page + 1)}>Next</Button>
               </nav>
             )}
@@ -133,7 +130,7 @@ export default function DonorSearch() {
         </section>
       </div>
 
-      {result?.donors.length > 0 && (
+      {!loading && result?.donors.length > 0 && (
         <article id="donor-search-print" className="hidden">
           <p className="text-lg font-bold">LifeFlow</p>
           <h1 className="mt-2 text-2xl font-extrabold">Donor Search Results</h1>
