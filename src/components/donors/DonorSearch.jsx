@@ -1,10 +1,11 @@
 "use client";
 
 import ScrollReveal from "@/components/ui/ScrollReveal";
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
+import useDonationData from "@/hooks/useDonationData";
 import Link from "next/link";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faDroplet, faFileArrowDown, faMagnifyingGlass, faRotateLeft } from "@fortawesome/free-solid-svg-icons";
+import { faFileArrowDown, faMagnifyingGlass, faRotateLeft } from "@fortawesome/free-solid-svg-icons";
 import BloodGroupRadio from "@/components/ui/BloodGroupRadio";
 import LocationFields from "@/components/auth/LocationFields";
 import DonorCard from "./DonorCard";
@@ -12,46 +13,32 @@ import Button from "@/components/ui/Button";
 
 const pageSize = 9;
 
+async function fetchDonors(query, { signal }) {
+  const response = await fetch(process.env.NEXT_PUBLIC_API_URL + "/api/donors/search?" + query, {
+    cache: "no-store", signal: AbortSignal.any([signal, AbortSignal.timeout(10_000)]),
+  });
+  if (response.status === 429) throw new Error("Too many searches. Wait a minute and try again.");
+  if (response.status === 400) throw new Error("Select a valid blood group, district, and upazila.");
+  if (!response.ok) throw new Error("Donor search is temporarily unavailable.");
+  return { ...await response.json(), searchedAt: new Date() };
+}
+
 export default function DonorSearch() {
-  const controller = useRef(null);
   const [formVersion, setFormVersion] = useState(0);
-  const [search, setSearch] = useState(null);
+  const [{ filters, page }, setSearch] = useState({ filters: null, page: 1 });
   const [formError, setFormError] = useState("");
-
-  useEffect(() => () => controller.current?.abort(), []);
-
-  async function run(filters, page) {
-    controller.current?.abort();
-    const request = new AbortController();
-    controller.current = request;
-    setSearch({ filters, page, loading: true });
-    const query = new URLSearchParams({
-      bloodGroup: filters.bloodGroup, districtId: filters.districtId, upazilaId: filters.upazilaId,
-      page: String(page), limit: String(pageSize),
-    });
-
-    try {
-      const response = await fetch(process.env.NEXT_PUBLIC_API_URL + "/api/donors/search?" + query, {
-        cache: "no-store", signal: AbortSignal.any([request.signal, AbortSignal.timeout(8000)]),
-      });
-      if (response.status === 429) throw new Error("Too many searches. Wait a minute and try again.");
-      if (response.status === 400) throw new Error("Select a valid blood group, district, and upazila.");
-      if (!response.ok) throw new Error("Donor search is temporarily unavailable.");
-      const result = await response.json();
-      if (controller.current === request && !request.signal.aborted) setSearch({ filters, page, result, searchedAt: new Date() });
-    } catch (problem) {
-      if (controller.current === request && !request.signal.aborted) {
-        setSearch({ filters, page, error: problem.name === "Error" && !(problem instanceof TypeError)
-          ? problem.message : "Donor search could not be completed. Try again." });
-      }
-    } finally {
-      if (controller.current === request) controller.current = null;
-    }
+  const query = new URLSearchParams({ page: String(page), limit: String(pageSize) });
+  if (filters) {
+    query.set("bloodGroup", filters.bloodGroup);
+    query.set("districtId", filters.districtId);
+    query.set("upazilaId", filters.upazilaId);
   }
+  const { data: result, loading, error, refresh } = useDonationData(query.toString(), fetchDonors);
+  const summary = filters ? [filters.bloodGroup, filters.district, filters.upazila].join(" · ") : "All available donors";
 
   function submit(event) {
     event.preventDefault();
-    if (controller.current) return;
+    if (loading) return;
     const form = event.currentTarget;
     const data = new FormData(form);
     if (!data.get("bloodGroup") || !data.get("district") || !data.get("upazila")) {
@@ -59,24 +46,20 @@ export default function DonorSearch() {
       return;
     }
     setFormError("");
-    run({
+    setSearch({ filters: {
       bloodGroup: data.get("bloodGroup"), districtId: data.get("district"), upazilaId: data.get("upazila"),
       district: form.elements.district.selectedOptions[0].text,
       upazila: form.elements.upazila.selectedOptions[0].text,
-    }, 1);
+    }, page: 1 });
   }
 
   function reset() {
-    controller.current?.abort();
-    controller.current = null;
-    setSearch(null);
+    setSearch({ filters: null, page: 1 });
     setFormError("");
     setFormVersion((value) => value + 1);
   }
 
-  const result = search?.result;
-  const page = search?.page ?? 1;
-  const goToPage = (next) => run(search.filters, next);
+  const goToPage = (next) => setSearch({ filters, page: next });
 
   return (
     <>
@@ -87,26 +70,16 @@ export default function DonorSearch() {
           {formError && <p className="auth-error" role="alert">{formError}</p>}
           <div className="donor-search-actions">
             <button type="button" className="btn btn-ghost rounded-full" onClick={reset}>
-              <FontAwesomeIcon icon={faRotateLeft} aria-hidden="true" /> Reset
+              <FontAwesomeIcon icon={faRotateLeft} aria-hidden="true" /> Show All Donors
             </button>
-            <button type="submit" className="landing-link" disabled={Boolean(search?.loading)}>
+            <button type="submit" className="landing-link" disabled={loading}>
               Search Donors <span aria-hidden="true"><FontAwesomeIcon icon={faMagnifyingGlass} /></span>
             </button>
           </div>
         </ScrollReveal>
 
         <section className="donor-results" aria-label="Donor search results">
-          {!search && (
-            <div className="donor-search-state">
-              <span className="donor-search-emblem" aria-hidden="true">
-                <FontAwesomeIcon icon={faMagnifyingGlass} />
-                <FontAwesomeIcon icon={faDroplet} />
-              </span>
-              <h3>Your search starts here.</h3>
-              <p>Choose a blood group and location to discover matching donors.</p>
-            </div>
-          )}
-          {search?.loading && (
+          {loading && (
             <>
               <p role="status" className="sr-only">Searching for donors</p>
               <div className="donor-results-grid" aria-hidden="true">
@@ -114,20 +87,20 @@ export default function DonorSearch() {
               </div>
             </>
           )}
-          {search?.error && (
+          {error && (
             <div className="donor-search-state">
-              <p role="alert" className="auth-error">{search.error}</p>
-              <Button variant="outline" onClick={() => run(search.filters, page)}>Retry</Button>
+              <p role="alert" className="auth-error">{error}</p>
+              <Button variant="outline" onClick={refresh}>Retry</Button>
             </div>
           )}
           {result && <>
             <div className="donor-results-heading">
               <div>
-                <h3>Search results</h3>
+                <h3>{filters ? "Search results" : "All available donors"}</h3>
                 <p role="status">
                   {result.pagination.total} {result.pagination.total === 1 ? "matching donor" : "matching donors"}
                 </p>
-                <p>{search.filters.bloodGroup} · {search.filters.district} · {search.filters.upazila}</p>
+                {filters && <p>{summary}</p>}
               </div>
               {result.donors.length > 0 && (
                 <button type="button" className="landing-link" onClick={() => window.print()}>
@@ -142,7 +115,7 @@ export default function DonorSearch() {
               </ul>
             ) : (
               <div className="donor-search-state">
-                <h3>No matching donors found.</h3>
+                <h3>{filters ? "No matching donors found." : "No donors are listed yet."}</h3>
                 <p>Try a different location or <Link href="/blood-donation-requests" className="link">explore blood donation requests</Link>.</p>
               </div>
             )}
@@ -164,8 +137,8 @@ export default function DonorSearch() {
         <article id="donor-search-print" className="hidden">
           <p className="text-lg font-bold">LifeFlow</p>
           <h1 className="mt-2 text-2xl font-extrabold">Donor Search Results</h1>
-          <p className="mt-3">{search.filters.bloodGroup} · {search.filters.district} · {search.filters.upazila}</p>
-          <p>Searched on {new Intl.DateTimeFormat("en-GB", { dateStyle: "long" }).format(search.searchedAt)}</p>
+          <p className="mt-3">{summary}</p>
+          <p>Searched on {new Intl.DateTimeFormat("en-GB", { dateStyle: "long" }).format(result.searchedAt)}</p>
           <p>{result.pagination.total} matching donors · Exported page {page} of {Math.max(page, result.pagination.totalPages)} ({result.donors.length} on this page)</p>
           <table className="mt-5 w-full text-left">
             <thead><tr><th scope="col">Name</th><th scope="col">Blood group</th><th scope="col">District</th><th scope="col">Upazila</th></tr></thead>

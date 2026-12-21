@@ -48,7 +48,7 @@ export default function SearchPage() {
         <ScrollReveal className="donor-search-screen donor-search-intro">
           <p className="donor-search-kicker">Find your match</p>
           <h2 id="find-donors-title">Search blood donors.</h2>
-          <p className="landing-lede">Select your required blood group and location.</p>
+          <p className="landing-lede">Browse available donors or filter by blood group and location.</p>
         </ScrollReveal>
         <DonorSearch />
       </section>
