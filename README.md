@@ -16,7 +16,7 @@ LifeFlow connects people in Bangladesh with blood donors and helps requesters, d
 - Contribute with Stripe Checkout and see payment status and verified funding history. Staff can browse live and test history separately.
 - Ask LifeFlow AI general questions about blood donation, use the contact form, and switch between light and dark themes.
 
-Donor search starts with an empty results area. Select a blood group, district, and upazila and submit the form to load matching profiles. The request directory shows active requests by default. The homepage and the explicitly selected evaluation view distinguish fictional, read-only records from active requests.
+Donor search starts with an empty results area. Select a blood group, district, and upazila and submit the form to load matching profiles. When no available donor matches, the app can show explicitly labeled evaluation profiles for that same selection. The request directory shows active requests by default. The homepage and the explicitly selected evaluation view distinguish fictional, read-only records from active requests.
 
 ## Stack
 

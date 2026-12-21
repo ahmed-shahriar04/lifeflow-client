@@ -15,13 +15,26 @@ import ListSkeleton from "@/components/ui/ListSkeleton";
 const pageSize = 9;
 
 async function fetchDonors(query, { signal }) {
-  const response = await fetch(process.env.NEXT_PUBLIC_API_URL + "/api/donors/search?" + query, {
+  const endpoint = process.env.NEXT_PUBLIC_API_URL + "/api/donors/search?";
+  const options = {
     cache: "no-store", signal: AbortSignal.any([signal, AbortSignal.timeout(10_000)]),
-  });
-  if (response.status === 429) throw new Error("Too many searches. Wait a minute and try again.");
-  if (response.status === 400) throw new Error("Select a valid blood group, district, and upazila.");
-  if (!response.ok) throw new Error("Donor search is temporarily unavailable.");
-  return { ...await response.json(), searchedAt: new Date() };
+  };
+  async function read(params) {
+    const response = await fetch(endpoint + params, options);
+    if (response.status === 429) throw new Error("Too many searches. Wait a minute and try again.");
+    if (response.status === 400) throw new Error("Select a valid blood group, district, and upazila.");
+    if (!response.ok) throw new Error("Donor search is temporarily unavailable.");
+    return response.json();
+  }
+
+  const actual = await read(query);
+  if (actual.pagination.total === 0) {
+    const params = new URLSearchParams(query);
+    params.set("view", "evaluation");
+    const preview = await read(params);
+    if (preview.pagination.total > 0) return { ...preview, evaluation: true, searchedAt: new Date() };
+  }
+  return { ...actual, searchedAt: new Date() };
 }
 
 export default function DonorSearch() {
@@ -95,11 +108,12 @@ export default function DonorSearch() {
           {result && <>
             <div className="donor-results-heading">
               <div>
-                <h3>Search results</h3>
+                <h3>{result.evaluation ? "Project evaluation results" : "Search results"}</h3>
                 <p role="status">
                   {result.pagination.total} {result.pagination.total === 1 ? "matching donor" : "matching donors"}
                 </p>
                 {filters && <p>{loading ? "Updating results…" : summary}</p>}
+                {result.evaluation && <p>No available donors match these filters. The profiles below are fictional and for project evaluation only.</p>}
               </div>
               {result.donors.length > 0 && (
                 <button type="button" className="landing-link" disabled={loading} onClick={() => window.print()}>
@@ -126,7 +140,7 @@ export default function DonorSearch() {
                   onClick={() => goToPage(page + 1)}>Next</Button>
               </nav>
             )}
-            {result.donors.length > 0 &&
+            {result.donors.length > 0 && !result.evaluation &&
               <p className="text-sm text-secondary">Registered donors may be unavailable. A donation center determines eligibility.</p>}
           </>}
         </section>
@@ -136,6 +150,7 @@ export default function DonorSearch() {
         <article id="donor-search-print" className="hidden">
           <p className="text-lg font-bold">LifeFlow</p>
           <h1 className="mt-2 text-2xl font-extrabold">Donor Search Results</h1>
+          {result.evaluation && <p className="mt-3 font-semibold">Fictional profiles for project evaluation</p>}
           <p className="mt-3">{summary}</p>
           <p>Searched on {new Intl.DateTimeFormat("en-GB", { dateStyle: "long" }).format(result.searchedAt)}</p>
           <p>{result.pagination.total} matching donors · Exported page {page} of {Math.max(page, result.pagination.totalPages)} ({result.donors.length} on this page)</p>
