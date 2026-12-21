@@ -35,12 +35,14 @@ function pageLink(page, filters) {
   if (filters.bloodGroup) query.set("bloodGroup", filters.bloodGroup);
   if (filters.districtId) query.set("districtId", filters.districtId);
   if (filters.date) query.set("date", filters.date);
+  if (filters.evaluation) query.set("view", "evaluation");
   return route + "?" + query + "#requests";
 }
 
 function RequestFilters({ filters, districts, total }) {
   return (
     <Form action={requestsAnchor} className="requests-filters">
+      {filters.evaluation && <input type="hidden" name="view" value="evaluation" />}
       <div>
         <label htmlFor="requests-blood" className="auth-label">Blood group</label>
         <select id="requests-blood" name="bloodGroup" defaultValue={filters.bloodGroup} className="select auth-control">
@@ -63,7 +65,7 @@ function RequestFilters({ filters, districts, total }) {
       </div>
       <div className="flex flex-wrap items-center gap-3">
         <button className="btn btn-primary rounded-full" type="submit">Apply filters</button>
-        <Link className="btn btn-ghost rounded-full" href={requestsAnchor}>Reset filters</Link>
+        <Link className="btn btn-ghost rounded-full" href={filters.evaluation ? route + "?view=evaluation#requests" : requestsAnchor}>Reset filters</Link>
       </div>
       <p role="status" className="text-sm font-semibold text-secondary sm:col-span-2 lg:col-span-1">
         {total === undefined ? "Result count unavailable" : `${total} matching ${total === 1 ? "request" : "requests"}`}
@@ -85,17 +87,23 @@ async function RequestResults({ searchParams }) {
     ? new Date(query.date) : null;
   const date = candidate && Number.isFinite(candidate.getTime()) && candidate.toISOString().slice(0, 10) === query.date
     ? query.date : "";
-  const filters = { bloodGroup, districtId, date };
+  const evaluation = query.view === "evaluation";
+  const filters = { bloodGroup, districtId, date, evaluation };
   const result = await getPendingDonations({ page, ...filters }).catch(() => null);
   const totalPages = Math.max(1, Math.min(10000, result?.pagination.totalPages ?? 1));
 
   return (
     <>
-      <RequestFilters key={bloodGroup + ":" + districtId + ":" + date} filters={filters} districts={districts} total={result?.pagination.total} />
+      <div className="flex flex-wrap items-center gap-3">
+        <Link className="btn btn-sm btn-outline" href={requestsAnchor} aria-current={!evaluation ? "page" : undefined}>Active requests</Link>
+        <Link className="btn btn-sm btn-outline" href={route + "?view=evaluation#requests"} aria-current={evaluation ? "page" : undefined}>Project evaluation requests</Link>
+      </div>
+      {evaluation && <p className="auth-privacy">These fictional listings are for project evaluation. Do not contact the hospitals shown.</p>}
+      <RequestFilters key={evaluation + ":" + bloodGroup + ":" + districtId + ":" + date} filters={filters} districts={districts} total={result?.pagination.total} />
       {!result ? <p role="alert" className="auth-error">Requests could not be loaded. Apply filters to try again.</p>
         : result.requests.length ? (
-          <div className="requests-grid result-list" key={page + ":" + bloodGroup + ":" + districtId + ":" + date}>
-            {result.requests.map((request, index) => <DirectoryRequestCard request={request} key={request.id} delay={(index % 3) * 50} />)}
+          <div className="requests-grid result-list" key={evaluation + ":" + page + ":" + bloodGroup + ":" + districtId + ":" + date}>
+            {result.requests.map((request, index) => <DirectoryRequestCard evaluation={evaluation} request={request} key={request.id} delay={(index % 3) * 50} />)}
           </div>
         ) : (
           <EmptyState

@@ -4,14 +4,14 @@ import RequestPreview from "./RequestPreview";
 import StatusBadge from "@/components/ui/StatusBadge";
 import { formatDonationDate } from "@/lib/donation-display";
 
-export default function DirectoryRequestCard({ request, delay = 0 }) {
+export default function DirectoryRequestCard({ request, delay = 0, evaluation = false }) {
   return (
     <article className="requests-card" style={{ "--result-delay": delay + "ms" }}>
       <div className="flex items-center justify-between gap-3">
         <span className="requests-blood-mark" aria-label={"Blood group " + request.bloodGroup}>{request.bloodGroup}</span>
         <StatusBadge status={request.status} />
       </div>
-      {request.demo && <p data-fixture-label className="mt-2 text-sm font-semibold text-secondary">Sample request · For demonstration only</p>}
+      {request.demo && <p data-fixture-label className="mt-2 text-sm font-semibold text-secondary">Fictional request · Project evaluation only</p>}
       <h3>{request.recipientName}</h3>
       <dl className="requests-card-meta">
         <div>
@@ -27,9 +27,9 @@ export default function DirectoryRequestCard({ request, delay = 0 }) {
           <dd><FontAwesomeIcon icon={faClock} aria-hidden="true" /> <time dateTime={request.donationDate + "T" + request.donationTime + "+06:00"}>{request.donationTime} Dhaka time</time></dd>
         </div>
       </dl>
-      <div className="mt-auto pt-5">
+      {!evaluation && <div className="mt-auto pt-5">
         <RequestPreview request={request} className="landing-link" arrow />
-      </div>
+      </div>}
     </article>
   );
 }

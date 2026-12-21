@@ -21,21 +21,24 @@ async function fetchDonors(query, { signal }) {
   if (response.status === 429) throw new Error("Too many searches. Wait a minute and try again.");
   if (response.status === 400) throw new Error("Select a valid blood group, district, and upazila.");
   if (!response.ok) throw new Error("Donor search is temporarily unavailable.");
-  return { ...await response.json(), searchedAt: new Date() };
+  return { ...await response.json(), searchedAt: new Date(), evaluation: new URLSearchParams(query).get("view") === "evaluation" };
 }
 
 export default function DonorSearch() {
   const [formVersion, setFormVersion] = useState(0);
   const [{ filters, page }, setSearch] = useState({ filters: null, page: 1 });
   const [formError, setFormError] = useState("");
+  const [evaluation, setEvaluation] = useState(false);
   const query = new URLSearchParams({ page: String(page), limit: String(pageSize) });
+  if (evaluation) query.set("view", "evaluation");
   if (filters) {
     query.set("bloodGroup", filters.bloodGroup);
     query.set("districtId", filters.districtId);
     query.set("upazilaId", filters.upazilaId);
   }
-  const { data: result, loading, error, refresh } = useDonationData(query.toString(), fetchDonors, { keepPreviousOnChange: true });
-  const summary = filters ? [filters.bloodGroup, filters.district, filters.upazila].join(" · ") : "All available donors";
+  const { data, loading, error, refresh } = useDonationData(query.toString(), fetchDonors, { keepPreviousOnChange: true });
+  const result = data?.evaluation === evaluation ? data : undefined;
+  const summary = filters ? [filters.bloodGroup, filters.district, filters.upazila].join(" · ") : evaluation ? "Project evaluation donors" : "All available donors";
 
   function submit(event) {
     event.preventDefault();
@@ -67,6 +70,11 @@ export default function DonorSearch() {
   return (
     <>
       <div className="donor-search-screen">
+        <div className="mb-4 flex flex-wrap gap-3">
+          <Button variant="outline" aria-pressed={!evaluation} onClick={() => { setEvaluation(false); setSearch({ filters, page: 1 }); }}>Available donors</Button>
+          <Button variant="outline" aria-pressed={evaluation} onClick={() => { setEvaluation(true); setSearch({ filters, page: 1 }); }}>Project evaluation donors</Button>
+        </div>
+        {evaluation && <p className="auth-privacy mb-4">These fictional donor profiles are for project evaluation.</p>}
         <ScrollReveal as="form" key={formVersion} onSubmit={submit} className="donor-search-form">
           <BloodGroupRadio />
           <LocationFields />
@@ -93,13 +101,13 @@ export default function DonorSearch() {
           {result && <>
             <div className="donor-results-heading">
               <div>
-                <h3>{filters ? "Search results" : "All available donors"}</h3>
+                <h3>{filters ? "Search results" : evaluation ? "Project evaluation donors" : "All available donors"}</h3>
                 <p role="status">
                   {result.pagination.total} {result.pagination.total === 1 ? "matching donor" : "matching donors"}
                 </p>
                 {filters && <p>{loading ? "Updating results…" : summary}</p>}
               </div>
-              {result.donors.length > 0 && (
+              {!evaluation && result.donors.length > 0 && (
                 <button type="button" className="landing-link" disabled={loading} onClick={() => window.print()}>
                   Save as PDF <span aria-hidden="true"><FontAwesomeIcon icon={faFileArrowDown} /></span>
                 </button>
@@ -124,13 +132,13 @@ export default function DonorSearch() {
                   onClick={() => goToPage(page + 1)}>Next</Button>
               </nav>
             )}
-            {result.donors.length > 0 &&
+            {result.donors.length > 0 && !evaluation &&
               <p className="text-sm text-secondary">Registered donors may be unavailable. A donation center determines eligibility.</p>}
           </>}
         </section>
       </div>
 
-      {!loading && result?.donors.length > 0 && (
+      {!evaluation && !loading && result?.donors.length > 0 && (
         <article id="donor-search-print" className="hidden">
           <p className="text-lg font-bold">LifeFlow</p>
           <h1 className="mt-2 text-2xl font-extrabold">Donor Search Results</h1>
