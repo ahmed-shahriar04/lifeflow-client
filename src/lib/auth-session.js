@@ -3,14 +3,28 @@ import { cache } from "react";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { connection } from "next/server";
+import { getSessionCookie } from "better-auth/cookies";
 import { getAuth } from "./auth";
 import { hasProfile, safeReturnTo } from "./auth-input";
+
+export function isSessionConnectionError(error) {
+  const name = error?.cause?.name ?? error?.name;
+  return name === "MongoServerSelectionError" || name === "MongoNetworkError" || name === "MongoNetworkTimeoutError";
+}
 
 export const getSession = cache(async () => {
   // Better Auth reads the clock while handling a session.
   await connection();
   const requestHeaders = await headers();
-  return getAuth().api.getSession({ headers: requestHeaders, query: { disableCookieCache: true } });
+  if (!getSessionCookie(requestHeaders)) return null;
+
+  const read = () => getAuth().api.getSession({ headers: requestHeaders, query: { disableCookieCache: true } });
+  try {
+    return await read();
+  } catch (error) {
+    if (!isSessionConnectionError(error)) throw error;
+    return read();
+  }
 });
 
 export async function requireSession(returnTo, roles = []) {

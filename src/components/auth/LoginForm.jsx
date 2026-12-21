@@ -58,6 +58,9 @@ export default function LoginForm({ next, google, admin = false, initialRole = "
       if (result.error) {
         const mismatch = workspaceMismatch(result.error.code);
         if (mismatch) throw new Error(admin ? "This account cannot access the admin workspace." : mismatch);
+        if (result.error.status >= 500) {
+          throw new Error("Sign-in is temporarily unavailable. Try again in a moment.");
+        }
         const throttled = result.error.status === 429;
         throw new Error(throttled ? "Too many attempts. Wait a minute and try again."
           : "Unable to sign in. Check your email and password.");
