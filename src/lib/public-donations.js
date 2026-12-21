@@ -7,7 +7,7 @@ export async function getPendingDonations({ page = 1, limit = 9, bloodGroup, dis
   if (date) query.set("date", date);
   const response = await fetch(
     process.env.NEXT_PUBLIC_API_URL + "/api/donation-requests?" + query,
-    { cache: "no-store", signal: AbortSignal.timeout(4500) },
+    { cache: "no-store", signal: AbortSignal.timeout(10_000) },
   );
   if (!response.ok) throw new Error("Blood donation requests are temporarily unavailable.");
   return response.json();
