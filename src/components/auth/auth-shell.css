@@ -1,9 +1,8 @@
 .auth-page { min-height: 100dvh; }
 .auth-main {
   min-height: 90dvh;
-  padding-top: clamp(6rem, 10vw, 10rem);
+  padding-top: clamp(1.5rem, 5vw, 4.5rem);
   padding-bottom: clamp(2rem, 4vw, 4rem);
-  border-radius: clamp(3.5rem, 12vw, 12rem) 0 clamp(3.5rem, 10vw, 10rem) 0;
   background: linear-gradient(51deg, var(--landing-wash), var(--landing-paper) 90%);
 }
 .auth-page .auth-navbar > div { min-height: clamp(3.5rem, 5vw, 4.5rem); }
@@ -18,26 +17,14 @@
   letter-spacing: .11em;
   text-transform: uppercase;
 }
-.auth-editorial h2 { font-size: clamp(1.8rem, 4.5vw, 4.5rem); }
+.auth-editorial h2 { font-size: clamp(1.8rem, 3.9vw, 3.7rem); }
 .auth-editorial h2 span { display: block; }
 .auth-editorial-description, .auth-description { color: var(--landing-muted); line-height: 1.65; }
 .auth-editorial-description { max-width: 29rem; }
-.auth-editorial-photo { width: min(90%, 22rem); margin: .3rem 0 .65rem .6rem; aspect-ratio: 1.28; }
+.auth-editorial-photo { width: 100%; margin: .3rem 0 0; aspect-ratio: 1.55; }
 .auth-editorial-photo::before {
   transform: translate(calc(-1 * var(--leaf-offset) + var(--auth-photo-shift, 0) * 1px), calc(var(--leaf-offset) * 1.28));
 }
-.auth-editorial-banner {
-  display: flex;
-  align-items: center;
-  gap: .9rem;
-  width: min(100%, 29rem);
-  padding: .85rem 1rem;
-  border-radius: 0 1.8rem 0 1.8rem;
-  background: #153c9d;
-  color: white;
-}
-.auth-editorial-banner > svg { flex-shrink: 0; font-size: 1.25rem; }
-.auth-editorial-banner p { margin-top: .15rem; font-size: .8rem; line-height: 1.4; color: #eff6ff; }
 
 .auth-card {
   width: min(100%, 43rem);
@@ -45,7 +32,7 @@
   min-width: 0;
   padding: clamp(1rem, 3.4vw, 3rem);
   border: 0; box-shadow: var(--surface-shadow);
-  border-radius: 2rem 2rem 2rem 0;
+  border-radius: 1.35rem;
   background: var(--landing-paper);
   box-shadow: 0 16px 55px rgb(17 40 27 / 5%);
 }
@@ -220,3 +207,7 @@
 .auth-donor-note svg { margin-top: .2rem; color: #1d4ed8; }
 [data-theme="dark"] .auth-donor-note { background: #182f55; color: #e5efff; }
 [data-theme="dark"] .auth-donor-note svg { color: #93c5fd; }
+
+.auth-main .auth-split { gap: clamp(1.5rem, 4vw, 4.2rem); }
+.auth-card { box-shadow: 0 0 0 1px var(--landing-line), 0 12px 42px #0818380d; }
+.auth-editorial .public-accent { color: var(--landing-link-color); }

@@ -1,8 +1,6 @@
-import ScrollReveal, { ScrollRevealIcon } from "@/components/ui/ScrollReveal";
+import ScrollReveal from "@/components/ui/ScrollReveal";
 import Image from "next/image";
-import Link from "next/link";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faHandHoldingHeart } from "@fortawesome/free-solid-svg-icons";
 import DonorSearch from "@/components/donors/DonorSearch";
 import LandingLink from "@/components/home/LandingLink";
 import { landingFont } from "@/components/home/landing-font";
@@ -17,37 +15,9 @@ export const metadata = {
 export default function SearchPage() {
   return (
     <div className={`landing donor-search-page ${landingFont.variable}`}>
-      <section className="landing-hero donor-search-hero donor-search-screen">
-        <div className="landing-container landing-hero-grid">
-          <div className="landing-hero-copy">
-            <nav className="donor-search-breadcrumb" aria-label="Breadcrumb">
-              <Link href="/">Home</Link><span aria-hidden="true">/</span><span aria-current="page">Find Donors</span>
-            </nav>
-            <ScrollReveal as="h1">Find a donor.<br />Find a reason<br /><span className="public-accent">to hope.</span></ScrollReveal>
-            <ScrollReveal as="p" revealDelay="50">Connect with compassionate blood donors across Bangladesh. The help you need could be closer than you think.</ScrollReveal>
-            <div className="landing-actions">
-              <LandingLink href="#find-donors" direction="down" revealDelay={100}>Find a Donor</LandingLink>
-            </div>
-          </div>
-          <ScrollReveal as="figure" className="landing-hero-photo donor-search-hero-photo" revealDelay="100">
-            <div><Image src="/images/landing-donor.webp" alt="A person gives a thumbs up while donating blood"
-              fill preload sizes="(min-width: 900px) 35vw, 89vw" className="object-cover" /></div>
-          </ScrollReveal>
-        </div>
-      </section>
-
-      <section className="landing-impact donor-search-impact donor-search-screen" aria-labelledby="donor-impact-title">
-        <ScrollReveal>
-          <h2 id="donor-impact-title">Hope is closer than you think.</h2>
-          <p>Connecting donors. Supporting communities.</p>
-        </ScrollReveal>
-        <ScrollRevealIcon icon={faHandHoldingHeart} aria-hidden="true" revealDelay="50" />
-      </section>
-
       <section id="find-donors" className="landing-container landing-section donor-search-section" aria-labelledby="find-donors-title">
         <ScrollReveal className="donor-search-screen donor-search-intro">
-          <p className="donor-search-kicker">Find your match</p>
-          <h2 id="find-donors-title">Search blood donors.</h2>
+          <h1 id="find-donors-title">Search blood donors</h1>
           <p className="landing-lede">Browse available donors or filter by blood group and location.</p>
         </ScrollReveal>
         <DonorSearch />

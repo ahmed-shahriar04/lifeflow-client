@@ -12,7 +12,7 @@ export default function DirectoryRequestCard({ request, delay = 0 }) {
         <span className="requests-blood-mark" aria-label={"Blood group " + request.bloodGroup}>{request.bloodGroup}</span>
         <StatusBadge status={request.status} />
       </div>
-      {request.demo && <p className="mt-2 text-sm font-semibold text-secondary">Sample request · For demonstration only</p>}
+      {request.demo && <p data-fixture-label className="mt-2 text-sm font-semibold text-secondary">Sample request · For demonstration only</p>}
       <h3>{request.recipientName}</h3>
       <dl className="requests-card-meta">
         <div>

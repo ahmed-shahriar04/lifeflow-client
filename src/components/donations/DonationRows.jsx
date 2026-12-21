@@ -13,7 +13,7 @@ export default function DonationRows({ requests, onChange, manage = false }) {
               <StatusBadge status={row.status} />
             </div>
             <h3 className="wrap-anywhere">{row.recipientName}</h3>
-            {row.demo && <p className="text-xs text-secondary">Sample request</p>}
+            {row.demo && <p data-fixture-label className="text-xs text-secondary">Sample request</p>}
           </header>
           <dl className="dashboard-request-meta">
             <div><dt>Location</dt><dd>{row.district}, {row.upazila}</dd></div>

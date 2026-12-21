@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faArrowLeft, faHandHoldingHeart, faHeartPulse, faUserCheck, faUserPlus, faShieldHalved } from "@fortawesome/free-solid-svg-icons";
+import { faArrowLeft, faHeartPulse, faUserCheck, faUserPlus, faShieldHalved } from "@fortawesome/free-solid-svg-icons";
 import Logo from "@/components/brand/Logo";
 import ThemeToggle from "@/components/ui/ThemeToggle";
 import { landingFont } from "@/components/home/landing-font";
@@ -75,10 +75,6 @@ export default function AuthShell({ mode, title, description, children, footer, 
                   style={{ objectPosition: mode === "register" ? "center 64%" : "left center" }} />
               </div>
             </figure>
-            <div className="auth-editorial-banner">
-              <FontAwesomeIcon icon={faHandHoldingHeart} aria-hidden="true" />
-              <div><h3>Kindness begins with you.</h3><p>One community. One purpose. Countless reasons to care.</p></div>
-            </div>
           </aside>
         </AuthMotion>
       </main>

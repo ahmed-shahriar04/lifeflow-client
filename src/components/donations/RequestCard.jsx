@@ -11,7 +11,7 @@ export default function RequestCard({ request, heading: Heading = "h3", revealDe
         <span className="public-icon font-heading font-bold">{request.bloodGroup}</span>
         <StatusBadge status={request.status} />
       </div>
-      {request.demo && <p className="mt-2 text-sm font-semibold text-secondary">Sample request · For demonstration only</p>}
+      {request.demo && <p data-fixture-label className="mt-2 text-sm font-semibold text-secondary">Sample request · For demonstration only</p>}
       <Heading className="mt-4 max-w-full wrap-anywhere text-xl font-bold">{request.recipientName}</Heading>
       <p className="mt-2 text-sm text-secondary">{request.district}, {request.upazila}</p>
       <p className="mb-4 mt-1 text-sm text-secondary">

@@ -1,5 +1,5 @@
 .dashboard-shell { background: var(--color-base-100); font-family: var(--font-inter), sans-serif; }
-.dashboard-shell h1, .dashboard-shell h2 { font-family: var(--font-landing-serif), Georgia, serif; }
+.dashboard-shell h1, .dashboard-shell h2 { font-family: var(--font-jakarta), var(--font-inter), sans-serif; }
 [data-theme="light"] .dashboard-shell { background: #f8fbff; }
 .dashboard-rail {
   background: #132b52; color: #f0f6ff;
@@ -7,21 +7,21 @@
 }
 .dashboard-rail :is(.dashboard-nav-link, .theme-toggle, .btn-outline, .btn-ghost) { color: #f0f6ff; }
 .dashboard-rail .dashboard-nav-link {
-  border-radius: .85rem .85rem .85rem .25rem; text-decoration: none;
+  border-radius: .75rem; text-decoration: none;
   transition: background .2s, color .2s, translate .2s;
 }
 .dashboard-rail .dashboard-nav-link:hover { background: #244778; translate: 2px 0; }
 .dashboard-rail .dashboard-nav-link[aria-current="page"] { background: #dae9ff; color: #163d86; }
-.dashboard-rail .dashboard-identity { background: #1c3a66; border-radius: 1rem 1rem 1rem .25rem; }
+.dashboard-rail .dashboard-identity { background: #1c3a66; border-radius: .8rem; }
 .dashboard-rail .dashboard-sidebar-label { color: #b7cdf5; }
 .dashboard-rail a:focus-visible, .dashboard-shell button:focus-visible { box-shadow: var(--keyboard-glow); }
 .dashboard-welcome {
   display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem;
-  padding: clamp(.95rem, 2.2vw, 1.5rem);
-  border-radius: 1.65rem 1.65rem 1.65rem .4rem; background: #e6efff; color: #132b52;
+  padding: clamp(1.3rem, 5vw, 3.2rem);
+  border-radius: 1.25rem; background: linear-gradient(115deg, #112b60, #254da4); color: #fff;
 }
-[data-theme="dark"] .dashboard-welcome { background: #182f55; color: #e5efff; }
-.dashboard-welcome h1 { margin-block: .3rem; font-size: clamp(1.55rem, 3vw, 2.4rem); line-height: 1.12; font-weight: 750; }
+[data-theme="dark"] .dashboard-welcome { background: linear-gradient(115deg, #172f61, #254da4); color: #fff; }
+.dashboard-welcome h1 { margin-block: .3rem; font-size: clamp(1.8rem, 4vw, 3.4rem); line-height: 1.12; font-weight: 750; }
 .dashboard-kicker { font-size: .75rem; letter-spacing: .1em; text-transform: uppercase; font-weight: 750; }
 .dashboard-shell {
   --dashboard-depth: 0 3px 0 #132b5214, 0 9px 22px #132b5216;
@@ -35,7 +35,7 @@
   border: 0;
   box-shadow: var(--dashboard-depth);
 }
-.dashboard-shell .dashboard-card { border-radius: 1.25rem 1.25rem 1.25rem .3rem; }
+.dashboard-shell .dashboard-card { border-radius: 1rem; }
 .dashboard-shell :is(.btn-ghost, .btn-outline):not(.btn-error) {
   color: var(--color-base-content);
   border-color: transparent;

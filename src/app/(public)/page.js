@@ -58,7 +58,8 @@ export default function Home() {
     <div className={`landing ${landingFont.variable}`}>
       <Hero />
       <Suspense fallback={<ImpactStrip loading />}><ImpactStatistics /></Suspense>
-      <section id="how-it-works" className="landing-container landing-section landing-split">
+      <Suspense fallback={<UrgentRequestsContent loading />}><UrgentRequests /></Suspense>
+      <section id="how-it-works" className="landing-container landing-section home-steps">
         <div><ScrollReveal as="h2">How LifeFlow works</ScrollReveal></div>
         <ol className="landing-rows">
           {steps.map(([icon, title, detail], index) => (
@@ -69,7 +70,6 @@ export default function Home() {
           ))}
         </ol>
       </section>
-      <Suspense fallback={<UrgentRequestsContent loading />}><UrgentRequests /></Suspense>
       <section className="landing-container landing-section landing-split landing-why">
         <ScrollReveal as="figure" className="landing-clinic">
           <Image src="/images/landing-clinic.webp" alt="Sunlight falling across red chairs in a blood donation clinic"

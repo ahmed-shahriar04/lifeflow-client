@@ -1,33 +1,5 @@
-.donor-search-hero {
-  padding-top: clamp(7rem, 11.5vw, 12.5rem);
-  padding-bottom: clamp(3.5rem, 5vw, 6rem);
-}
-.donor-search-hero .landing-hero-copy p { margin-top: 1.2rem; }
-.donor-search-hero .landing-actions, .donor-request-cta .landing-actions { margin-top: 1.6rem; }
-.donor-search-breadcrumb {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: .6rem;
-  margin-bottom: 1.25rem;
-  color: var(--landing-muted);
-  font-size: .875rem;
-}
-.donor-search-breadcrumb a { text-decoration: underline; text-underline-offset: .2em; }
-.donor-search-hero-photo { width: min(100%, 32rem); justify-self: end; aspect-ratio: 1.14; }
-
-.donor-search-impact {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-  padding-block: clamp(1.8rem, 3.25vw, 3.5rem);
-}
-.donor-search-impact p { margin-top: .65rem; color: #eff6ff; }
-.donor-search-impact > svg { flex-shrink: 0; font-size: clamp(2rem, 4.4vw, 4rem); }
-
 .donor-search-section { scroll-margin-top: 1rem; }
-.donor-search-intro { margin-bottom: clamp(1.5rem, 3vw, 2.75rem); text-align: center; }
+.donor-search-intro { margin-bottom: clamp(1rem, 2vw, 1.6rem); text-align: left; }
 .donor-search-kicker {
   margin-bottom: .65rem;
   color: var(--landing-link-color);
@@ -40,8 +12,8 @@
 .donor-search-form {
   display: grid;
   gap: clamp(1rem, 2vw, 1.7rem);
-  padding: clamp(1rem, 3vw, 2.6rem);
-  border-radius: 1.875rem 1.875rem 1.875rem 0;
+  padding: clamp(1rem, 2vw, 1.65rem);
+  border-radius: 1.875rem;
   background: var(--landing-wash);
 }
 .donor-search-form fieldset { min-width: 0; }
@@ -55,10 +27,10 @@
   justify-items: center;
   align-content: center;
   gap: .25rem;
-  min-height: clamp(3.2rem, 6vw, 5rem);
+  min-height: clamp(2.9rem, 4.8vw, 4rem);
   padding: .2rem;
   border: 0; box-shadow: var(--surface-shadow);
-  border-radius: 1.15rem 1.15rem 1.15rem 0;
+  border-radius: 1.15rem;
   background: var(--landing-paper);
   color: var(--landing-ink);
   font-weight: 750;
@@ -74,7 +46,7 @@
 }
 
 .donor-results { display: grid; gap: 1rem; margin-top: clamp(1.75rem, 3vw, 3rem); }
-.donor-results h3 { font-family: var(--font-landing-serif), Georgia, serif; font-size: clamp(1.18rem, 2.1vw, 1.65rem); }
+.donor-results h3 { font-family: var(--font-jakarta), sans-serif; font-size: clamp(1.18rem, 2.1vw, 1.65rem); }
 .donor-results-heading { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 1rem; align-items: center; }
 .donor-results-heading p, .donor-search-state p { color: var(--landing-muted); }
 .donor-search-state { display: grid; justify-items: center; gap: .75rem; padding: clamp(1.8rem, 5vw, 4rem) .75rem; text-align: center; }
@@ -99,7 +71,7 @@
   min-height: 11rem;
   padding: clamp(1rem, 2vw, 1.5rem);
   border: 0; box-shadow: var(--surface-shadow);
-  border-radius: 1.75rem 1.75rem 1.75rem 0;
+  border-radius: 1.75rem;
   background: var(--landing-paper);
 }
 .donor-result-card:hover { border-color: transparent; }
@@ -137,7 +109,6 @@
   .donor-results-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 @media (max-width: 899px) {
-  .donor-search-hero-photo { justify-self: center; }
 }
 
 @media print {

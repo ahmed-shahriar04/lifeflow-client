@@ -1,5 +1,5 @@
 .lost-hero {
-  padding-top: clamp(7rem, 11vw, 11rem);
+  padding-top: clamp(2.25rem, 5vw, 5rem);
   padding-bottom: clamp(3.5rem, 7vw, 7rem);
   text-align: center;
 }

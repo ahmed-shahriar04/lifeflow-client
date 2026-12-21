@@ -1,55 +1,11 @@
-.requests-hero {
-  padding-top: clamp(7rem, 11.5vw, 12.5rem);
-  padding-bottom: clamp(3.5rem, 5vw, 6rem);
-}
-
-.requests-hero .landing-hero-copy p { margin-top: 1.2rem; }
-.requests-hero .landing-actions, .requests-cta .landing-actions { margin-top: 1.6rem; }
-
-.requests-breadcrumb {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: .6rem;
-  margin-bottom: 1.25rem;
-  color: var(--landing-muted);
-  font-size: .875rem;
-}
-.requests-breadcrumb a { text-decoration: underline; text-underline-offset: .2em; }
-
-.requests-hero-photo {
-  width: min(100%, 32rem);
-  justify-self: end;
-  aspect-ratio: 1.14;
-}
-.requests-hero-photo img { object-position: center 68%; }
-
-.requests-impact {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-  padding-block: clamp(1.8rem, 3.25vw, 3.5rem);
-}
-.requests-impact p { margin-top: .65rem; color: #eff6ff; }
-.requests-impact > svg { flex-shrink: 0; font-size: clamp(2rem, 4.4vw, 4rem); }
-
 .requests-directory { display: grid; gap: clamp(1.25rem, 2.8vw, 2.5rem); scroll-margin-top: 1rem; }
-.requests-kicker {
-  margin-bottom: .65rem;
-  color: var(--landing-link-color);
-  font-size: .75rem;
-  font-weight: 750;
-  letter-spacing: .115em;
-  text-transform: uppercase;
-}
 
 .requests-filters {
   display: grid;
   align-items: end;
   gap: .85rem;
   padding: clamp(1rem, 2vw, 1.7rem);
-  border-radius: 1.75rem 1.75rem 1.75rem 0;
+  border-radius: 1.75rem;
   background: var(--landing-wash);
 }
 .requests-filters .select { background-color: var(--landing-paper); color: var(--landing-ink); }
@@ -60,7 +16,7 @@
   min-width: 0;
   flex-direction: column;
   border: 0; box-shadow: var(--surface-shadow);
-  border-radius: 1.75rem 1.75rem 1.75rem 0;
+  border-radius: 1.75rem;
   padding: clamp(1rem, 2vw, 1.45rem);
   background: var(--landing-paper);
   transition: border-color 180ms;
@@ -68,7 +24,7 @@
 .requests-card:hover, .requests-card:focus-within { border-color: transparent; }
 .requests-card h3 {
   margin-block: 1rem .65rem;
-  font-family: var(--font-landing-serif), Georgia, serif;
+  font-family: var(--font-jakarta), sans-serif;
   font-size: clamp(1.18rem, 1.7vw, 1.5rem);
   overflow-wrap: anywhere;
 }
@@ -106,5 +62,4 @@
   .requests-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 @media (max-width: 899px) {
-  .requests-hero-photo { justify-self: center; }
 }

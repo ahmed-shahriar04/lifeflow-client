@@ -42,7 +42,7 @@ function SidebarContent({ user, pending, onNavigate }) {
         <div className="min-w-0">
           <p className="line-clamp-2 wrap-anywhere text-sm font-bold" title={user.name}>{user.name}</p>
           <p className="dashboard-sidebar-label text-xs capitalize">{user.role} workspace</p>
-          {user.demo && <span className="dashboard-sidebar-label text-xs">Demo account</span>}
+          {user.demo && <span data-fixture-label className="dashboard-sidebar-label text-xs">Demo account</span>}
         </div>
       </div>
       <nav aria-label="Dashboard navigation" className="space-y-1">

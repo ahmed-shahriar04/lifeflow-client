@@ -365,3 +365,5 @@
     transform: none !important;
   }
 }
+
+[data-project-preview="true"] [data-fixture-label] { display: none; }

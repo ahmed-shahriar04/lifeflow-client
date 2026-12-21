@@ -1,8 +1,7 @@
-import ScrollReveal, { ScrollRevealIcon } from "@/components/ui/ScrollReveal";
+import ScrollReveal from "@/components/ui/ScrollReveal";
 import Image from "next/image";
 import Link from "next/link";
 import { Suspense } from "react";
-import { faHandHoldingHeart } from "@fortawesome/free-solid-svg-icons";
 import LandingLink from "@/components/home/LandingLink";
 import { landingFont } from "@/components/home/landing-font";
 import DirectoryRequestCard from "@/components/donations/DirectoryRequestCard";
@@ -116,41 +115,9 @@ async function RequestResults({ searchParams }) {
 export default function RequestsPage({ searchParams }) {
   return (
     <div className={`landing requests-page ${landingFont.variable}`}>
-      <section className="landing-hero requests-hero">
-        <div className="landing-container landing-hero-grid">
-          <div className="landing-hero-copy">
-            <nav className="requests-breadcrumb" aria-label="Breadcrumb">
-              <Link href="/">Home</Link>
-              <span aria-hidden="true">/</span>
-              <span aria-current="page">Blood Requests</span>
-            </nav>
-            <ScrollReveal as="h1">Someone needs<br />your <span className="public-accent">help.</span></ScrollReveal>
-            <ScrollReveal as="p" revealDelay="50">A single act of kindness can change a life. Find blood donation requests and become someone&apos;s reason to hope.</ScrollReveal>
-            <div className="landing-actions">
-              <LandingLink href="#requests" direction="down" revealDelay={100}>Explore Requests</LandingLink>
-            </div>
-          </div>
-          <ScrollReveal as="figure" className="landing-hero-photo requests-hero-photo" revealDelay="100">
-            <div>
-              <Image src="/images/landing-clinic.webp" alt="A person donating blood in a sunlit clinic"
-                fill preload sizes="(min-width: 900px) 35vw, 89vw" className="object-cover" />
-            </div>
-          </ScrollReveal>
-        </div>
-      </section>
-
-      <section className="landing-impact requests-impact" aria-labelledby="requests-impact-title">
-        <ScrollReveal>
-          <h2 id="requests-impact-title">Every drop makes a difference.</h2>
-          <p>Find someone you can help today.</p>
-        </ScrollReveal>
-        <ScrollRevealIcon icon={faHandHoldingHeart} aria-hidden="true" revealDelay="50" />
-      </section>
-
       <section id="requests" className="landing-container landing-section requests-directory" aria-labelledby="requests-title">
         <ScrollReveal>
-          <p className="requests-kicker">Be the reason someone smiles</p>
-          <h2 id="requests-title">Blood donation requests</h2>
+          <h1 id="requests-title">Blood donation requests</h1>
           <p className="landing-lede">Explore active requests from people in need.</p>
         </ScrollReveal>
         <Suspense fallback={<LoadingSpinner label="Loading blood donation requests" />}>

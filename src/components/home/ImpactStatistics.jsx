@@ -2,7 +2,6 @@ import ScrollReveal from "@/components/ui/ScrollReveal";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faHandHoldingHeart, faLocationDot, faUsers, faDroplet } from "@fortawesome/free-solid-svg-icons";
 import { connection } from "next/server";
-import LandingLink from "./LandingLink";
 
 const number = new Intl.NumberFormat("en");
 
@@ -17,10 +16,8 @@ export function ImpactStrip({ statistics, loading = false }) {
     <section className="landing-impact" aria-labelledby="landing-impact-title">
       <div className="landing-impact-heading">
         <div>
-          <ScrollReveal as="h2" id="landing-impact-title">Every drop brings new hope.</ScrollReveal>
-          <ScrollReveal as="p" revealDelay="50">See how the LifeFlow community is connecting donors across Bangladesh.</ScrollReveal>
+          <ScrollReveal as="h2" id="landing-impact-title">LifeFlow in numbers</ScrollReveal>
         </div>
-        <LandingLink href="/register">Join as a Donor</LandingLink>
       </div>
       <dl className="landing-metrics">
         {metrics.map(([label, icon, value, fallback], index) => (

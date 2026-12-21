@@ -45,19 +45,19 @@ function RecentRequests() {
     <ul className="mt-3 divide-y divide-base-300">
       {data?.requests.map((request) => <li className="flex items-center gap-2 py-2" key={request.id}>
         <RequestPreview request={request} className="link min-w-0 wrap-anywhere text-left" onConfirmed={refresh}>{request.recipientName}</RequestPreview>
-        {request.demo && <small className="text-secondary">Sample</small>}
+        {request.demo && <small data-fixture-label className="text-secondary">Sample</small>}
         <span className="ml-auto"><StatusBadge status={request.status} /></span>
       </li>)}
     </ul>
   </section>;
 }
 
-export default function StaffOverview({ user, fundingPreview }) {
+export default function StaffOverview({ user }) {
   const [period, setPeriod] = useState("day");
   const { data, loading, error, refresh } = useDonationData("/dashboard/statistics?period=" + period, authenticatedRequest);
   const metrics = data && [
     ["Total Donors", data.totalDonors, faUsers],
-    ["Total verified funding", fundingPreview && data.fundingAvailable
+    ["Total verified funding", data.fundingAvailable
       ? (data.fundingTotals.length ? data.fundingTotals.map(({ amountMinor, currency }) => formatFunding(amountMinor, currency)).join(" · ") : formatFunding(0))
       : "Unavailable", faHandHoldingHeart],
     ["Total Blood Donation Requests", data.totalRequests, faDroplet],
@@ -97,11 +97,11 @@ export default function StaffOverview({ user, fundingPreview }) {
               <span className="public-icon mb-3"><FontAwesomeIcon icon={icon} /></span>
               <dt className="text-sm text-secondary">{label}</dt>
               <dd className={"mt-1 font-heading font-extrabold " + (typeof value === "number" ? "text-2xl" : "text-sm")}>{value}</dd>
-              {label === "Total verified funding" && <p className="mt-1 text-xs text-secondary">{!fundingPreview ? "Online contributions are currently unavailable." : !data.fundingAvailable ? "Verified funding is temporarily unavailable." : data.fundingTotals.length ? "Verified test payments, before refunds" : "No verified payments recorded."}</p>}
+              {label === "Total verified funding" && <p className="mt-1 text-xs text-secondary">{!data.fundingAvailable ? "Verified funding is temporarily unavailable." : data.fundingTotals.length ? "Verified test payments, before refunds" : "No verified payments recorded."}</p>}
             </div>
           ))}
         </dl>
-        {(data.demoDonors > 0 || data.demoRequests > 0) && <p className="text-sm text-secondary">
+        {(data.demoDonors > 0 || data.demoRequests > 0) && <p data-fixture-label className="text-sm text-secondary">
           Includes {data.demoDonors} demo donors and {data.demoRequests} sample requests.
         </p>}
         <div className="grid min-w-0 gap-4 xl:grid-cols-2">

@@ -54,7 +54,7 @@ export default function DonationDetails({ id, user, saved, inModal = false, onCo
           <Heading className="min-w-0 text-2xl font-extrabold tracking-tight sm:text-3xl">{data.recipientName}</Heading>
           <span aria-live="polite"><StatusBadge status={data.status} /></span>
         </div>
-        {data.demo && <p className="mt-4 font-semibold text-secondary">Sample request · Fictional scenario for evaluation. Do not contact the hospital.</p>}
+        {data.demo && <p data-fixture-label className="mt-4 font-semibold text-secondary">Sample request · Fictional scenario for evaluation. Do not contact the hospital.</p>}
         <dl className="mt-6 grid gap-4 sm:grid-cols-2 md:grid-cols-3">
           {details.map(([label, value]) => (
             <div key={label} className="min-w-0">

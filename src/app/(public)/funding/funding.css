@@ -1,6 +1,5 @@
 .funding-hero {
-  padding-top: clamp(7rem, 11.5vw, 12.5rem);
-  padding-bottom: clamp(3.5rem, 5vw, 6rem);
+  padding-block: clamp(2.3rem, 5vw, 4.8rem);
 }
 .funding-hero .landing-hero-copy p { margin-top: 1.2rem; }
 .funding-hero .landing-actions { margin-top: 1.55rem; }
@@ -13,22 +12,13 @@
   font-size: .875rem;
 }
 .funding-breadcrumb a { text-decoration: underline; text-underline-offset: .2em; }
-.funding-hero-photo { width: min(100%, 33rem); justify-self: end; aspect-ratio: 1.08; }
+.funding-hero-photo { width: min(100%, 33rem); justify-self: end; aspect-ratio: 1.5; }
 .funding-hero-photo img { object-position: left center; }
 
 .funding-stripe-note { display: flex; align-items: center; gap: .55rem; color: var(--landing-muted); font-size: .84rem; }
 .funding-hero .funding-stripe-note { margin-top: 1rem; }
 .funding-stripe-note svg { color: #554bc3; font-size: 1.25rem; flex-shrink: 0; }
 [data-theme="dark"] .funding-stripe-note svg { color: #b9b4ff; }
-.funding-impact {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-  padding-block: clamp(1.8rem, 3.35vw, 3.5rem);
-}
-.funding-impact p { margin-top: .65rem; color: #eff6ff; }
-.funding-impact > svg { flex-shrink: 0; font-size: clamp(2rem, 4.4vw, 4rem); }
 
 .funding-kicker {
   margin-bottom: .65rem;

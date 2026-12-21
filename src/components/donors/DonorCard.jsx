@@ -12,7 +12,7 @@ export default function DonorCard({ donor, delay }) {
       </div>
       <h3>{donor.name}</h3>
       <p className="donor-card-location"><FontAwesomeIcon icon={faLocationDot} aria-hidden="true" /> {donor.district}, {donor.upazila}</p>
-      <p className="mt-auto pt-3 text-xs font-semibold text-secondary">{donor.demo ? "Sample donor" : "Registered donor"}</p>
+      <p data-fixture-label={donor.demo || undefined} className="mt-auto pt-3 text-xs font-semibold text-secondary">{donor.demo ? "Sample donor" : "Registered donor"}</p>
     </ScrollReveal>
   );
 }

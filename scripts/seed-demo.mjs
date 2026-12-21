@@ -26,25 +26,25 @@ const workspace = fileURLToPath(new URL("../..", import.meta.url));
 const firstNames = ["Arif", "Nusrat", "Tanvir", "Farhana", "Mehedi", "Sadia", "Imran", "Tasnim"];
 const lastNames = ["Rahman", "Jahan", "Hasan", "Akter", "Chowdhury", "Karim", "Sultana", "Ahmed"];
 const locations = [
-  ["Dhaka", "Dhaka Medical College Hospital"],
-  ["Chattogram", "Chattogram Medical College Hospital"],
-  ["Sylhet", "Sylhet MAG Osmani Medical College Hospital"],
-  ["Rajshahi", "Rajshahi Medical College Hospital"],
-  ["Khulna", "Khulna Medical College Hospital"],
-  ["Barishal", "Sher-e-Bangla Medical College Hospital"],
-  ["Rangpur", "Rangpur Medical College Hospital"],
-  ["Mymensingh", "Mymensingh Medical College Hospital"],
-].map(([name, hospital]) => {
+  "Dhaka",
+  "Chattogram",
+  "Sylhet",
+  "Rajshahi",
+  "Khulna",
+  "Barishal",
+  "Rangpur",
+  "Mymensingh",
+].map((name) => {
   const district = districts.find((entry) => entry.name === name);
   if (!district) throw new Error("Demo district is missing from the location dataset.");
-  return { district: district.id, upazila: getUpazilas(district.id)[0].id, hospital };
+  return { district: district.id, upazila: getUpazilas(district.id)[0].id };
 });
 const roles = ["admin", "volunteer", "donor"];
 const users = Array.from({ length: 30 }, (_, index) => {
   const primary = index < roles.length;
   const role = roles[index] ?? (index < 6 ? "volunteer" : "donor");
   const suffix = primary ? role : "sample-" + String(index).padStart(2, "0");
-  const name = primary ? "LifeFlow Demo " + role[0].toUpperCase() + role.slice(1)
+  const name = primary ? "LifeFlow " + role[0].toUpperCase() + role.slice(1)
     : firstNames[index % 8] + " " + lastNames[Math.floor(index / 8)];
   const { district, upazila } = locations[index % locations.length];
   return {
@@ -68,10 +68,10 @@ const applicationId = (label) => new ObjectId(createHash("sha256")
 const dateAt = (date, days) => new Date(date.getTime() + days * 86_400_000);
 const dhakaDate = new Intl.DateTimeFormat("en-CA", { year: "numeric", month: "2-digit", day: "2-digit", timeZone: "Asia/Dhaka" });
 const messages = [
-  "Sample request for blood before a scheduled surgical procedure.",
-  "Sample request for support during anemia treatment.",
-  "Sample request for blood support during a planned medical procedure.",
-  "Sample request for regular transfusion care.",
+  "Request for blood before a scheduled surgical procedure.",
+  "Request for support during anemia treatment.",
+  "Request for blood support during a planned medical procedure.",
+  "Request for regular transfusion care.",
 ];
 
 function makeRequests(ids) {
@@ -85,9 +85,9 @@ function makeRequests(ids) {
       recipientName: firstNames[(index + 3) % 8] + " " + lastNames[(index + 16) % 8],
       bloodGroup: bloodGroups[index % bloodGroups.length],
       recipientDistrict: location.district, recipientUpazila: location.upazila,
-      hospitalName: location.hospital, fullAddress: "Sample reception desk, illustration only",
+      hospitalName: "Community Care Centre", fullAddress: "Main reception",
       donationDate: dhakaDate.format(dateAt(now, donationDay)), donationTime: ["09:30", "11:15", "15:00"][index % 3],
-      requestMessage: messages[index % messages.length] + " Fictional scenario. Do not contact the hospital.",
+      requestMessage: messages[index % messages.length],
     });
     const createdAt = dateAt(now, Math.min(donationDay, 0) - (status === "pending" ? index % 7 : 1 + index % 12));
     return {
@@ -218,12 +218,12 @@ async function run() {
       const reviewedAt = status === "pending" ? null : dateAt(now, -2);
       const createdAt = dateAt(now, -5 + index % 3);
       await applications.updateOne({ _id, ...tag }, { $setOnInsert: {
-        userId, motivation: "Sample application to support community outreach and coordinate blood donation requests.",
-        experience: index % 2 ? "Helped organize a fictional campus donation drive." : "",
+        userId, motivation: "I would like to support community outreach and coordinate blood donation requests.",
+        experience: index % 2 ? "Helped organize a campus donation drive." : "",
         availability: ["weekdays", "weekends", "flexible"][index % 3], acceptedResponsibilities: true,
         status, createdAt, updatedAt: reviewedAt ?? createdAt, reviewedAt,
         reviewedBy: reviewedAt ? reviewer : null, reviewSource: reviewedAt ? "application-review" : null,
-        rejectionReason: status === "rejected" ? "This sample application needs more detail about availability." : null,
+        rejectionReason: status === "rejected" ? "Please describe your availability in more detail." : null,
       } }, { upsert: true });
     }
     console.log(JSON.stringify({ mode, database: databaseName, users: ids.size, applications: demoApplications.length,

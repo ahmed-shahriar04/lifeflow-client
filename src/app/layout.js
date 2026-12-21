@@ -18,9 +18,12 @@ export const metadata = {
 };
 
 export default function RootLayout({ children }) {
+  const uri = URL.parse(process.env.MONGODB_URI ?? "");
+  const projectPreview = uri?.protocol === "mongodb:" && ["localhost", "127.0.0.1"].includes(uri.hostname)
+    && /^lifeflow_demo(?:_[a-z0-9]+)*$/.test(process.env.MONGODB_DB_NAME ?? "");
   return (
     <html lang="en" className={inter.variable + " " + jakarta.variable} suppressHydrationWarning>
-      <body>
+      <body data-project-preview={projectPreview ? "true" : undefined}>
         <ThemeProvider>
           <AnimationProvider />
           {children}
