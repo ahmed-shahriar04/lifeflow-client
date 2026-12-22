@@ -3,6 +3,9 @@
 LifeFlow connects people in Bangladesh with blood donors and helps requesters, donors, volunteers, and administrators follow requests from publication to completion.
 
 - [Live website](https://lifeflowbd.vercel.app/)
+- [Blood donation requests](https://lifeflowbd.vercel.app/blood-donation-requests)
+- [Donor search](https://lifeflowbd.vercel.app/search)
+- [Admin login](https://lifeflowbd.vercel.app/admin) · [Volunteer login](https://lifeflowbd.vercel.app/volunteer) · [Donor login](https://lifeflowbd.vercel.app/login)
 - [Live API readiness](https://lifeflow-server-eta.vercel.app/api/health/ready)
 - [Client repository](https://github.com/ahmed-shahriar04/lifeflow-client)
 - [Express API repository](https://github.com/ahmed-shahriar04/lifeflow-server)
@@ -11,16 +14,16 @@ LifeFlow connects people in Bangladesh with blood donors and helps requesters, d
 
 - Register as a donor, complete a profile, upload a photo, and choose whether your profile appears in donor search.
 - Search by blood group, district, and upazila, browse paginated profiles, and export search results as PDF. The public list omits contact details.
-- Create, view, edit, and delete permitted blood requests. Eligible signed-in users can confirm a pending request. The request leaves the public pending list once a donor is assigned.
+- Create, view, edit, and delete permitted blood requests. Signed-in donors can accept compatible pending requests from other users. The request moves to In Progress and appears under **My Donation History**, where the donor can follow it through Done or Canceled. **My Donation Requests** tracks requests the donor created.
 - Use the donor, volunteer, or admin workspace. Donors can apply to volunteer. Admins review applications and manage users. Admins and volunteers can manage requests according to their permissions and review funding history.
 - Contribute with Stripe Checkout and see payment status and verified funding history. Staff can browse live and test history separately.
-- Ask LifeFlow AI general questions about blood donation, use the contact form, and switch between light and dark themes.
+- Ask LifeFlow AI general questions about blood donation, use the contact form, and switch between light and dark themes. Dashboard navigation and request lists adapt to mobile layouts.
 
-Donor search starts with an empty results area. Select a blood group, district, and upazila and submit the form to load matching profiles. When no available donor matches, the app can show explicitly labeled evaluation profiles for that same selection. The request directory shows active requests by default. The homepage and the explicitly selected evaluation view distinguish fictional, read-only records from active requests.
+Donor search shows opted-in public profiles on load. Filters narrow the list by blood group, district, and upazila. The request directory and homepage can show clearly labeled fictional listings when there are no active requests. Compatible donors can try the test acceptance preview, and evaluation donor accounts can save evaluation assignments. Request cards show the standard ABO/Rh red-cell group match. A donation centre confirms clinical suitability.
 
 ## Stack
 
-Next.js App Router, React, JavaScript and JSX, Better Auth with the MongoDB adapter, Zod, Tailwind CSS, DaisyUI, Font Awesome, AOS, and GSAP. The client uses the separate Express API for donation requests, search, staff operations, ImgBB uploads, Stripe, and Gemini.
+Next.js App Router, React, JavaScript and JSX, Better Auth with the MongoDB adapter, Zod, Tailwind CSS, DaisyUI, next-themes, Font Awesome, AOS, GSAP, react-markdown, and remark-gfm. The client uses the separate Express API for donation requests, search, staff operations, ImgBB uploads, Stripe, and Gemini.
 
 ## Local setup
 
