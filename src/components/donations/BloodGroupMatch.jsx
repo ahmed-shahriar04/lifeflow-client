@@ -3,7 +3,9 @@ import { matchesRedCellGroup } from "@/lib/red-cell-compatibility";
 export default function BloodGroupMatch({ donorGroup, recipientGroup }) {
   if (!donorGroup || !recipientGroup) return null;
   const match = matchesRedCellGroup(donorGroup, recipientGroup);
-  return <p className={"badge badge-soft h-auto max-w-full whitespace-normal rounded-full px-3 py-1.5 text-sm font-medium " + (match ? "badge-success" : "badge-error")}>
+  return <p className="inline-flex max-w-full rounded-lg px-3 py-2 text-sm font-medium leading-snug"
+    style={{ color: match ? "var(--badge-success-text)" : "var(--badge-error-text)",
+      backgroundColor: match ? "var(--badge-success-bg)" : "var(--badge-error-bg)" }}>
     {donorGroup} → {recipientGroup}: {match ? "Blood-group match" : "Blood-group mismatch"}
   </p>;
 }

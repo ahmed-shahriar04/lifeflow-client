@@ -19,7 +19,7 @@ LifeFlow connects people in Bangladesh with blood donors and helps requesters, d
 - Contribute with Stripe Checkout and see payment status and verified funding history. Staff can browse live and test history separately.
 - Ask LifeFlow AI general questions about blood donation, use the contact form, and switch between light and dark themes. Dashboard navigation and request lists adapt to mobile layouts.
 
-Donor search displays results after selecting a blood group, district, and upazila and submitting the search form. Request cards link to a private details page. The request directory and homepage can show clearly labeled fictional listings when there are no active requests. Compatible donors can try the test acceptance preview, and evaluation donor accounts can save evaluation assignments. Request cards show the standard ABO/Rh red-cell group match. A donation centre confirms clinical suitability.
+Donor search displays results after selecting a blood group, district, and upazila and submitting the search form. Request cards link to a private details page. The request directory can show clearly labeled fictional listings when there are no active requests. Compatible donors can try the test acceptance preview, and evaluation donor accounts can save evaluation assignments. Request cards show the standard ABO/Rh red-cell group match. A donation centre confirms clinical suitability.
 
 ## Stack
 

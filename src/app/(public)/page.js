@@ -1,5 +1,4 @@
 import ScrollReveal from "@/components/ui/ScrollReveal";
-import { Suspense } from "react";
 import Image from "next/image";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import {
@@ -7,8 +6,6 @@ import {
   faDroplet, faPeopleGroup, faHospital, faPhone, faPlus, faCommentDots,
 } from "@fortawesome/free-solid-svg-icons";
 import Hero from "@/components/home/Hero";
-import ImpactStatistics, { ImpactStrip } from "@/components/home/ImpactStatistics";
-import UrgentRequests, { UrgentRequestsContent } from "@/components/home/UrgentRequests";
 import ContactForm from "@/components/home/ContactForm";
 import LandingChatButton from "@/components/home/LandingChatButton";
 import LandingLink from "@/components/home/LandingLink";
@@ -57,8 +54,6 @@ export default function Home() {
   return (
     <div className={`landing ${landingFont.variable}`}>
       <Hero />
-      <Suspense fallback={<ImpactStrip loading />}><ImpactStatistics /></Suspense>
-      <Suspense fallback={<UrgentRequestsContent loading />}><UrgentRequests /></Suspense>
       <section id="how-it-works" className="landing-container landing-section home-steps">
         <div><ScrollReveal as="h2">How LifeFlow works</ScrollReveal></div>
         <ol className="landing-rows">
