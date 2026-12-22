@@ -1,12 +1,11 @@
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faCalendarDay, faClock, faLocationDot } from "@fortawesome/free-solid-svg-icons";
 import BloodGroupMatch from "./BloodGroupMatch";
-import EvaluationRequestDetails from "./EvaluationRequestDetails";
 import Link from "next/link";
 import StatusBadge from "@/components/ui/StatusBadge";
 import { formatDonationDate } from "@/lib/donation-display";
 
-export default function DirectoryRequestCard({ request, donorGroup, delay = 0, evaluation = false }) {
+export default function DirectoryRequestCard({ request, donorGroup, delay = 0 }) {
   return (
     <article className="requests-card" style={{ "--result-delay": delay + "ms" }}>
       <div className="flex items-center justify-between gap-3">
@@ -32,7 +31,6 @@ export default function DirectoryRequestCard({ request, donorGroup, delay = 0, e
       {donorGroup && <div className="mt-2"><BloodGroupMatch donorGroup={donorGroup} recipientGroup={request.bloodGroup} /></div>}
       <div className="requests-card-actions">
         <Link className="btn btn-primary" href={"/blood-donation-requests/" + encodeURIComponent(request.id)}>View Details</Link>
-        {(evaluation || request.demo) && donorGroup && <EvaluationRequestDetails request={request} donorGroup={donorGroup} />}
       </div>
     </article>
   );

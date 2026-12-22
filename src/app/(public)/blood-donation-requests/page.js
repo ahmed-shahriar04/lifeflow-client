@@ -120,7 +120,7 @@ async function RequestResults({ searchParams }) {
       {!result ? <p role="alert" className="auth-error">Requests could not be loaded. Apply filters to try again.</p>
         : result.requests.length ? (
           <div className="requests-grid result-list" key={evaluation + ":" + page + ":" + bloodGroup + ":" + districtId + ":" + date}>
-            {result.requests.map((request, index) => <DirectoryRequestCard evaluation={evaluation} donorGroup={donorGroup} request={request} key={request.id} delay={(index % 3) * 50} />)}
+            {result.requests.map((request, index) => <DirectoryRequestCard donorGroup={donorGroup} request={request} key={request.id} delay={(index % 3) * 50} />)}
           </div>
         ) : (
           <EmptyState

@@ -40,7 +40,7 @@ Finding a suitable blood donor should be simpler. LifeFlow connects people in Ba
 | --- | --- |
 | Donor registration | Email/password registration, Google OAuth integration, profile completion, photo uploads and optional donor-directory visibility. |
 | Donor search | Filter by blood group, district and upazila; browse paginated results and export them as PDF. Results appear only after submitting the search. |
-| Blood requests | Create, view, edit and delete permitted requests; browse pending requests and open authenticated details. |
+| Blood requests | Create, view, edit and delete permitted requests; browse pending requests and open authenticated details with **View Details → Donate → Confirm donation**. |
 | Donation history | Compatible signed-in donors can accept pending requests from other users and track their assignments separately from requests they created. |
 | Volunteer program | Donors can apply to volunteer; administrators review applications and manage user roles. |
 | Funding | Stripe Checkout, payment status and verified funding history, with separate live and test history for staff. |
@@ -72,7 +72,7 @@ flowchart LR
 The public directory lists pending requests. Private details and management actions require authentication and appropriate permissions. Public donor results omit contact details.
 
 > [!NOTE]
-> The homepage and request directory may display clearly labeled fictional listings when there are no active requests. Compatible donors can try the test acceptance preview, and evaluation donor accounts can save evaluation assignments. These are not genuine emergency requests. ABO/Rh red-cell group matching is informational; a donation centre must confirm clinical suitability.
+> The request directory may display clearly labeled fictional listings when there are no active requests. Evaluation donor accounts can save compatible evaluation assignments from the private request page. These are not genuine emergency requests. ABO/Rh red-cell group matching is informational; a donation centre must confirm clinical suitability.
 
 ## Technology stack
 
