@@ -9,6 +9,8 @@ import useDonationData from "@/hooks/useDonationData";
 import LoadingSpinner from "@/components/ui/LoadingSpinner";
 import StatusBadge from "@/components/ui/StatusBadge";
 import Button from "@/components/ui/Button";
+import BloodGroupMatch from "./BloodGroupMatch";
+import { matchesRedCellGroup } from "@/lib/red-cell-compatibility";
 import DonationDialog from "./DonationDialog";
 
 export default function DonationDetails({ id, user, saved, inDialog = false }) {
@@ -73,7 +75,11 @@ export default function DonationDetails({ id, user, saved, inDialog = false }) {
         {confirmedRequest === id && <p role="status" className="mt-6 font-semibold">
           You are assigned to this request. Coordinate with the requester and donation center using the details above.
         </p>}
-        {data.actions.confirm && user && (
+        {user?.donorGroup && <div className="mt-6 space-y-1">
+          <BloodGroupMatch donorGroup={user.donorGroup} recipientGroup={data.bloodGroup} />
+          <p className="text-sm text-secondary">Standard red-cell matching only. A donation centre confirms suitability.</p>
+        </div>}
+        {data.actions.confirm && matchesRedCellGroup(user?.donorGroup, data.bloodGroup) && (
           <div className="mt-6">
             <DonationDialog
               trigger="Accept request" title="Confirm your donation" confirm="Confirm donation" variant="primary"

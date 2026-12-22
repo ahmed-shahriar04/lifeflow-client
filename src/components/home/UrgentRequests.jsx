@@ -1,4 +1,6 @@
 import ScrollReveal from "@/components/ui/ScrollReveal";
+import { getSession } from "@/lib/auth-session";
+import { hasProfile } from "@/lib/auth-input";
 import { connection } from "next/server";
 import EmptyState from "@/components/ui/EmptyState";
 import ListSkeleton from "@/components/ui/ListSkeleton";
@@ -7,7 +9,7 @@ import RequestCard from "@/components/donations/RequestCard";
 import { getPendingDonations } from "@/lib/public-donations";
 import LandingLink from "./LandingLink";
 
-export function UrgentRequestsContent({ requests, evaluation = false, loading = false }) {
+export function UrgentRequestsContent({ requests, donorGroup, evaluation = false, loading = false }) {
   return (
     <section className="landing-band">
       <div className="landing-container landing-section">
@@ -30,7 +32,7 @@ export function UrgentRequestsContent({ requests, evaluation = false, loading = 
                 <p className="mt-1 text-sm text-secondary">These fictional requests are for evaluation. Do not contact the hospitals shown.</p>
               </div>}
               <div className="landing-request-list">
-                {requests.map((request, index) => <RequestCard key={request.id} request={request}
+                {requests.map((request, index) => <RequestCard key={request.id} request={request} donorGroup={donorGroup}
                   evaluation={evaluation} heading={evaluation ? "h4" : "h3"} revealDelay={index * 50} />)}
               </div>
             </>
@@ -45,18 +47,21 @@ export function UrgentRequestsContent({ requests, evaluation = false, loading = 
 
 export default async function UrgentRequests() {
   await connection();
+  const session = getSession().catch(() => null);
   let requests;
   try {
     ({ requests } = await getPendingDonations({ limit: 3 }));
   } catch {
     // An unavailable directory should not block the rest of the homepage.
   }
+  const account = (await session)?.user;
+  const donorGroup = account?.role === "donor" && account.status === "active" && hasProfile(account) ? account.bloodGroup : undefined;
   if (requests) {
     requests = requests.filter((request) => !request.demo);
     if (!requests.length) {
       const preview = await getPendingDonations({ limit: 3, evaluation: true }).catch(() => null);
-      if (preview?.requests.length) return <UrgentRequestsContent requests={preview.requests} evaluation />;
+      if (preview?.requests.length) return <UrgentRequestsContent requests={preview.requests} donorGroup={donorGroup} evaluation />;
     }
   }
-  return <UrgentRequestsContent requests={requests} />;
+  return <UrgentRequestsContent requests={requests} donorGroup={donorGroup} />;
 }

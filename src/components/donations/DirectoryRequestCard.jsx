@@ -1,6 +1,7 @@
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faCalendarDay, faClock, faLocationDot } from "@fortawesome/free-solid-svg-icons";
 import RequestDetailsDialog from "./RequestDetailsDialog";
+import BloodGroupMatch from "./BloodGroupMatch";
 import EvaluationRequestDetails from "./EvaluationRequestDetails";
 import LandingLink from "@/components/home/LandingLink";
 import StatusBadge from "@/components/ui/StatusBadge";
@@ -29,9 +30,10 @@ export default function DirectoryRequestCard({ request, user, delay = 0, evaluat
           <dd><FontAwesomeIcon icon={faClock} aria-hidden="true" /> <time dateTime={request.donationDate + "T" + request.donationTime + "+06:00"}>{request.donationTime} Dhaka time</time></dd>
         </div>
       </dl>
+      {user?.donorGroup && <div className="mt-2"><BloodGroupMatch donorGroup={user.donorGroup} recipientGroup={request.bloodGroup} /></div>}
       <div className="mt-auto pt-5">
         {evaluation || request.demo
-          ? <EvaluationRequestDetails request={request} />
+          ? <EvaluationRequestDetails request={request} donorGroup={user?.donorGroup} />
           : user ? <RequestDetailsDialog id={request.id} user={user}>View Details</RequestDetailsDialog>
             : <LandingLink href={"/blood-donation-requests/" + encodeURIComponent(request.id)}>View Details</LandingLink>}
       </div>

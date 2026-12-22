@@ -1,9 +1,10 @@
 import ScrollReveal from "@/components/ui/ScrollReveal";
 import Link from "next/link";
+import BloodGroupMatch from "./BloodGroupMatch";
 import StatusBadge from "@/components/ui/StatusBadge";
 import { formatDonationDate } from "@/lib/donation-display";
 
-export default function RequestCard({ request, heading: Heading = "h3", revealDelay, evaluation = false }) {
+export default function RequestCard({ request, donorGroup, heading: Heading = "h3", revealDelay, evaluation = false }) {
   return (
     <ScrollReveal as="article" className="flex min-w-0 flex-col items-start rounded-box border border-base-300 bg-base-200 p-5"
       animation={revealDelay === undefined ? null : "landing-rise"} revealDelay={revealDelay}>
@@ -18,6 +19,7 @@ export default function RequestCard({ request, heading: Heading = "h3", revealDe
           {formatDonationDate(request.donationDate)} · {request.donationTime} Dhaka time
         </time>
       </p>
+      {donorGroup && <div className="mb-3"><BloodGroupMatch donorGroup={donorGroup} recipientGroup={request.bloodGroup} /></div>}
       {!evaluation && <Link href={"/blood-donation-requests/" + encodeURIComponent(request.id)} className="btn btn-outline public-action mt-auto">View Details</Link>}
     </ScrollReveal>
   );

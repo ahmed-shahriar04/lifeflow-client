@@ -2,9 +2,10 @@
 
 import { useId, useRef } from "react";
 import { formatDonationDate } from "@/lib/donation-display";
+import BloodGroupMatch from "./BloodGroupMatch";
 import StatusBadge from "@/components/ui/StatusBadge";
 
-export default function EvaluationRequestDetails({ request }) {
+export default function EvaluationRequestDetails({ request, donorGroup }) {
   const dialog = useRef(null);
   const title = useId();
   const details = [
@@ -24,7 +25,11 @@ export default function EvaluationRequestDetails({ request }) {
             <h2 id={title} className="text-xl font-bold">{request.recipientName}</h2>
             <StatusBadge status={request.status} />
           </div>
-          <p className="mt-3 text-sm text-secondary">This fictional request is for project evaluation. To accept a request, sign in as a donor and open an active blood donation request.</p>
+          <p className="mt-3 text-sm text-secondary">This fictional request is for project evaluation and cannot be accepted here.</p>
+          {donorGroup && <div className="mt-3 space-y-1">
+            <BloodGroupMatch donorGroup={donorGroup} recipientGroup={request.bloodGroup} />
+            <p className="text-sm text-secondary">Standard red-cell matching only. A donation centre confirms suitability.</p>
+          </div>}
           <dl className="mt-5 grid grid-cols-2 gap-4">
             {details.map(([label, value]) => (
               <div key={label} className="min-w-0 wrap-anywhere">

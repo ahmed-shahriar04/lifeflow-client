@@ -13,7 +13,7 @@ export default async function RequestDetailsPage({ params, searchParams }) {
 
   return (
     <section className="public-container public-section">
-      <DonationDetails id={id} user={{ name: user.name, email: user.email }}
+      <DonationDetails id={id} user={{ name: user.name, email: user.email, donorGroup: user.role === "donor" ? user.bloodGroup : undefined }}
         saved={saved === "created" || saved === "updated" ? saved : undefined} />
     </section>
   );

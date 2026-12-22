@@ -100,10 +100,10 @@ async function RequestResults({ searchParams }) {
     }
   }
   const { evaluation } = filters;
-  const session = result?.requests.length && !evaluation ? await getSession().catch(() => null) : null;
+  const session = result?.requests.length ? await getSession().catch(() => null) : null;
   const account = session?.user;
   const user = account?.status === "active" && hasProfile(account)
-    ? { name: account.name, email: account.email } : undefined;
+    ? { name: account.name, email: account.email, donorGroup: account.role === "donor" ? account.bloodGroup : undefined } : undefined;
   const totalPages = Math.max(1, Math.min(10000, result?.pagination.totalPages ?? 1));
 
   return (
