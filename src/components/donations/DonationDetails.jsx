@@ -1,6 +1,6 @@
 "use client";
 
-import { useId } from "react";
+import { useId, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { formatDonationDate } from "@/lib/donation-display";
@@ -14,6 +14,7 @@ import DonationDialog from "./DonationDialog";
 export default function DonationDetails({ id, user, saved, inDialog = false }) {
   const router = useRouter();
   const inputId = useId();
+  const [confirmedRequest, setConfirmedRequest] = useState(null);
   const { data, error, status, loading, refresh } = useDonationData("/" + id);
 
   const Title = inDialog ? "h3" : "h1";
@@ -69,12 +70,16 @@ export default function DonationDetails({ id, user, saved, inDialog = false }) {
           <MessageTitle className="text-lg font-bold">Request message</MessageTitle>
           <p className="mt-2 whitespace-pre-wrap leading-relaxed text-secondary">{data.requestMessage}</p>
         </section>
+        {confirmedRequest === id && <p role="status" className="mt-6 font-semibold">
+          You are assigned to this request. Coordinate with the requester and donation center using the details above.
+        </p>}
         {data.actions.confirm && user && (
           <div className="mt-6">
             <DonationDialog
               trigger="Donate" title="Confirm your donation" confirm="Confirm donation" variant="primary"
               onConfirm={async () => {
                 await donationApi("/" + id + "/confirm", { method: "POST", updatedAt: data.updatedAt });
+                setConfirmedRequest(id);
                 refresh();
                 router.refresh();
               }}>

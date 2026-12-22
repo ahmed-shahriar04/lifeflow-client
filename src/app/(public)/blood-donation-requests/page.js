@@ -129,7 +129,7 @@ export default function RequestsPage({ searchParams }) {
       <section id="requests" className="landing-container landing-section requests-directory" aria-labelledby="requests-title">
         <ScrollReveal>
           <h1 id="requests-title">Blood donation requests</h1>
-          <p className="landing-lede">Explore active requests from people in need.</p>
+          <p className="landing-lede">Explore active requests from people in need. To respond, sign in as a donor, open a pending request, and select Donate.</p>
         </ScrollReveal>
         <Suspense fallback={<ListSkeleton label="Loading blood donation requests" className="requests-grid" count={9} />}>
           <RequestResults searchParams={searchParams} />
