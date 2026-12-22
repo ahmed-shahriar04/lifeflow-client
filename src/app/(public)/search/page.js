@@ -18,7 +18,7 @@ export default function SearchPage() {
       <section id="find-donors" className="landing-container landing-section donor-search-section" aria-labelledby="find-donors-title">
         <ScrollReveal className="donor-search-screen donor-search-intro">
           <h1 id="find-donors-title">Search blood donors</h1>
-          <p className="landing-lede">Browse available donors or filter by blood group and location.</p>
+          <p className="landing-lede">Choose a blood group, district, and upazila, then select Search Donors.</p>
         </ScrollReveal>
         <DonorSearch />
       </section>

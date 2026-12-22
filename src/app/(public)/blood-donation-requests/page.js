@@ -102,8 +102,8 @@ async function RequestResults({ searchParams }) {
   const { evaluation } = filters;
   const session = result?.requests.length ? await getSession().catch(() => null) : null;
   const account = session?.user;
-  const user = account?.status === "active" && hasProfile(account)
-    ? { name: account.name, email: account.email, demo: account.demo === true, donorGroup: account.role === "donor" ? account.bloodGroup : undefined } : undefined;
+  const donorGroup = account?.role === "donor" && account.status === "active" && hasProfile(account)
+    ? account.bloodGroup : undefined;
   const totalPages = Math.max(1, Math.min(10000, result?.pagination.totalPages ?? 1));
 
   return (
@@ -120,7 +120,7 @@ async function RequestResults({ searchParams }) {
       {!result ? <p role="alert" className="auth-error">Requests could not be loaded. Apply filters to try again.</p>
         : result.requests.length ? (
           <div className="requests-grid result-list" key={evaluation + ":" + page + ":" + bloodGroup + ":" + districtId + ":" + date}>
-            {result.requests.map((request, index) => <DirectoryRequestCard evaluation={evaluation} user={user} request={request} key={request.id} delay={(index % 3) * 50} />)}
+            {result.requests.map((request, index) => <DirectoryRequestCard evaluation={evaluation} donorGroup={donorGroup} request={request} key={request.id} delay={(index % 3) * 50} />)}
           </div>
         ) : (
           <EmptyState
@@ -144,7 +144,7 @@ export default function RequestsPage({ searchParams }) {
       <section id="requests" className="landing-container landing-section requests-directory" aria-labelledby="requests-title">
         <ScrollReveal>
           <h1 id="requests-title">Blood donation requests</h1>
-          <p className="landing-lede">Explore active requests from people in need. To respond, sign in as a donor, open a pending request, and select Accept request.</p>
+          <p className="landing-lede">Explore active requests from people in need. To respond, sign in as a donor, open a pending request, and select Donate.</p>
         </ScrollReveal>
         <Suspense fallback={<ListSkeleton label="Loading blood donation requests" className="requests-grid" count={9} />}>
           <RequestResults searchParams={searchParams} />

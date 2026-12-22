@@ -63,22 +63,18 @@ export default function DonorOverview() {
         </section>
         <VolunteerPromotion />
       </div>
-      <section className="dashboard-card donor-overview-card space-y-4" aria-labelledby="recent-requests">
+      <Link className="btn btn-outline justify-self-start" href="/dashboard/donation-history">View My Donation History</Link>
+      {data?.requests.length > 0 && <section className="dashboard-card donor-overview-card space-y-4" aria-labelledby="recent-requests">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h2 id="recent-requests" className="text-lg font-extrabold">Recent donation requests</h2>
-          <div className="flex flex-wrap gap-2">
-            <Link className="btn btn-outline" href="/dashboard/my-donation-requests">View All My Requests</Link>
-            <Link className="btn btn-outline" href="/dashboard/donation-history">View My Donation History</Link>
-          </div>
+          <Link className="btn btn-outline" href="/dashboard/my-donation-requests">View All My Requests</Link>
         </div>
-        {data && (data.requests.length ? (
-          <DonationRows requests={data.requests} onChange={(message) => {
-            setNotice(message);
-            refresh();
-            router.refresh();
-          }} />
-        ) : <p className="text-sm text-secondary">You haven’t created any donation requests yet.</p>)}
-      </section>
+        <DonationRows requests={data.requests} onChange={(message) => {
+          setNotice(message);
+          refresh();
+          router.refresh();
+        }} />
+      </section>}
     </div>
   );
 }

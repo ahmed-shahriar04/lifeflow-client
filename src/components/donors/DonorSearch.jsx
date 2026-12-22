@@ -47,7 +47,7 @@ export default function DonorSearch() {
     query.set("districtId", filters.districtId);
     query.set("upazilaId", filters.upazilaId);
   }
-  const { data: result, loading, error, refresh } = useDonationData(query.toString(), fetchDonors, { keepPreviousOnChange: true });
+  const { data: result, loading, error, refresh } = useDonationData(filters ? query.toString() : null, fetchDonors, { keepPreviousOnChange: true });
   const summary = filters ? [filters.bloodGroup, filters.district, filters.upazila].join(" · ") : "";
 
   function submit(event) {
@@ -108,7 +108,7 @@ export default function DonorSearch() {
           {result && <>
             <div className="donor-results-heading">
               <div>
-                <h3>{result.evaluation ? "Project evaluation results" : filters ? "Search results" : "Available donors"}</h3>
+                <h3>{result.evaluation ? "Project evaluation results" : "Search results"}</h3>
                 <p role="status">
                   {result.pagination.total} {result.pagination.total === 1 ? "matching donor" : "matching donors"}
                 </p>

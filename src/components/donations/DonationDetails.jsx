@@ -83,7 +83,7 @@ export default function DonationDetails({ id, user, saved, inDialog = false }) {
         {data.actions.confirm && matchesRedCellGroup(user?.donorGroup, data.bloodGroup) && (
           <div className="mt-6">
             <DonationDialog
-              trigger={data.demo ? "Accept test request" : "Accept request"}
+              trigger={data.demo ? "Accept test request" : "Donate"}
               title={data.demo ? "Confirm test acceptance" : "Confirm your donation"}
               confirm={data.demo ? "Confirm test" : "Confirm donation"} variant="primary"
               onConfirm={async () => {

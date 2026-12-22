@@ -21,7 +21,7 @@ export default function EvaluationRequestDetails({ request, donorGroup }) {
   return (
     <>
       <button type="button" className="btn btn-outline rounded-full" aria-haspopup="dialog"
-        onClick={() => dialog.current.showModal()}>View Details</button>
+        onClick={() => dialog.current.showModal()}>Preview test request</button>
       <dialog ref={dialog} className="modal" aria-labelledby={title}>
         <div className="modal-box bg-base-100 text-base-content">
           <div className="flex flex-wrap items-start justify-between gap-3">
