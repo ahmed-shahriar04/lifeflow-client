@@ -80,6 +80,12 @@ export default function DonationDetails({ id, user, saved, inDialog = false }) {
           <BloodGroupMatch donorGroup={user.donorGroup} recipientGroup={data.bloodGroup} />
           <p className="text-sm text-secondary">Standard red-cell matching only. A donation centre confirms suitability.</p>
         </div>}
+        {data.demo && user?.donorGroup && !data.actions.confirm && data.status === "pending" && (
+          <div className="mt-4 space-y-2">
+            <p className="text-sm text-secondary">This is an evaluation request. Accepting it requires an evaluation donor account and an available assignment.</p>
+            <Link href="/blood-donation-requests?view=active#requests" className="btn btn-outline">Browse active requests</Link>
+          </div>
+        )}
         {data.actions.confirm && matchesRedCellGroup(user?.donorGroup, data.bloodGroup) && (
           <div className="mt-6">
             <DonationDialog
