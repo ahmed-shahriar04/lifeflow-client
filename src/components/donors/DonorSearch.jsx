@@ -141,7 +141,7 @@ export default function DonorSearch() {
               </nav>
             )}
             {result.donors.length > 0 && !result.evaluation &&
-              <p className="text-sm text-secondary">Registered donors may be unavailable. A donation center determines eligibility.</p>}
+              <p className="text-sm text-secondary">Only active donors who made their complete profile public appear here. A donation center determines eligibility.</p>}
           </>}
         </section>
       </div>

@@ -30,6 +30,7 @@ export function ImpactStrip({ statistics, loading = false }) {
               <dd className="landing-metric-value">
                 {Number.isSafeInteger(value) && value >= 0 ? number.format(value) : fallback}
               </dd>
+              {label === "Registered donors" && <dd className="text-xs">Includes accounts that keep their donor profile private.</dd>}
             </div>
           </ScrollReveal>
         ))}
