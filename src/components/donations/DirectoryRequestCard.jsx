@@ -33,7 +33,9 @@ export default function DirectoryRequestCard({ request, user, delay = 0, evaluat
       {user?.donorGroup && <div className="mt-2"><BloodGroupMatch donorGroup={user.donorGroup} recipientGroup={request.bloodGroup} /></div>}
       <div className="mt-auto pt-5">
         {evaluation || request.demo
-          ? <EvaluationRequestDetails request={request} donorGroup={user?.donorGroup} />
+          ? user?.demo && user.donorGroup
+            ? <RequestDetailsDialog id={request.id} user={user}>View Details</RequestDetailsDialog>
+            : <EvaluationRequestDetails request={request} donorGroup={user?.donorGroup} />
           : user ? <RequestDetailsDialog id={request.id} user={user}>View Details</RequestDetailsDialog>
             : <LandingLink href={"/blood-donation-requests/" + encodeURIComponent(request.id)}>View Details</LandingLink>}
       </div>

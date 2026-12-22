@@ -73,7 +73,8 @@ export default function DonationDetails({ id, user, saved, inDialog = false }) {
           <p className="mt-2 whitespace-pre-wrap leading-relaxed text-secondary">{data.requestMessage}</p>
         </section>
         {confirmedRequest === id && <p role="status" className="mt-6 font-semibold">
-          You are assigned to this request. Coordinate with the requester and donation center using the details above.
+          {data.demo ? "Test request accepted. This assignment is for evaluation only."
+            : "You are assigned to this request. Coordinate with the requester and donation center using the details above."}
         </p>}
         {user?.donorGroup && <div className="mt-6 space-y-1">
           <BloodGroupMatch donorGroup={user.donorGroup} recipientGroup={data.bloodGroup} />
@@ -82,7 +83,9 @@ export default function DonationDetails({ id, user, saved, inDialog = false }) {
         {data.actions.confirm && matchesRedCellGroup(user?.donorGroup, data.bloodGroup) && (
           <div className="mt-6">
             <DonationDialog
-              trigger="Accept request" title="Confirm your donation" confirm="Confirm donation" variant="primary"
+              trigger={data.demo ? "Accept test request" : "Accept request"}
+              title={data.demo ? "Confirm test acceptance" : "Confirm your donation"}
+              confirm={data.demo ? "Confirm test" : "Confirm donation"} variant="primary"
               onConfirm={async () => {
                 await donationApi("/" + id + "/confirm", { method: "POST", updatedAt: data.updatedAt });
                 setConfirmedRequest(id);
