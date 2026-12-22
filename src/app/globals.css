@@ -444,3 +444,34 @@
     animation: result-progress .85s ease-in-out infinite alternate;
   }
 }
+
+
+[data-theme="light"] { color-scheme: light; }
+[data-theme="dark"] { color-scheme: dark; }
+
+.public-menu-surface {
+  background: #fff;
+  color: var(--color-base-content);
+  border: 1px solid #d3deed;
+  box-shadow: 0 .75rem 2rem #11274a28;
+}
+
+[data-theme="dark"] .public-menu-surface {
+  background: #1b2a43;
+  border-color: #4a6388;
+  box-shadow: 0 .75rem 2rem #0007;
+}
+
+select option, select optgroup {
+  background-color: var(--color-base-100);
+  color: var(--color-base-content);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  ::view-transition-old(root), ::view-transition-new(root) { animation-duration: 240ms; }
+  .theme-toggle :is(.theme-sun, .theme-moon) { animation: theme-icon-in 240ms ease-out both; }
+}
+
+@keyframes theme-icon-in {
+  from { opacity: 0; transform: rotate(-35deg) scale(.8); }
+}

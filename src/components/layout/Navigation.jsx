@@ -41,7 +41,7 @@ function Menu({ label, trigger, children, className = "" }) {
         className="btn btn-square btn-ghost min-h-11 min-w-11 cursor-pointer list-none [&::-webkit-details-marker]:hidden">
         {trigger}
       </summary>
-      <div className="absolute right-0 top-full mt-2 max-h-[calc(100dvh-5rem)] w-60 max-w-[calc(100vw-2rem)] overflow-y-auto overscroll-contain rounded-box border border-base-300 bg-base-200 p-2 shadow-lg"
+      <div className="public-menu-surface absolute right-0 top-full z-10 mt-2 max-h-[calc(100dvh-5rem)] w-60 max-w-[calc(100vw-2rem)] overflow-y-auto overscroll-contain rounded-box p-2"
         onClick={(event) => {
           if (event.target.closest("a")) {
             menu.current.open = false;

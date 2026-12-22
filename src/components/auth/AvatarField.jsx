@@ -7,7 +7,7 @@ import { faCamera } from "@fortawesome/free-solid-svg-icons";
 import UserAvatar from "./UserAvatar";
 
 export const avatarTypes = ["image/jpeg", "image/png", "image/webp"];
-export const avatarSizeLimit = 2 * 1024 * 1024;
+export const avatarSizeLimit = 1024 * 1024;
 
 export default function AvatarField({ avatar, name, email }) {
   const input = useRef(null);
@@ -31,7 +31,7 @@ export default function AvatarField({ avatar, name, email }) {
     if (!file) return;
     if (!file.size || file.size > avatarSizeLimit || !avatarTypes.includes(file.type)) {
       event.target.value = "";
-      setError("Choose a JPEG, PNG, or WebP image up to 2 MB.");
+      setError("Choose a JPEG, PNG, or WebP image up to 1 MB.");
       return;
     }
     setPreview(URL.createObjectURL(file));
@@ -54,7 +54,7 @@ export default function AvatarField({ avatar, name, email }) {
         {name && <p className="font-semibold wrap-anywhere">{name}</p>}
         {email && <p className="text-sm text-secondary wrap-anywhere">{email}</p>}
         <p aria-hidden="true" className="text-sm font-semibold">{preview || avatar ? "Replace profile photo" : "Upload profile photo"}</p>
-        <p id="avatar-help" className="text-xs text-secondary">JPEG, PNG, or WebP. Up to 2 MB.{avatar && " Optional."}</p>
+        <p id="avatar-help" className="text-xs text-secondary">JPEG, PNG, or WebP. Up to 1 MB.{avatar && " Optional."}</p>
         {preview && <button type="button" className="text-sm underline" onClick={remove}>Remove selection</button>}
         {error && <p id="avatar-error" role="alert" className="auth-error mt-1">{error}</p>}
       </div>

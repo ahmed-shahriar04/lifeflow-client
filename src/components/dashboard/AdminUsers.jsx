@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useId, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faEllipsis } from "@fortawesome/free-solid-svg-icons";
@@ -16,34 +16,38 @@ import { applicationChange } from "./volunteers/applications";
 import UserAvatar from "@/components/auth/UserAvatar";
 
 function UserActions({ user, onChange }) {
+  const dialog = useRef(null);
+  const title = useId();
   const actions = availableUserActions(user);
   if (!actions.length) return <span className="text-secondary">—</span>;
 
   return (
-    <details onKeyDown={(event) => {
-      if (event.key === "Escape" && !event.target.closest("dialog")) {
-        event.currentTarget.open = false;
-        event.currentTarget.querySelector("summary").focus();
-      }
-    }}>
-      <summary aria-label={"Actions for " + user.name}
-        className="btn btn-square btn-ghost cursor-pointer list-none [&::-webkit-details-marker]:hidden">
+    <>
+      <button type="button" aria-label={"Actions for " + user.name} aria-haspopup="dialog"
+        className="btn btn-square btn-ghost" onClick={() => dialog.current.showModal()}>
         <FontAwesomeIcon icon={faEllipsis} />
-      </summary>
-      <div className="mt-2 grid gap-2">
-        {actions.map(([label, field, value]) => (
-          <DonationDialog key={label} trigger={label} title={label + "?"} confirm={label}
-            onConfirm={async () => {
-              await authenticatedRequest("/users/" + user.id + "/" + field, {
-                method: "PATCH", body: { [field]: value },
-              });
-              onChange(field, value);
-            }}>
-            <p>{user.name} ({user.email}) will have {field} <strong>{value}</strong>.</p>
-          </DonationDialog>
-        ))}
-      </div>
-    </details>
+      </button>
+      <dialog ref={dialog} className="modal" aria-labelledby={title}>
+        <div className="modal-box workspace-popup">
+          <h2 id={title} className="mb-4 text-lg font-bold">Actions for {user.name}</h2>
+          <div className="grid gap-2">
+            {actions.map(([label, field, value]) => (
+              <DonationDialog key={label} trigger={label} title={label + "?"} confirm={label}
+                onConfirm={async () => {
+                  await authenticatedRequest("/users/" + user.id + "/" + field, {
+                    method: "PATCH", body: { [field]: value },
+                  });
+                  dialog.current?.close();
+                  onChange(field, value);
+                }}>
+                <p>{user.name} ({user.email}) will have {field} <strong>{value}</strong>.</p>
+              </DonationDialog>
+            ))}
+          </div>
+          <form method="dialog" className="modal-action"><button className="btn btn-outline">Close</button></form>
+        </div>
+      </dialog>
+    </>
   );
 }
 

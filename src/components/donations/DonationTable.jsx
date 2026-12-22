@@ -11,7 +11,7 @@ import Button from "@/components/ui/Button";
 
 import DonationRows from "./DonationRows";
 
-export default function DonationTable({ mode }) {
+export default function DonationTable({ mode, preview }) {
   const [status, setStatus] = useState("");
   const [page, setPage] = useState(1);
   const [message, setMessage] = useState("");
@@ -52,7 +52,7 @@ export default function DonationTable({ mode }) {
           ) : (
             <div inert={loading}>
               <DonationRows key={data.pagination.page + ":" + data.requests.map(({ id }) => id).join(",")}
-                requests={data.requests} onChange={onChange} manage={mode === "manage"} />
+                requests={data.requests} onChange={onChange} manage={mode === "manage"} preview={preview} />
             </div>
           )}
           {(page > 1 || data.pagination.totalPages > 1) && (

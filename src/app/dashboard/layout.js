@@ -1,5 +1,6 @@
 import { landingFont } from "@/components/home/landing-font";
 import "./dashboard.css";
+import "./admin-dashboard.css";
 import { Suspense } from "react";
 import { getSession } from "@/lib/auth-session";
 import DashboardSidebar from "@/components/dashboard/DashboardSidebar";

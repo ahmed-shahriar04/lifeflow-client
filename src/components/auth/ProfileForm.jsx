@@ -13,7 +13,7 @@ import { AuthPrimary, AuthPrivacy, beginGoogleSignIn, GoogleOption } from "./Aut
 async function uploadAvatar(file) {
   if (!file?.size) return undefined;
   if (file.size > avatarSizeLimit || !avatarTypes.includes(file.type)) {
-    throw new Error("Choose a JPEG, PNG, or WebP image up to 2 MB.");
+    throw new Error("Choose a JPEG, PNG, or WebP image up to 1 MB.");
   }
   const result = await fetch(process.env.NEXT_PUBLIC_API_URL + "/api/uploads/avatar", {
     method: "POST", headers: { "Content-Type": file.type }, body: file,
@@ -21,7 +21,7 @@ async function uploadAvatar(file) {
   if (!result.ok) {
     if (result.status === 429) throw new Error("Too many uploads. Try again later.");
     if (result.status === 400 || result.status === 413 || result.status === 415) {
-      throw new Error("Choose a readable JPEG, PNG, or WebP image up to 2 MB.");
+      throw new Error("Choose a readable JPEG, PNG, or WebP image up to 1 MB.");
     }
     throw new Error("Avatar upload is temporarily unavailable. Try again.");
   }

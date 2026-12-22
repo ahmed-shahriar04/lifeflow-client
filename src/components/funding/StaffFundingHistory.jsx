@@ -8,17 +8,20 @@ import { FundingHistory } from "./FundingPanel";
 import "@/app/(public)/funding/funding.css";
 
 export default function StaffFundingHistory() {
-  const [selection, setSelection] = useState({ page: 1, mode: "live" });
+  const [selection, setSelection] = useState({ page: 1, mode: null });
   const { page, mode } = selection;
-  const query = new URLSearchParams({ page: String(page), mode });
+  const query = new URLSearchParams({ page: String(page) });
+  if (mode) query.set("mode", mode);
   const { data, loading, error, refresh } = useDonationData("/fundings?" + query, authenticatedRequest);
 
   return <div className="space-y-4">
     <section className="dashboard-card flex flex-wrap items-end justify-between gap-4 rounded-box bg-base-200 p-5">
       <div>
         <label htmlFor="funding-mode" className="auth-label">Payment mode</label>
-        <select id="funding-mode" className="select auth-control" value={mode}
-          onChange={(event) => setSelection({ page: 1, mode: event.target.value })}>
+        <select id="funding-mode" className="select auth-control"
+          value={mode ?? ""}
+          onChange={(event) => setSelection({ page: 1, mode: event.target.value || null })}>
+          <option value="">Current payment mode{data ? (data.checkout.live ? " (live)" : " (test)") : ""}</option>
           <option value="live">Live payments</option>
           <option value="test">Test payments</option>
         </select>

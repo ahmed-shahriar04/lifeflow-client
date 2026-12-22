@@ -2,7 +2,7 @@ import { formatDonationDate } from "@/lib/donation-display";
 import StatusBadge from "@/components/ui/StatusBadge";
 import DonationActions from "./DonationActions";
 
-export default function DonationRows({ requests, onChange, manage = false }) {
+export default function DonationRows({ requests, onChange, manage = false, preview = false }) {
   return (
     <div className="dashboard-card dashboard-request-table overflow-x-auto rounded-box bg-base-200" tabIndex={0}
       role="region" aria-label="Donation requests table">
@@ -40,7 +40,7 @@ export default function DonationRows({ requests, onChange, manage = false }) {
               <td>{row.donor?.name ?? "—"}
                 {row.donor?.email && <span className="block break-all text-xs text-secondary">{row.donor.email}</span>}
               </td>
-              <td><DonationActions row={row} onChange={onChange} /></td>
+              <td><DonationActions preview={preview} row={row} onChange={onChange} /></td>
             </tr>
           ))}
         </tbody>

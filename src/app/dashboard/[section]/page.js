@@ -33,7 +33,7 @@ export default async function DashboardSection({ params }) {
     profile: <ProfileSummary />,
     "my-donation-requests": <DonationTable mode="mine" />,
     "create-donation-request": <DonationForm requester={{ name: user.name, email: user.email }} />,
-    "all-blood-donation-request": <DonationTable mode="manage" />,
+    "all-blood-donation-request": <DonationTable mode="manage" preview={user.role === "admin"} />,
     "funding-history": <StaffFundingHistory />,
     "all-users": <AdminUsers />,
   };

@@ -2,9 +2,10 @@
 
 import Link from "next/link";
 import { donationApi } from "@/lib/donation-api";
+import RequestDetailsDialog from "./RequestDetailsDialog";
 import DonationDialog from "./DonationDialog";
 
-export default function DonationActions({ row, onChange }) {
+export default function DonationActions({ row, onChange, preview }) {
   const path = "/" + row.id;
   const { actions, updatedAt } = row;
 
@@ -15,7 +16,8 @@ export default function DonationActions({ row, onChange }) {
 
   return (
     <div className="flex flex-wrap gap-2">
-      <Link href={"/blood-donation-requests/" + encodeURIComponent(row.id)} className="btn btn-outline">View</Link>
+      {preview ? <RequestDetailsDialog id={row.id} /> :
+        <Link href={"/blood-donation-requests/" + encodeURIComponent(row.id)} className="btn btn-outline">View</Link>}
       {actions.edit && <Link className="btn btn-outline" href={"/dashboard/edit-donation-request/" + row.id}>Edit</Link>}
       {actions.remove && (
         <DonationDialog trigger="Delete" title="Delete donation request?" confirm="Delete request"

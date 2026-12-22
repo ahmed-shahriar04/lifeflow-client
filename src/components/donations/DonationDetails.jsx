@@ -11,15 +11,18 @@ import StatusBadge from "@/components/ui/StatusBadge";
 import Button from "@/components/ui/Button";
 import DonationDialog from "./DonationDialog";
 
-export default function DonationDetails({ id, user, saved }) {
+export default function DonationDetails({ id, user, saved, inDialog = false }) {
   const router = useRouter();
   const inputId = useId();
   const { data, error, status, loading, refresh } = useDonationData("/" + id);
 
+  const Title = inDialog ? "h3" : "h1";
+  const MessageTitle = inDialog ? "h4" : "h2";
+
   if (loading) return <LoadingSpinner label="Loading request" />;
   if (error) return (
     <div className="space-y-3">
-      <h1 className="public-heading">Donation request</h1>
+      {!inDialog && <Title className="public-heading">Donation request</Title>}
       <p role="alert" className="auth-error">{error}</p>
       <div className="flex flex-wrap gap-2">
         {status === 401
@@ -48,9 +51,9 @@ export default function DonationDetails({ id, user, saved }) {
       {saved && <p role="status" className="mb-4 rounded-box border border-base-300 bg-base-200 p-3">
         {saved === "created" ? "Donation request created." : "Donation request updated."}
       </p>}
-      <article className="wrap-anywhere rounded-box border border-base-300 bg-base-200 p-5 sm:p-8">
+      <article className={inDialog ? "wrap-anywhere" : "wrap-anywhere rounded-box border border-base-300 bg-base-200 p-5 sm:p-8"}>
         <div className="flex flex-wrap items-start justify-between gap-3">
-          <h1 className="min-w-0 text-2xl font-extrabold tracking-tight sm:text-3xl">{data.recipientName}</h1>
+          <Title className="min-w-0 text-2xl font-extrabold tracking-tight sm:text-3xl">{data.recipientName}</Title>
           <span aria-live="polite"><StatusBadge status={data.status} /></span>
         </div>
         {data.demo && <p data-fixture-label className="mt-4 font-semibold text-secondary">Sample request · Fictional scenario for evaluation. Do not contact the hospital.</p>}
@@ -63,7 +66,7 @@ export default function DonationDetails({ id, user, saved }) {
           ))}
         </dl>
         <section className="mt-6 border-t border-base-300 pt-5">
-          <h2 className="text-lg font-bold">Request message</h2>
+          <MessageTitle className="text-lg font-bold">Request message</MessageTitle>
           <p className="mt-2 whitespace-pre-wrap leading-relaxed text-secondary">{data.requestMessage}</p>
         </section>
         {data.actions.confirm && user && (

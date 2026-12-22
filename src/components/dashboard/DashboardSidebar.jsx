@@ -35,9 +35,9 @@ function SidebarContent({ user, pending, onNavigate }) {
   ]), profile, user.role === "donor" ? funding : staffFunding];
   return (
     <>
-      <div className="flex items-center justify-between gap-2">
+      <div className="dashboard-sidebar-brand flex items-center justify-between gap-2">
         <Link href="/" aria-label="LifeFlow home" onClick={onNavigate}><Logo /></Link>
-        <ThemeToggle />
+        <div className="dashboard-rail-theme"><ThemeToggle /></div>
       </div>
       <div className="dashboard-identity my-4 flex items-center gap-3 p-3">
         <UserAvatar image={user.image} name={user.name} size={40} />
@@ -59,8 +59,8 @@ function SidebarContent({ user, pending, onNavigate }) {
           </Link>;
         })}
       </nav>
-      <div className="mt-4 space-y-2 border-t border-base-300 pt-3">
-        <Link href="/" onClick={onNavigate} className="public-menu-link dashboard-nav-link gap-3">
+      <div className="dashboard-sidebar-footer mt-4 space-y-2 border-t border-base-300 pt-3">
+        <Link href="/" onClick={onNavigate} className="dashboard-website-link public-menu-link dashboard-nav-link gap-3">
           <FontAwesomeIcon icon={faArrowUpRightFromSquare} className="w-4" />Back to Website
         </Link>
         <LogoutButton onSuccess={onNavigate} destination={user.role === "admin" ? "/admin" : "/login"} />
@@ -116,6 +116,17 @@ export default function DashboardSidebar({ user }) {
       <aside className="dashboard-sidebar dashboard-rail hidden p-4 xl:p-5">
         <SidebarContent user={user} pending={pending} />
       </aside>
+      <div className="admin-toolbar">
+        <Link href="/" className="admin-toolbar-link">
+          <FontAwesomeIcon icon={faArrowUpRightFromSquare} aria-hidden="true" /> Back to Website
+        </Link>
+        <div className="admin-toolbar-controls">
+          <ThemeToggle />
+          <Link href="/dashboard/profile" aria-label="My Profile" title="My Profile" className="admin-toolbar-avatar">
+            <UserAvatar image={user.image} name={user.name} size={34} />
+          </Link>
+        </div>
+      </div>
       <div className="dashboard-drawer px-4 pt-4">
         <button ref={open} type="button" className="btn btn-outline min-h-11" aria-haspopup="dialog" aria-controls="dashboard-menu"
           onClick={() => dialog.current.showModal()}>
