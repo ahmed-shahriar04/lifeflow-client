@@ -12,6 +12,8 @@ import Button from "@/components/ui/Button";
 import DonationRows from "./DonationRows";
 
 export default function DonationTable({ mode, preview }) {
+  const assigned = mode === "assigned";
+  const statuses = assigned ? statusOptions.filter(([value]) => value !== "pending") : statusOptions;
   const [status, setStatus] = useState("");
   const [page, setPage] = useState(1);
   const [message, setMessage] = useState("");
@@ -36,9 +38,10 @@ export default function DonationTable({ mode, preview }) {
           <select id="request-status-filter" className="select auth-control" value={status}
             onChange={(event) => { setStatus(event.target.value); setPage(1); setMessage(""); }}>
             <option value="">All statuses</option>
-            {statusOptions.map(([value, label]) => <option value={value} key={value}>{label}</option>)}
+            {statuses.map(([value, label]) => <option value={value} key={value}>{label}</option>)}
           </select>
         </div>
+        {assigned && <Link className="btn btn-outline" href="/blood-donation-requests?view=active#requests">Browse Pending Requests</Link>}
         {mode === "mine" && <Link className="btn btn-primary" href="/dashboard/create-donation-request">Create Donation Request</Link>}
       </div>
       {message && <p role="status" className="rounded-box border border-base-300 bg-base-200 p-3">{message}</p>}
@@ -48,7 +51,8 @@ export default function DonationTable({ mode, preview }) {
       {data && (
         <div className="result-region space-y-4" data-updating={loading}>
           {data.requests.length === 0 ? (
-            <EmptyState title="No matching requests" description="Requests that match this filter will appear here." />
+            <EmptyState title={assigned && !status ? "No accepted requests yet" : "No matching requests"}
+              description={assigned && !status ? "Requests you accept will appear here with their current status." : "Requests that match this filter will appear here."} />
           ) : (
             <div inert={loading}>
               <DonationRows key={data.pagination.page + ":" + data.requests.map(({ id }) => id).join(",")}

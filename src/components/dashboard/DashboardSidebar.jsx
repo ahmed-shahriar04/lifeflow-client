@@ -20,6 +20,7 @@ const createRequest = ["/dashboard/create-donation-request", "Create Donation Re
 const donor = [
   [applicationPath, "Volunteer Application", faHandHoldingHeart],
   ["/dashboard/my-donation-requests", "My Donation Requests", faList],
+  ["/dashboard/donation-history", "My Donation History", faHandHoldingHeart],
   createRequest,
   ["/search", "Search Donors", faMagnifyingGlass],
 ];

@@ -66,7 +66,10 @@ export default function DonorOverview() {
       <section className="dashboard-card donor-overview-card space-y-4" aria-labelledby="recent-requests">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h2 id="recent-requests" className="text-lg font-extrabold">Recent donation requests</h2>
-          <Link className="btn btn-outline" href="/dashboard/my-donation-requests">View All My Requests</Link>
+          <div className="flex flex-wrap gap-2">
+            <Link className="btn btn-outline" href="/dashboard/my-donation-requests">View All My Requests</Link>
+            <Link className="btn btn-outline" href="/dashboard/donation-history">View My Donation History</Link>
+          </div>
         </div>
         {data && (data.requests.length ? (
           <DonationRows requests={data.requests} onChange={(message) => {
