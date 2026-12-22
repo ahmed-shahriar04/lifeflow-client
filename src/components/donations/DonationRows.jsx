@@ -2,45 +2,49 @@ import { formatDonationDate } from "@/lib/donation-display";
 import StatusBadge from "@/components/ui/StatusBadge";
 import DonationActions from "./DonationActions";
 
+function CellLabel({ children }) {
+  return <span aria-hidden="true" className="dashboard-cell-label hidden text-xs font-semibold">{children}</span>;
+}
+
 export default function DonationRows({ requests, onChange, manage = false, preview = false }) {
   return (
     <div className="dashboard-card dashboard-request-table overflow-x-auto rounded-box bg-base-200" tabIndex={0}
       role="region" aria-label="Donation requests table">
-      <table className="table min-w-[53rem]">
+      <table role="table" className="table min-w-[53rem]">
         <caption className="sr-only">Donation requests</caption>
-        <thead>
-          <tr>
-            <th scope="col">Recipient</th>
-            <th scope="col">District and upazila</th>
-            <th scope="col">Date and Dhaka time</th>
-            <th scope="col">Blood group</th>
-            <th scope="col">Status</th>
-            {manage && <><th scope="col">Requester</th><th scope="col">Hospital</th></>}
-            <th scope="col">Assigned donor</th>
-            <th scope="col">Actions</th>
+        <thead role="rowgroup">
+          <tr role="row">
+            <th role="columnheader" scope="col">Recipient</th>
+            <th role="columnheader" scope="col">District and upazila</th>
+            <th role="columnheader" scope="col">Date and Dhaka time</th>
+            <th role="columnheader" scope="col">Blood group</th>
+            <th role="columnheader" scope="col">Status</th>
+            {manage && <><th role="columnheader" scope="col">Requester</th><th role="columnheader" scope="col">Hospital</th></>}
+            <th role="columnheader" scope="col">Assigned donor</th>
+            <th role="columnheader" scope="col">Actions</th>
           </tr>
         </thead>
-        <tbody className="result-list">
+        <tbody role="rowgroup" className="result-list">
           {requests.map((row, index) => (
-            <tr key={row.id} style={{ "--result-delay": (index % 3) * 45 + "ms" }}>
-              <th scope="row" className="wrap-anywhere">
+            <tr role="row" key={row.id} style={{ "--result-delay": (index % 3) * 45 + "ms" }}>
+              <th role="rowheader" scope="row" className="wrap-anywhere">
                 {row.recipientName}
                 {row.demo && <span data-fixture-label className="block text-xs font-normal text-secondary">Evaluation request</span>}
               </th>
-              <td>{[row.district, row.upazila].filter(Boolean).join(", ") || "—"}</td>
-              <td>{formatDonationDate(row.donationDate)} · {row.donationTime}</td>
-              <td><span className="dashboard-request-group">{row.bloodGroup}</span></td>
-              <td><StatusBadge status={row.status} /></td>
+              <td role="cell"><CellLabel>Location</CellLabel>{[row.district, row.upazila].filter(Boolean).join(", ") || "—"}</td>
+              <td role="cell"><CellLabel>Date and Dhaka time</CellLabel>{formatDonationDate(row.donationDate)} · {row.donationTime}</td>
+              <td role="cell"><CellLabel>Blood group</CellLabel><span className="dashboard-request-group">{row.bloodGroup}</span></td>
+              <td role="cell"><CellLabel>Status</CellLabel><StatusBadge status={row.status} /></td>
               {manage && <>
-                <td>{row.requester?.name ?? "—"}
+                <td role="cell"><CellLabel>Requester</CellLabel>{row.requester?.name ?? "—"}
                   {row.requester?.email && <span className="block break-all text-xs text-secondary">{row.requester.email}</span>}
                 </td>
-                <td>{row.hospitalName ?? "—"}</td>
+                <td role="cell"><CellLabel>Hospital</CellLabel>{row.hospitalName ?? "—"}</td>
               </>}
-              <td>{row.donor?.name ?? "—"}
+              <td role="cell"><CellLabel>Assigned donor</CellLabel>{row.donor?.name ?? "—"}
                 {row.donor?.email && <span className="block break-all text-xs text-secondary">{row.donor.email}</span>}
               </td>
-              <td><DonationActions preview={preview} row={row} onChange={onChange} /></td>
+              <td role="cell"><DonationActions preview={preview} row={row} onChange={onChange} /></td>
             </tr>
           ))}
         </tbody>

@@ -300,3 +300,102 @@
   .donor-metrics { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .donor-overview-panels { grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); }
 }
+
+/* The compact shell also covers landscape phones and short viewports. */
+@media (width < 64rem) or (height < 38rem) {
+  .dashboard-shell {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+
+  .dashboard-drawer {
+    position: sticky;
+    z-index: 20;
+    top: 0;
+    min-width: 0;
+    border-bottom: 1px solid var(--admin-edge);
+    background: var(--admin-panel);
+  }
+  .dashboard-mobile-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: .5rem;
+    padding: .55rem clamp(.65rem, 3vw, 1.25rem);
+  }
+  .dashboard-mobile-controls { display: flex; align-items: center; gap: .45rem; }
+  .dashboard-mobile-profile { display: grid; min-width: 44px; min-height: 44px; place-items: center; border-radius: 50%; }
+  .dashboard-mobile-toolbar .btn { min-height: 44px; }
+
+  .dashboard-mobile-menu {
+    width: min(22rem, calc(100% - 2rem));
+    padding: max(.75rem, env(safe-area-inset-top)) 1rem max(1rem, env(safe-area-inset-bottom));
+    overscroll-behavior-y: contain;
+  }
+  .dashboard-shell:has(> .admin-toolbar) .dashboard-mobile-menu {
+    color: var(--admin-ink);
+    background: var(--admin-panel);
+  }
+  .dashboard-shell:has(> .admin-toolbar) .dashboard-mobile-menu .dashboard-nav-link {
+    min-height: 44px;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  .dashboard-mobile-menu .dashboard-identity { margin-block: .75rem; padding: .65rem; }
+  .dashboard-mobile-menu .dashboard-sidebar-footer .btn { min-height: 44px; }
+
+  .dashboard-shell:has(> .admin-toolbar) .dashboard-main {
+    padding: .85rem clamp(.65rem, 3vw, 1.25rem) max(4.75rem, env(safe-area-inset-bottom));
+  }
+  .dashboard-shell:has(> .admin-toolbar) .dashboard-welcome {
+    gap: .75rem;
+    padding: clamp(1rem, 4vw, 1.65rem);
+  }
+  .dashboard-shell .dashboard-welcome h1 { font-size: clamp(1.45rem, 5.5vw, 2.2rem); overflow-wrap: anywhere; }
+  .dashboard-shell .dashboard-welcome .staff-management-links { margin-top: .9rem; }
+  .dashboard-shell .dashboard-welcome .btn { min-height: 44px; height: auto; white-space: normal; padding-block: .55rem; }
+  .dashboard-shell .donor-hero-profile { padding: .35rem .65rem; }
+  .dashboard-shell .staff-metrics > div { min-height: 6rem; }
+  .dashboard-shell .dashboard-main .select { min-height: 44px; max-width: 100%; }
+  .dashboard-shell .dashboard-main [role="region"] { max-width: 100%; overscroll-behavior-inline: contain; }
+  .dashboard-shell .dashboard-main .table .btn { min-height: 44px; }
+  .dashboard-shell .modal-box { max-width: calc(100% - 1.25rem); max-height: calc(100dvh - 1.25rem); }
+}
+
+@media (width < 26rem) {
+  .dashboard-shell .staff-management-links > .btn { width: 100%; }
+  .dashboard-shell .donor-metric { flex-wrap: nowrap; }
+  .dashboard-shell .donor-metric-icon { width: 1.85rem; height: 1.85rem; flex: 0 0 1.85rem; }
+}
+
+@media (width < 48rem) {
+  .dashboard-request-table .table { display: block; min-width: 0; }
+  .dashboard-request-table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .dashboard-request-table tbody { display: grid; gap: .75rem; padding: .65rem; }
+  .dashboard-request-table tbody tr {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: .7rem;
+    border: 1px solid var(--admin-edge);
+    border-radius: .75rem;
+    padding: .8rem;
+    background: var(--admin-canvas);
+  }
+  .dashboard-request-table tbody :is(th, td) {
+    display: block;
+    border: 0;
+    padding: 0;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  .dashboard-request-table tbody th,
+  .dashboard-request-table tbody td:last-child { grid-column: 1 / -1; }
+  .dashboard-request-table tbody .dashboard-cell-label { display: block; margin-bottom: .15rem; color: var(--admin-muted); }
+  .dashboard-request-table tbody :is(th, td) .flex { flex-wrap: wrap; }
+}

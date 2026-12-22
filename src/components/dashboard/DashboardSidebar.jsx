@@ -38,7 +38,8 @@ function SidebarContent({ user, pending, onNavigate }) {
     <>
       <div className="dashboard-sidebar-brand flex items-center justify-between gap-2">
         <Link href="/" aria-label="LifeFlow home" onClick={onNavigate}><Logo /></Link>
-        <div className="dashboard-rail-theme"><ThemeToggle /></div>
+        {onNavigate && <button type="button" aria-label="Close dashboard menu" className="btn btn-ghost btn-square"
+          onClick={onNavigate}><FontAwesomeIcon icon={faXmark} /></button>}
       </div>
       <div className="dashboard-identity my-4 flex items-center gap-3 p-3">
         <UserAvatar image={user.image} name={user.name} size={40} />
@@ -128,18 +129,24 @@ export default function DashboardSidebar({ user }) {
           </Link>
         </div>
       </div>
-      <div className="dashboard-drawer px-4 pt-4">
+      <div className="dashboard-drawer">
+        <div className="dashboard-mobile-toolbar">
         <button ref={open} type="button" className="btn btn-outline min-h-11" aria-haspopup="dialog" aria-controls="dashboard-menu"
           onClick={() => dialog.current.showModal()}>
           <FontAwesomeIcon icon={faBars} /> Dashboard menu
         </button>
+          <div className="dashboard-mobile-controls">
+            <ThemeToggle />
+            <Link href="/dashboard/profile" className="dashboard-mobile-profile" aria-label="My Profile">
+              <UserAvatar image={user.image} name={user.name} size={36} />
+            </Link>
+          </div>
+        </div>
         <dialog ref={dialog} id="dashboard-menu" aria-label="Dashboard menu"
-          className="dashboard-rail fixed inset-y-0 left-0 right-auto m-0 h-dvh max-h-dvh w-[min(20rem,90vw)] max-w-none overflow-y-auto border-r border-base-300 bg-base-200 p-4 text-base-content backdrop:bg-black/45"
+          className="dashboard-rail dashboard-mobile-menu fixed inset-y-0 left-0 right-auto m-0 h-dvh max-h-dvh max-w-none overflow-y-auto backdrop:bg-black/45"
           onClose={() => open.current?.focus()} onClick={(event) => {
             if (event.target === dialog.current && (event.clientX > dialog.current.getBoundingClientRect().right)) close();
           }}>
-          <button type="button" aria-label="Close dashboard menu" className="btn btn-ghost btn-square mb-3"
-            onClick={close}><FontAwesomeIcon icon={faXmark} /></button>
           <SidebarContent user={user} pending={pending} onNavigate={close} />
         </dialog>
       </div>
