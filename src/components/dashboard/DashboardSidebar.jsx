@@ -18,7 +18,7 @@ const profile = ["/dashboard/profile", "My Profile", faUser];
 const volunteerPrograms = [managementPath, "Volunteer Applications", faHandHoldingHeart];
 const createRequest = ["/dashboard/create-donation-request", "Create Donation Request", faPlus];
 const donor = [
-  [applicationPath, "Become a Volunteer", faHandHoldingHeart],
+  [applicationPath, "Volunteer Application", faHandHoldingHeart],
   ["/dashboard/my-donation-requests", "My Donation Requests", faList],
   createRequest,
   ["/search", "Search Donors", faMagnifyingGlass],

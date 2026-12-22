@@ -1,11 +1,12 @@
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faCalendarDay, faClock, faLocationDot } from "@fortawesome/free-solid-svg-icons";
+import RequestDetailsDialog from "./RequestDetailsDialog";
 import EvaluationRequestDetails from "./EvaluationRequestDetails";
 import LandingLink from "@/components/home/LandingLink";
 import StatusBadge from "@/components/ui/StatusBadge";
 import { formatDonationDate } from "@/lib/donation-display";
 
-export default function DirectoryRequestCard({ request, delay = 0, evaluation = false }) {
+export default function DirectoryRequestCard({ request, user, delay = 0, evaluation = false }) {
   return (
     <article className="requests-card" style={{ "--result-delay": delay + "ms" }}>
       <div className="flex items-center justify-between gap-3">
@@ -31,7 +32,8 @@ export default function DirectoryRequestCard({ request, delay = 0, evaluation = 
       <div className="mt-auto pt-5">
         {evaluation || request.demo
           ? <EvaluationRequestDetails request={request} />
-          : <LandingLink href={"/blood-donation-requests/" + encodeURIComponent(request.id)}>View Details</LandingLink>}
+          : user ? <RequestDetailsDialog id={request.id} user={user}>View Details</RequestDetailsDialog>
+            : <LandingLink href={"/blood-donation-requests/" + encodeURIComponent(request.id)}>View Details</LandingLink>}
       </div>
     </article>
   );

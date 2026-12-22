@@ -8,7 +8,8 @@ import { landingFont } from "@/components/home/landing-font";
 import DirectoryRequestCard from "@/components/donations/DirectoryRequestCard";
 import EmptyState from "@/components/ui/EmptyState";
 import ListSkeleton from "@/components/ui/ListSkeleton";
-import { bloodGroups } from "@/lib/auth-input";
+import { getSession } from "@/lib/auth-session";
+import { bloodGroups, hasProfile } from "@/lib/auth-input";
 import { getPendingDonations } from "@/lib/public-donations";
 import "../landing.css";
 import "./requests.css";
@@ -99,6 +100,10 @@ async function RequestResults({ searchParams }) {
     }
   }
   const { evaluation } = filters;
+  const session = result?.requests.length && !evaluation ? await getSession().catch(() => null) : null;
+  const account = session?.user;
+  const user = account?.status === "active" && hasProfile(account)
+    ? { name: account.name, email: account.email } : undefined;
   const totalPages = Math.max(1, Math.min(10000, result?.pagination.totalPages ?? 1));
 
   return (
@@ -115,7 +120,7 @@ async function RequestResults({ searchParams }) {
       {!result ? <p role="alert" className="auth-error">Requests could not be loaded. Apply filters to try again.</p>
         : result.requests.length ? (
           <div className="requests-grid result-list" key={evaluation + ":" + page + ":" + bloodGroup + ":" + districtId + ":" + date}>
-            {result.requests.map((request, index) => <DirectoryRequestCard evaluation={evaluation} request={request} key={request.id} delay={(index % 3) * 50} />)}
+            {result.requests.map((request, index) => <DirectoryRequestCard evaluation={evaluation} user={user} request={request} key={request.id} delay={(index % 3) * 50} />)}
           </div>
         ) : (
           <EmptyState
@@ -139,7 +144,7 @@ export default function RequestsPage({ searchParams }) {
       <section id="requests" className="landing-container landing-section requests-directory" aria-labelledby="requests-title">
         <ScrollReveal>
           <h1 id="requests-title">Blood donation requests</h1>
-          <p className="landing-lede">Explore active requests from people in need. To respond, sign in as a donor, open a pending request, and select Donate.</p>
+          <p className="landing-lede">Explore active requests from people in need. To respond, sign in as a donor, open a pending request, and select Accept request.</p>
         </ScrollReveal>
         <Suspense fallback={<ListSkeleton label="Loading blood donation requests" className="requests-grid" count={9} />}>
           <RequestResults searchParams={searchParams} />

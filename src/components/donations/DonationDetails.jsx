@@ -76,7 +76,7 @@ export default function DonationDetails({ id, user, saved, inDialog = false }) {
         {data.actions.confirm && user && (
           <div className="mt-6">
             <DonationDialog
-              trigger="Donate" title="Confirm your donation" confirm="Confirm donation" variant="primary"
+              trigger="Accept request" title="Confirm your donation" confirm="Confirm donation" variant="primary"
               onConfirm={async () => {
                 await donationApi("/" + id + "/confirm", { method: "POST", updatedAt: data.updatedAt });
                 setConfirmedRequest(id);

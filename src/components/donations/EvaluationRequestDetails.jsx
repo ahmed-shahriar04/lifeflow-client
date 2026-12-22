@@ -24,7 +24,7 @@ export default function EvaluationRequestDetails({ request }) {
             <h2 id={title} className="text-xl font-bold">{request.recipientName}</h2>
             <StatusBadge status={request.status} />
           </div>
-          <p className="mt-3 text-sm text-secondary">Fictional request for project evaluation. Do not contact the hospital.</p>
+          <p className="mt-3 text-sm text-secondary">This fictional request is for project evaluation. To accept a request, sign in as a donor and open an active blood donation request.</p>
           <dl className="mt-5 grid grid-cols-2 gap-4">
             {details.map(([label, value]) => (
               <div key={label} className="min-w-0 wrap-anywhere">
